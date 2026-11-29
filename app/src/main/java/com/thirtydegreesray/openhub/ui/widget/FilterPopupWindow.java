@@ -124,7 +124,7 @@ public class FilterPopupWindow {
     }
 
     private TextView createText(Context context, CharSequence text, int color,
-                                boolean bold, float density) {
+        boolean bold, float density) {
         TextView textView = new TextView(context);
         textView.setText(text);
         textView.setTextColor(color);
@@ -132,7 +132,7 @@ public class FilterPopupWindow {
         textView.setTypeface(null, bold ? Typeface.BOLD : Typeface.NORMAL);
         textView.setGravity(Gravity.CENTER_VERTICAL);
         textView.setMinHeight((int) (48 * density));
-        textView.setSingleLine(true);
+        textView.setMaxLines(1);
         textView.setEllipsize(TextUtils.TruncateAt.END);
         return textView;
     }
