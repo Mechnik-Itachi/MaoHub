@@ -4,10 +4,12 @@ import android.os.Parcel;
 import android.os.Parcelable;
 import android.support.annotation.NonNull;
 import android.support.design.widget.NavigationView;
+import android.support.v4.app.Fragment
 import android.view.MenuItem;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
+import com.thirtydegreesray.openhub.util.PrefUtils
 import com.thirtydegreesray.openhub.util.ViewUtils;
 
 import java.util.HashMap;
