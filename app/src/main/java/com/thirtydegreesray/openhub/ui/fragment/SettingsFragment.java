@@ -3,15 +3,23 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
 import android.content.Context;
+import android.content.ComponentName;
 import android.content.Intent;
+import android.content.pm.ActivityInfo;
 import android.net.Uri;
 import android.os.Bundle;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
+import android.graphics.PorterDuff;
+import android.graphics.drawable.Drawable;
 import android.support.annotation.ColorInt;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.preference.Preference;
 import android.support.v7.preference.PreferenceFragmentCompat;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.CheckedTextView;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.widget.colorChooser.ColorChooserPreference;
@@ -19,6 +27,7 @@ import com.thirtydegreesray.openhub.util.PrefUtils;
 
 import java.util.Arrays;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -173,27 +182,73 @@ public class SettingsFragment extends PreferenceFragmentCompat
         return idList.indexOf(startPage);
     }
 
+        private static class DownloaderItem {
+        String id;
+        String name;
+        Drawable icon;
+
+        @Override
+        public String toString() {
+            return name;
+        }
+    }
+
     private void showChooseDownloaderDialog() {
-        PackageManager pm = getContext().getPackageManager();
+        final Context context = getContext();
+        PackageManager pm = context.getPackageManager();
         Intent probe = new Intent(Intent.ACTION_VIEW,
                 Uri.parse("https://github.com/a/b/archive/master.zip"));
-        final List<String> ids = new ArrayList<>();
-        List<String> names = new ArrayList<>();
-        ids.add(PrefUtils.DOWNLOADER_SYSTEM);
-        names.add(getString(R.string.system_downloader));
+        final List<DownloaderItem> items = new ArrayList<>();
+        List<String> seen = new ArrayList<>();
         for (ResolveInfo ri : pm.queryIntentActivities(probe, 0)) {
-            String pkg = ri.activityInfo.packageName;
-            if (pkg.equals(getContext().getPackageName()) || ids.contains(pkg)) continue;
-            ids.add(pkg);
-            names.add(ri.loadLabel(pm).toString());
+            ActivityInfo ai = ri.activityInfo;
+            if (ai.packageName.equals(context.getPackageName())) continue;
+            String id = new ComponentName(ai.packageName, ai.name).flattenToString();
+            if (seen.contains(id)) continue;
+            seen.add(id);
+            DownloaderItem item = new DownloaderItem();
+            item.id = id;
+            item.name = ri.loadLabel(pm).toString();
+            item.icon = ri.loadIcon(pm);
+            items.add(item);
         }
-        int index = Math.max(0, ids.indexOf(PrefUtils.getDownloader()));
-        new AlertDialog.Builder(getContext())
+        Collections.sort(items, (a, b) -> a.name.compareToIgnoreCase(b.name));
+
+        DownloaderItem system = new DownloaderItem();
+        system.id = PrefUtils.DOWNLOADER_SYSTEM;
+        system.name = getString(R.string.system_downloader);
+        system.icon = ContextCompat.getDrawable(context, R.drawable.ic_download).mutate();
+        items.add(0, system);
+
+        int index = 0;
+        for (int i = 0; i < items.size(); i++) {
+            if (items.get(i).id.equals(PrefUtils.getDownloader())) index = i;
+        }
+
+        final float density = context.getResources().getDisplayMetrics().density;
+        ArrayAdapter<DownloaderItem> adapter = new ArrayAdapter<DownloaderItem>(context,
+                android.support.v7.appcompat.R.layout.select_dialog_singlechoice_material, items) {
+            @Override
+            public View getView(int position, View convertView, ViewGroup parent) {
+                CheckedTextView tv = (CheckedTextView) super.getView(position, convertView, parent);
+                DownloaderItem item = getItem(position);
+                int size = (int) (40 * density);
+                item.icon.setBounds(0, 0, size, size);
+                if (PrefUtils.DOWNLOADER_SYSTEM.equals(item.id)) {
+                    item.icon.setColorFilter(tv.getCurrentTextColor(), PorterDuff.Mode.SRC_IN);
+                }
+                tv.setCompoundDrawablesRelative(null, null, item.icon, null);
+                tv.setCompoundDrawablePadding((int) (12 * density));
+                return tv;
+            }
+        };
+
+        new AlertDialog.Builder(context)
                 .setCancelable(true)
                 .setTitle(R.string.default_downloader)
-                .setSingleChoiceItems(names.toArray(new String[0]), index, (dialog, which) -> {
+                .setSingleChoiceItems(adapter, index, (dialog, which) -> {
                     dialog.dismiss();
-                    PrefUtils.set(PrefUtils.DOWNLOADER, ids.get(which));
+                    PrefUtils.set(PrefUtils.DOWNLOADER, items.get(which).id);
                     updateDownloaderSummary();
                 })
                 .setNegativeButton(R.string.cancel, null)
@@ -206,7 +261,10 @@ public class SettingsFragment extends PreferenceFragmentCompat
         if (!PrefUtils.DOWNLOADER_SYSTEM.equals(d)) {
             try {
                 PackageManager pm = getContext().getPackageManager();
-                summary = pm.getApplicationLabel(pm.getApplicationInfo(d, 0)).toString();
+                ComponentName cn = ComponentName.unflattenFromString(d);
+                summary = cn != null
+                        ? pm.getActivityInfo(cn, 0).loadLabel(pm).toString()
+                        : pm.getApplicationLabel(pm.getApplicationInfo(d, 0)).toString();
             } catch (PackageManager.NameNotFoundException ignored) {
             }
         }
