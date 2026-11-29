@@ -4,6 +4,7 @@ import android.content.Context;
 import android.graphics.Typeface;
 import android.graphics.drawable.GradientDrawable;
 import android.support.annotation.NonNull;
+import android.text.TextUtils;
 import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.Menu;
@@ -15,6 +16,9 @@ import android.widget.LinearLayout;
 import android.widget.PopupWindow;
 import android.widget.ScrollView;
 import android.widget.TextView;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import com.thirtydegreesray.openhub.util.ViewUtils;
 
@@ -37,8 +41,8 @@ public class FilterPopupWindow {
 
         LinearLayout content = new LinearLayout(context);
         content.setOrientation(LinearLayout.VERTICAL);
-        content.setMinimumWidth((int) (200 * density));
-
+            final List<LinearLayout> sections = new ArrayList<>();
+            final List<TextView> arrows = new ArrayList<>();
         for (int i = 0; i < menu.size(); i++) {
             MenuItem group = menu.getItem(i);
             SubMenu subMenu = group.getSubMenu();
@@ -47,6 +51,7 @@ public class FilterPopupWindow {
             final LinearLayout list = new LinearLayout(context);
             list.setOrientation(LinearLayout.VERTICAL);
             list.setVisibility(View.GONE);
+                sections.add(list);
 
             LinearLayout header = new LinearLayout(context);
             header.setOrientation(LinearLayout.HORIZONTAL);
@@ -57,14 +62,21 @@ public class FilterPopupWindow {
             header.addView(title, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             final TextView arrow = createText(context, "\u25BC", headerColor, false, density);
+            arrows.add(arrow);.
             arrow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             arrow.setPadding((int) (16 * density), 0, 0, 0);
             header.addView(arrow);
             header.setOnClickListener(v -> {
                 boolean show = list.getVisibility() != View.VISIBLE;
-                list.setVisibility(show ? View.VISIBLE : View.GONE);
-                arrow.setText(show ? "\u25B2" : "\u25BC");
-            });
+                for (int k = 0; k < sections.size(); k++) {
+                    sections.get(k).setVisibility(View.GONE);
+                    arrows.get(k).setText("\u25BC");
+            }
+            if (show) {
+                list.setVisibility(View.VISIBLE);
+                arrow.setText("\u25B2");
+            }
+        });
             content.addView(header);
 
             for (int j = 0; j < subMenu.size(); j++) {
@@ -87,10 +99,9 @@ public class FilterPopupWindow {
         ScrollView scrollView = new ScrollView(context) {
             @Override
             protected void onMeasure(int widthMeasureSpec, int heightMeasureSpec) {
-                int maxWidth = (int) (getResources().getDisplayMetrics().widthPixels * 0.85f);
                 int maxHeight = (int) (getResources().getDisplayMetrics().heightPixels * 0.7f);
-                super.onMeasure(MeasureSpec.makeMeasureSpec(maxWidth, MeasureSpec.AT_MOST),
-                        MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST));
+                super.onMeasure(widthMeasureSpec,
+                    MeasureSpec.makeMeasureSpec(maxHeight, MeasureSpec.AT_MOST));
             }
         };
         scrollView.addView(content);
@@ -99,15 +110,14 @@ public class FilterPopupWindow {
         background.setColor(bgColor);
         background.setCornerRadius(4 * density);
 
-        popupWindow = new PopupWindow(scrollView, ViewGroup.LayoutParams.WRAP_CONTENT,
+        int width = Math.min((int) (280 * density),
+                (int) (context.getResources().getDisplayMetrics().widthPixels * 0.9f));
+        popupWindow = new PopupWindow(scrollView, width,
                 ViewGroup.LayoutParams.WRAP_CONTENT, true);
-        popupWindow.setBackgroundDrawable(background);
-        popupWindow.setOutsideTouchable(true);
-        popupWindow.setElevation(8 * density);
     }
 
     public void show(@NonNull View anchor) {
-        popupWindow.showAsDropDown(anchor, 0, -anchor.getHeight(), Gravity.END);
+        popupWindow.showAsDropDown(anchor, 0, 0, Gravity.END);
     }
 
     private TextView createText(Context context, CharSequence text, int color,
@@ -119,6 +129,8 @@ public class FilterPopupWindow {
         textView.setTypeface(null, bold ? Typeface.BOLD : Typeface.NORMAL);
         textView.setGravity(Gravity.CENTER_VERTICAL);
         textView.setMinHeight((int) (48 * density));
+        textView.setSingleLine(true);
+        textView.setEllipsize(TextUtils.TruncateAt.END);
         return textView;
     }
 
