@@ -114,6 +114,9 @@ public class FilterPopupWindow {
                 (int) (context.getResources().getDisplayMetrics().widthPixels * 0.9f));
         popupWindow = new PopupWindow(scrollView, width,
                 ViewGroup.LayoutParams.WRAP_CONTENT, true);
+        popupWindow.setBackgroundDrawable(background);
+        popupWindow.setOutsideTouchable(true);
+        popupWindow.setElevation(8 * density);
     }
 
     public void show(@NonNull View anchor) {
