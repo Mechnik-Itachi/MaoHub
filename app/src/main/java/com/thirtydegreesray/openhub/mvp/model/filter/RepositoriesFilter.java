@@ -4,12 +4,12 @@ import android.os.Parcel;
 import android.os.Parcelable;
 import android.support.annotation.NonNull;
 import android.support.design.widget.NavigationView;
-import android.support.v4.app.Fragment
+import android.support.v4.app.Fragment;
 import android.view.MenuItem;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.ui.fragment.RepositoriesFragment;
-import com.thirtydegreesray.openhub.util.PrefUtils
+import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 
 import java.util.HashMap;
@@ -126,13 +126,6 @@ public class RepositoriesFilter implements Parcelable {
             navView.getMenu().findItem(R.id.nav_recently_created).setTitle(R.string.recently_starred);
             navView.getMenu().findItem(R.id.nav_previously_created).setTitle(R.string.previously_starred);
         }
-    }
-
-    public static void applySaved(@NonNull Fragment fragment, @NonNull String screenKey){
-        int typeId = PrefUtils.getSavedMenuId(PrefUtils.getFilterPrefKey(screenKey, false));
-        int sortId = PrefUtils.getSavedMenuId(PrefUtils.getFilterPrefKey(screenKey, true));
-        if ((typeId == 0 && sortId == 0) || fragment.getArguments() == null) return;
-        fragment.getArguments().putParcelable("filter", generateFromIds(typeId, sortId));
     }
 
     public static void applySaved(@NonNull Fragment fragment, @NonNull String screenKey){
