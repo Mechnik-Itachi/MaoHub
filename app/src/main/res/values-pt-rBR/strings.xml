@@ -69,7 +69,6 @@
     <string name="start_page">Tela inicial</string>
     <string name="cache_controller">Controlador de cache</string>
     <string name="cache_controller_desc">Carregar o cache primeiro, se disponível, depois carregue da rede</string>
-    <string name="use_system_downloader">Use o Gerenciador do sistema</string>
     <string name="use_custom_tabs">Usar guias personalizadas</string>
     <string name="custom_tabs_desc">Abrir em guias personalizadas em vez do Navegador externo (suporte Chrome, Firefox…)</string>
     <string name="use_custom_tabs_tips">Se você deseja abrir diretamente no Navegador externo, pode alterar as configurações.</string>
