@@ -225,6 +225,16 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         return R.id.nav_sort;
     }
 
+    @Override
+    protected boolean isEndDrawerPopup() {
+        return true;
+    }
+
+    @Override
+    protected String getEndDrawerPrefKey() {
+        return selectedPage == R.id.nav_starred ? "MAIN_STARRED" : "MAIN_OWNED";
+    }
+                
     protected void onNavItemSelected(@NonNull MenuItem item, boolean isStartDrawer) {
         super.onNavItemSelected(item, isStartDrawer);
         if (!isStartDrawer) {
@@ -281,9 +291,11 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         if (itemId == R.id.nav_owned) {
             updateEndDrawerContent(R.menu.menu_repositories_filter);
             RepositoriesFilter.initDrawer(navViewEnd, RepositoriesFragment.RepositoriesType.OWNED);
+                restoreEndDrawerSelection();
         } else if (itemId == R.id.nav_starred) {
             updateEndDrawerContent(R.menu.menu_repositories_filter);
             RepositoriesFilter.initDrawer(navViewEnd, RepositoriesFragment.RepositoriesType.STARRED);
+                restoreEndDrawerSelection();
         } else {
             removeEndDrawer();
         }
@@ -326,11 +338,17 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                 return ActivityFragment.create(ActivityFragment.ActivityType.PublicNews,
                         AppData.INSTANCE.getLoggedUser().getLogin());
             case R.id.nav_owned:
-                return RepositoriesFragment.create(RepositoriesFragment.RepositoriesType.OWNED,
+                RepositoriesFragment ownedFragment = RepositoriesFragment.create(
+                        RepositoriesFragment.RepositoriesType.OWNED,
                         AppData.INSTANCE.getLoggedUser().getLogin());
+                RepositoriesFilter.applySaved(ownedFragment, "MAIN_OWNED");
+                return ownedFragment;
             case R.id.nav_starred:
-                return RepositoriesFragment.create(RepositoriesFragment.RepositoriesType.STARRED,
+                RepositoriesFragment starredFragment = RepositoriesFragment.create(
+                        RepositoriesFragment.RepositoriesType.STARRED,
                         AppData.INSTANCE.getLoggedUser().getLogin());
+                RepositoriesFilter.applySaved(starredFragment, "MAIN_STARRED");
+                return starredFragment;
             case R.id.nav_bookmarks:
                 return BookmarksFragment.create();
             case R.id.nav_trace:
