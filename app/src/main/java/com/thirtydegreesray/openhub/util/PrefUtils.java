@@ -50,7 +50,8 @@ public class PrefUtils {
     public final static String ACCENT_COLOR = "accentColor";
     public final static String START_PAGE = "startPage";
     public final static String CACHE_FIRST_ENABLE = "cacheFirstEnable";
-    public final static String SYSTEM_DOWNLOADER = "systemDownloader";
+    public final static String DOWNLOADER = "downloader";
+    public final static String DOWNLOADER_SYSTEM = "system";
     public final static String LANGUAGE = "language";
     public final static String LOGOUT = "logout";
     public final static String CODE_WRAP = "codeWrap";
@@ -169,8 +170,8 @@ public class PrefUtils {
         return getDefaultSp(AppApplication.get()).getLong(LAST_STAR_WISHES_TIP_TIME, 0);
     }
 
-    public static boolean isSystemDownloader(){
-        return getDefaultSp(AppApplication.get()).getBoolean(SYSTEM_DOWNLOADER, true);
+    public static String getDownloader(){
+        return getDefaultSp(AppApplication.get()).getString(DOWNLOADER, DOWNLOADER_SYSTEM);
     }
 
     public static boolean isCustomTabsEnable(){
