@@ -45,14 +45,14 @@ public abstract class BaseDrawerActivity<P extends IBaseContract.Presenter> exte
         if (navViewEnd == null) return;
         if (endDrawerEnable) {
             navViewEnd.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
-                if (isEndDrawerPopup()) {
-                    drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.END);
-                }
                 @Override
                 public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                     return BaseDrawerActivity.this.onNavigationItemSelected(item, false);
                 }
             });
+            if (isEndDrawerPopup()) {
+                drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.END);
+            }
         } else {
             drawerLayout.removeView(navViewEnd);
         }
