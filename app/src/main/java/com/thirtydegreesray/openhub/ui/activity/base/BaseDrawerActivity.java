@@ -9,9 +9,12 @@ import android.support.v4.view.GravityCompat;
 import android.support.v4.widget.DrawerLayout;
 import android.support.v7.app.ActionBarDrawerToggle;
 import android.view.MenuItem;
+import android.view.View;
 
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
+import com.thirtydegreesray.openhub.ui.widget.FilterPopupWindow;
+import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.ViewUtils;
 
 import butterknife.BindView;
@@ -42,6 +45,9 @@ public abstract class BaseDrawerActivity<P extends IBaseContract.Presenter> exte
         if (navViewEnd == null) return;
         if (endDrawerEnable) {
             navViewEnd.setNavigationItemSelectedListener(new NavigationView.OnNavigationItemSelectedListener() {
+                if (isEndDrawerPopup()) {
+                    drawerLayout.setDrawerLockMode(DrawerLayout.LOCK_MODE_LOCKED_CLOSED, GravityCompat.END);
+                }
                 @Override
                 public boolean onNavigationItemSelected(@NonNull MenuItem item) {
                     return BaseDrawerActivity.this.onNavigationItemSelected(item, false);
@@ -82,7 +88,11 @@ public abstract class BaseDrawerActivity<P extends IBaseContract.Presenter> exte
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (drawerLayout != null && item.getItemId() == getEndDrawerToggleMenuItemId()) {
+        if (isEndDrawerPopup()) {
+            showEndDrawerPopup();
+        } else {
             openDrawer(false);
+        }
             return true;
         }
         return super.onOptionsItemSelected(item);
@@ -176,4 +186,50 @@ public abstract class BaseDrawerActivity<P extends IBaseContract.Presenter> exte
         return -1;
     }
 
+    protected boolean isEndDrawerPopup() {
+    return false;
+    }
+
+    protected String getEndDrawerPrefKey() {
+        return null;
+    }
+
+    private void showEndDrawerPopup() {
+        if (navViewEnd == null || toolbar == null) return;
+        View anchor = toolbar.findViewById(getEndDrawerToggleMenuItemId());
+        new FilterPopupWindow(this, navViewEnd.getMenu(), item -> {
+            ViewUtils.selectMenuItem(navViewEnd.getMenu(), item.getItemId(), true);
+            saveEndDrawerSelection();
+            onNavItemSelected(item, false);
+        }).show(anchor != null ? anchor : toolbar);
+    }
+
+    private void saveEndDrawerSelection() {
+        String key = getEndDrawerPrefKey();
+        if (navViewEnd == null || key == null) return;
+        int[] groups = {R.id.nav_type_chooser, R.id.nav_sort};
+        for (int i = 0; i < groups.length; i++) {
+            MenuItem group = navViewEnd.getMenu().findItem(groups[i]);
+            if (group == null || !group.isVisible()) continue;
+            MenuItem selected = ViewUtils.getSelectedMenu(group);
+            if (selected != null) {
+                PrefUtils.setSavedMenuId(PrefUtils.getFilterPrefKey(key, i == 1), selected.getItemId());
+            }
+        }
+    }
+
+    protected final boolean restoreEndDrawerSelection() {
+        String key = getEndDrawerPrefKey();
+        if (navViewEnd == null || key == null) return false;
+        boolean restored = false;
+        for (int i = 0; i < 2; i++) {
+            int id = PrefUtils.getSavedMenuId(PrefUtils.getFilterPrefKey(key, i == 1));
+            MenuItem target = id == 0 ? null : navViewEnd.getMenu().findItem(id);
+            if (target != null && target.isVisible()) {
+                ViewUtils.selectMenuItem(navViewEnd.getMenu(), id, true);
+                restored = true;
+            }
+        }
+        return restored;
+    }
 }
