@@ -140,22 +140,6 @@ public class AppOpener {
         }
     }
 
-    public static void openDownloader(@NonNull Context context, @NonNull String url) {
-        if(StringUtils.isBlank(url)){
-            Toasty.warning(context, context.getString(R.string.invalid_url), Toast.LENGTH_LONG).show();
-            return;
-        }
-        Uri uri = Uri.parse(url);
-        Intent intent = new Intent(Intent.ACTION_VIEW, uri).addCategory(Intent.CATEGORY_BROWSABLE);
-        intent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        intent = createActivityChooserIntent(context, intent, uri, VIEW_IGNORE_PACKAGE);
-        if(intent != null){
-            context.startActivity(intent);
-        } else {
-            Toasty.warning(context, context.getString(R.string.no_download_clients), Toast.LENGTH_LONG).show();
-        }
-    }
-
     public static void shareText(@NonNull Context context, @NonNull String text) {
         Intent shareIntent = new Intent();
         shareIntent.setAction(Intent.ACTION_SEND);
