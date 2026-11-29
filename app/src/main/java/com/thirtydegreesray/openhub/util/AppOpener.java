@@ -113,9 +113,7 @@ public class AppOpener {
         }
                 }
     
-
     public static void startDownload(@NonNull Context context, @NonNull String url, String fileName) {
-        public static void startDownload(@NonNull Context context, @NonNull String url, String fileName) {
         String downloader = PrefUtils.getDownloader();
         if (PrefUtils.DOWNLOADER_SYSTEM.equals(downloader)) {
             Downloader.create(context.getApplicationContext()).start(url, fileName);
