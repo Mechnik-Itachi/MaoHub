@@ -226,8 +226,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
             if (items.get(i).id.equals(PrefUtils.getDownloader())) index = i;
         }
 
+        final AlertDialog.Builder builder = new AlertDialog.Builder(context);
         final float density = context.getResources().getDisplayMetrics().density;
-        ArrayAdapter<DownloaderItem> adapter = new ArrayAdapter<DownloaderItem>(context,
+        ArrayAdapter<DownloaderItem> adapter = new ArrayAdapter<DownloaderItem>(builder.getContext(),
                 android.support.v7.appcompat.R.layout.select_dialog_singlechoice_material, items) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
@@ -238,11 +239,22 @@ public class SettingsFragment extends PreferenceFragmentCompat
                 if (PrefUtils.DOWNLOADER_SYSTEM.equals(item.id)) {
                     item.icon.setColorFilter(tv.getCurrentTextColor(), PorterDuff.Mode.SRC_IN);
                 }
-                tv.setCompoundDrawablesRelative(null, null, item.icon, null);
+                tv.setCompoundDrawablesRelative(item.icon, null, null, null);
                 tv.setCompoundDrawablePadding((int) (12 * density));
                 return tv;
             }
         };
+
+        builder.setCancelable(true)
+                .setTitle(R.string.default_downloader)
+                .setSingleChoiceItems(adapter, index, (dialog, which) -> {
+                    dialog.dismiss();
+                    PrefUtils.set(PrefUtils.DOWNLOADER, items.get(which).id);
+                    updateDownloaderSummary();
+                })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+        }
 
         new AlertDialog.Builder(context)
                 .setCancelable(true)
