@@ -62,7 +62,7 @@ public class FilterPopupWindow {
             header.addView(title, new LinearLayout.LayoutParams(0,
                     ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
             final TextView arrow = createText(context, "\u25BC", headerColor, false, density);
-            arrows.add(arrow);.
+            arrows.add(arrow);
             arrow.setTextSize(TypedValue.COMPLEX_UNIT_SP, 12);
             arrow.setPadding((int) (16 * density), 0, 0, 0);
             header.addView(arrow);
