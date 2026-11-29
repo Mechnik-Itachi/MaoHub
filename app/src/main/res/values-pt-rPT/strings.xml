@@ -36,7 +36,6 @@
     <string name="start_page">Página inicial</string>
     <string name="cache_controller">Controlador de cache</string>
     <string name="cache_controller_desc">Carregar primeiro da cache se disponível e depois carregar da rede</string>
-    <string name="use_system_downloader">Utilizar transferências do sistema</string>
     <string name="use_custom_tabs">Utilizar separadores personalizados</string>
     <string name="custom_tabs_desc">Abrir em separadores personalizados em vez de navegadores externos</string>
     <string name="use_custom_tabs_tips">Se quiser abrir noutro navegador directamente, pode alterar nas definições</string>
