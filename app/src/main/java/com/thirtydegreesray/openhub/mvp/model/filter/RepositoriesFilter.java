@@ -48,17 +48,23 @@ public class RepositoriesFilter implements Parcelable {
     private SortDirection sortDirection = SortDirection.Asc;
 
     public static RepositoriesFilter generateFromDrawer(@NonNull NavigationView navView){
+    MenuItem typeItem = ViewUtils.getSelectedMenu(navView.getMenu().findItem(R.id.nav_type_chooser));
+    MenuItem sortItem = ViewUtils.getSelectedMenu(navView.getMenu().findItem(R.id.nav_sort));
+    return generateFromIds(typeItem == null ? 0 : typeItem.getItemId(),
+            sortItem == null ? 0 : sortItem.getItemId());
+    }
+
+    private static RepositoriesFilter generateFromIds(int typeItemId, int sortItemId){
         RepositoriesFilter filter = new RepositoriesFilter();
-        MenuItem typeItem = ViewUtils.getSelectedMenu(navView.getMenu().findItem(R.id.nav_type_chooser));
-        if (typeItem != null){
-            filter.type = TYPE_RELATION.get(typeItem.getItemId());
+        Type itemType = TYPE_RELATION.get(typeItemId);
+        if (itemType != null){
+            filter.type = itemType;
         }
 
-        MenuItem sortItem = ViewUtils.getSelectedMenu(navView.getMenu().findItem(R.id.nav_sort));
         Sort sort = Sort.Full_name;
         SortDirection sortDirection = SortDirection.Asc;
-        if(sortItem != null){
-            switch (sortItem.getItemId()){
+        if(sortItemId != 0){
+            switch (sortItemId){
                 case R.id.nav_full_name_asc:
                     sort = Sort.Full_name;
                     sortDirection = SortDirection.Asc;
@@ -120,6 +126,13 @@ public class RepositoriesFilter implements Parcelable {
             navView.getMenu().findItem(R.id.nav_recently_created).setTitle(R.string.recently_starred);
             navView.getMenu().findItem(R.id.nav_previously_created).setTitle(R.string.previously_starred);
         }
+    }
+
+    public static void applySaved(@NonNull Fragment fragment, @NonNull String screenKey){
+        int typeId = PrefUtils.getSavedMenuId(PrefUtils.getFilterPrefKey(screenKey, false));
+        int sortId = PrefUtils.getSavedMenuId(PrefUtils.getFilterPrefKey(screenKey, true));
+        if ((typeId == 0 && sortId == 0) || fragment.getArguments() == null) return;
+        fragment.getArguments().putParcelable("filter", generateFromIds(typeId, sortId));
     }
 
     public static void applySaved(@NonNull Fragment fragment, @NonNull String screenKey){
