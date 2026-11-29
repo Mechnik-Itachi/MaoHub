@@ -25,11 +25,10 @@
         android:key="cacheFirstEnable"
         android:defaultValue="true"/>
 
-    <SwitchPreference
+    <Preference
         android:icon="@drawable/ic_download"
-        android:title="@string/use_system_downloader"
-        android:key="systemDownloader"
-        android:defaultValue="true"/>
+        android:title="@string/default_downloader"
+        android:key="downloader"/>
 
     <SwitchPreference
         android:icon="@drawable/ic_open_in_browser"
