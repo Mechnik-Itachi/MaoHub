@@ -36,7 +36,6 @@
     <string name="start_page">Página de Inicio</string>
     <string name="cache_controller">Controlador de Cache</string>
     <string name="cache_controller_desc">Cargar cache primero si se encuentra disponible, luego cargar desde la red</string>
-    <string name="use_system_downloader">Utilizar Downloader del Sistema</string>
     <string name="use_custom_tabs">Utilizar Pestañas Personalizadas</string>
     <string name="custom_tabs_desc">Abrir en Pestañas Personalizadas en lugar de un Navegador Externo (Compatible con Chrome, Firefox,...)</string>
     <string name="use_custom_tabs_tips">Si desea abrir directamente en el navegador externo, puede cambiar la configuración.</string>
