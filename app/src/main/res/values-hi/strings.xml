@@ -47,7 +47,6 @@
     <string name="start_page">स्टॉर्ट पेज</string>
     <string name="cache_controller">cache नियंत्रक</string>
     <string name="cache_controller_desc">यदि cache उपलब्ध है तो पहले cache लोड करें, फिर नेटवर्क से लोड करें</string>
-    <string name="use_system_downloader">सिस्टम डाउनलोडर का उपयोग करें</string>
     <string name="use_custom_tabs">कस्टम टैब का उपयोग करें</string>
     <string name="custom_tabs_desc">बाहरी ब्राउज़र के बजाय कस्टम टैब में खोलें (सपोर्ट क्रोम, फ़ायरफ़ॉक्स ...)</string>
     <string name="use_custom_tabs_tips">अगर आप बाहरी ब्राउज़र में सीधे खोलना चाहते हैं, तो आप सेटिंग्स में बदल सकते हैं।</string>
