@@ -71,7 +71,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         findPreference(PrefUtils.START_PAGE).setOnPreferenceClickListener(this);
         findPreference(PrefUtils.START_PAGE).setSummary(nameList.get(getStartPageIndex()));
         findPreference(PrefUtils.DOWNLOADER).setOnPreferenceClickListener(this);
-            updateDownloaderSummary();
+        updateDownloaderSummary();
         ((ColorChooserPreference) findPreference(PrefUtils.ACCENT_COLOR))
                 .setColorChooserCallback(this);
     }
@@ -98,7 +98,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
                 return true;
             case PrefUtils.DOWNLOADER:
                 showChooseDownloaderDialog();
-            return true;
+                return true;
         }
         return false;
     }
@@ -195,7 +195,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
                     dialog.dismiss();
                     PrefUtils.set(PrefUtils.DOWNLOADER, ids.get(which));
                     updateDownloaderSummary();
-                 })
+                })
                 .setNegativeButton(R.string.cancel, null)
                 .show();
     }
