@@ -69,7 +69,6 @@
     <string name="start_page">საწყისი გვერდი</string>
     <string name="cache_controller">ქეშის მაკონტროლებელი</string>
     <string name="cache_controller_desc">ჯერ ქეშიდან ჩატვირთვა, შემდეგ ინტერნეტიდან</string>
-    <string name="use_system_downloader">სისტემის გადმომწერის გამოყენება</string>
     <string name="use_custom_tabs">Custom Tabs-ის გამოყენება</string>
     <string name="custom_tabs_desc">აპის შიდა ბრაუზერში გახსნა ჩვეულებრივი ბრაუზერის მაგივრად(chrome, firefox…)</string>
     <string name="use_custom_tabs_tips">თუ გინდათ რომ თავიდანვე გახსნას ჩვეულებრივმა ბრაუზერმა, შეცვალეთ პარამეტრები.</string>
