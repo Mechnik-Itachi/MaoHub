@@ -118,6 +118,16 @@ public class RepoListActivity extends SingleFragmentActivity<IBaseContract.Prese
     }
 
     @Override
+    protected boolean isEndDrawerPopup() {
+        return true;
+    }
+
+    @Override
+    protected String getEndDrawerPrefKey() {
+        return type == null ? null : "LIST_" + type.name();
+    }
+    
+    @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         if(isFilterEnable()){
             getMenuInflater().inflate(R.menu.menu_sort, menu);
@@ -157,6 +167,9 @@ public class RepoListActivity extends SingleFragmentActivity<IBaseContract.Prese
             fragment = RepositoriesFragment.RepositoriesType.FORKS.equals(type) ?
                     RepositoriesFragment.createForForks(user, repo) :
                     RepositoriesFragment.create(type, user);
+        if(isFilterEnable()){
+            RepositoriesFilter.applySaved(fragment, getEndDrawerPrefKey());
+        }
             listener = fragment;
         }
         return fragment;
@@ -186,6 +199,7 @@ public class RepoListActivity extends SingleFragmentActivity<IBaseContract.Prese
         if(isFilterEnable()){
             updateEndDrawerContent(R.menu.menu_repositories_filter);
             RepositoriesFilter.initDrawer(navViewEnd, type);
+            restoreEndDrawerSelection();
         }
     }
 
