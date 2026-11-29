@@ -5,6 +5,7 @@ package com.thirtydegreesray.openhub.util;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.preference.PreferenceManager;
+import android.support.annotation.IdRes
 import android.support.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.AppApplication;
@@ -106,6 +107,22 @@ public class PrefUtils {
         edit.apply();
     }
 
+    public static String getFilterPrefKey(@NonNull String screen, boolean isSort) {
+        return "filter_" + screen + (isSort ? "_sort" : "_type");
+    }
+
+    public static void setSavedMenuId(@NonNull String key, @IdRes int id) {
+        set(key, AppApplication.get().getResources().getResourceEntryName(id));
+    }
+
+    @IdRes
+    public static int getSavedMenuId(@NonNull String key) {
+        String name = getDefaultSp().getString(key, null);
+        if (name == null) return 0;
+        return AppApplication.get().getResources()
+                .getIdentifier(name, "id", AppApplication.get().getPackageName());
+    }
+    
     public static void clearKey(@NonNull String key) {
         getDefaultSp(AppApplication.get()).edit().remove(key).apply();
     }
