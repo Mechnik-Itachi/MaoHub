@@ -3,7 +3,11 @@
 package com.thirtydegreesray.openhub.ui.fragment;
 
 import android.content.Context;
+import android.content.Intent;
+import android.net.Uri;
 import android.os.Bundle;
+import android.content.pm.PackageManager;
+import android.content.pm.ResolveInfo;
 import android.support.annotation.ColorInt;
 import android.support.v7.app.AlertDialog;
 import android.support.v7.preference.Preference;
@@ -14,6 +18,7 @@ import com.thirtydegreesray.openhub.ui.widget.colorChooser.ColorChooserPreferenc
 import com.thirtydegreesray.openhub.util.PrefUtils;
 
 import java.util.Arrays;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -65,6 +70,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
 //        findPreference(PrefUtils.LOGOUT).setOnPreferenceClickListener(this);
         findPreference(PrefUtils.START_PAGE).setOnPreferenceClickListener(this);
         findPreference(PrefUtils.START_PAGE).setSummary(nameList.get(getStartPageIndex()));
+        findPreference(PrefUtils.DOWNLOADER).setOnPreferenceClickListener(this);
+            updateDownloaderSummary();
         ((ColorChooserPreference) findPreference(PrefUtils.ACCENT_COLOR))
                 .setColorChooserCallback(this);
     }
@@ -89,6 +96,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
             case PrefUtils.START_PAGE:
                 showChooseStartPageDialog();
                 return true;
+            case PrefUtils.DOWNLOADER:
+                showChooseDownloaderDialog();
+            return true;
         }
         return false;
     }
@@ -163,4 +173,44 @@ public class SettingsFragment extends PreferenceFragmentCompat
         return idList.indexOf(startPage);
     }
 
+    private void showChooseDownloaderDialog() {
+        PackageManager pm = getContext().getPackageManager();
+        Intent probe = new Intent(Intent.ACTION_VIEW,
+                Uri.parse("https://github.com/a/b/archive/master.zip"));
+        final List<String> ids = new ArrayList<>();
+        List<String> names = new ArrayList<>();
+        ids.add(PrefUtils.DOWNLOADER_SYSTEM);
+        names.add(getString(R.string.system_downloader));
+        for (ResolveInfo ri : pm.queryIntentActivities(probe, 0)) {
+            String pkg = ri.activityInfo.packageName;
+            if (pkg.equals(getContext().getPackageName()) || ids.contains(pkg)) continue;
+            ids.add(pkg);
+            names.add(ri.loadLabel(pm).toString());
+        }
+        int index = Math.max(0, ids.indexOf(PrefUtils.getDownloader()));
+        new AlertDialog.Builder(getContext())
+                .setCancelable(true)
+                .setTitle(R.string.default_downloader)
+                .setSingleChoiceItems(names.toArray(new String[0]), index, (dialog, which) -> {
+                    dialog.dismiss();
+                    PrefUtils.set(PrefUtils.DOWNLOADER, ids.get(which));
+                    updateDownloaderSummary();
+                 })
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+    }
+
+    private void updateDownloaderSummary() {
+        String d = PrefUtils.getDownloader();
+        String summary = getString(R.string.system_downloader);
+        if (!PrefUtils.DOWNLOADER_SYSTEM.equals(d)) {
+            try {
+                PackageManager pm = getContext().getPackageManager();
+                summary = pm.getApplicationLabel(pm.getApplicationInfo(d, 0)).toString();
+            } catch (PackageManager.NameNotFoundException ignored) {
+            }
+        }
+        findPreference(PrefUtils.DOWNLOADER).setSummary(summary);
+    }
+                
 }
