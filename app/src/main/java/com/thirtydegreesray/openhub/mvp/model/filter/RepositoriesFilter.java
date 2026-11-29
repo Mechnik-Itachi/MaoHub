@@ -122,6 +122,13 @@ public class RepositoriesFilter implements Parcelable {
         }
     }
 
+    public static void applySaved(@NonNull Fragment fragment, @NonNull String screenKey){
+        int typeId = PrefUtils.getSavedMenuId(PrefUtils.getFilterPrefKey(screenKey, false));
+        int sortId = PrefUtils.getSavedMenuId(PrefUtils.getFilterPrefKey(screenKey, true));
+        if ((typeId == 0 && sortId == 0) || fragment.getArguments() == null) return;
+        fragment.getArguments().putParcelable("filter", generateFromIds(typeId, sortId));
+    }
+    
     public String getType() {
         return type.name().toLowerCase();
     }
