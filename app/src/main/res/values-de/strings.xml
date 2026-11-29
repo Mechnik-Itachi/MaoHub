@@ -69,7 +69,6 @@
     <string name="start_page">Startseite</string>
     <string name="cache_controller">Cache-Controller</string>
     <string name="cache_controller_desc">Laden Sie den Cache zuerst, wenn der Cache verfügbar ist, und laden Sie ihn dann aus dem Netzwerk.</string>
-    <string name="use_system_downloader">Verwenden Sie den System Downloader</string>
     <string name="use_custom_tabs">Verwenden Sie benutzerdefinierte Registerkarten</string>
     <string name="custom_tabs_desc">Öffnen Sie in benutzerdefinierten Registerkarten anstelle von äußeren Browser (Support Chrome, Firefox…).</string>
     <string name="use_custom_tabs_tips">Wenn Sie direkt über Ihren externen Browser öffnen möchten, können Sie dies in den Einstellungen ändern.</string>
