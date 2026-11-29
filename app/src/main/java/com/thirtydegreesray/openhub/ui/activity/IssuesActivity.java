@@ -115,10 +115,17 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
             navViewEnd.getMenu().findItem(R.id.nav_type_chooser).setVisible(false);
             ((ListFragment)fragmentPagerModels.get(0).getFragment()).setListScrollListener(this);
         }
+        boolean selectionRestored = restoreEndDrawerSelection();
         listeners = new ArrayList<>();
         for (FragmentPagerModel pagerModel : pagerAdapter.getPagerList()) {
             listeners.add((IssuesListListener) pagerModel.getFragment());
         }
+        if (selectionRestored) {
+            for (int i = 0; i < listeners.size(); i++) {
+                ((Fragment) listeners.get(i)).getArguments()
+                        .putParcelable("issuesFilter", getIssuesFilter(i == 0));
+            }
+        }        
         tabLayout.setVisibility(View.VISIBLE);
         tabLayout.setupWithViewPager(viewPager);
         viewPager.setAdapter(pagerAdapter);
@@ -135,6 +142,16 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
         return R.id.nav_sort;
     }
 
+    @Override
+    protected boolean isEndDrawerPopup() {
+        return true;
+    }
+
+    @Override
+    protected String getEndDrawerPrefKey() {
+        return IssuesFilter.Type.Repo.equals(issuesType) ? "ISSUES_REPO" : "ISSUES_USER";
+    }
+        
     @Override
     protected void onNavItemSelected(@NonNull MenuItem item, boolean isStartDrawer) {
         listeners.get(0).onIssuesFilterChanged(getIssuesFilter(true));
