@@ -115,6 +115,7 @@ public class AppOpener {
     
 
     public static void startDownload(@NonNull Context context, @NonNull String url, String fileName) {
+        public static void startDownload(@NonNull Context context, @NonNull String url, String fileName) {
         String downloader = PrefUtils.getDownloader();
         if (PrefUtils.DOWNLOADER_SYSTEM.equals(downloader)) {
             Downloader.create(context.getApplicationContext()).start(url, fileName);
@@ -125,16 +126,13 @@ public class AppOpener {
             return;
         }
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
-        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
         ComponentName cn = ComponentName.unflattenFromString(downloader);
         if (cn != null) {
             intent.setComponent(cn);
         } else {
             intent.setPackage(downloader);
         }
-        try {
-            context.startActivity(intent);
-        } catch (ActivityNotFoundException e) {
         try {
             context.startActivity(intent);
         } catch (ActivityNotFoundException e) {
