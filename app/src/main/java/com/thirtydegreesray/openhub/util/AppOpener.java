@@ -114,10 +114,24 @@ public class AppOpener {
     
 
     public static void startDownload(@NonNull Context context, @NonNull String url, String fileName) {
-        if(PrefUtils.isSystemDownloader()){
+        String downloader = PrefUtils.getDownloader();
+        if (PrefUtils.DOWNLOADER_SYSTEM.equals(downloader)) {
             Downloader.create(context.getApplicationContext()).start(url, fileName);
-        }else{
-            openDownloader(context, url);
+            return;
+        }
+        if (StringUtils.isBlank(url)) {
+            Toasty.warning(context, context.getString(R.string.invalid_url), Toast.LENGTH_LONG).show();
+            return;
+        }
+        Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
+                .setPackage(downloader)
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        try {
+            context.startActivity(intent);
+        } catch (ActivityNotFoundException e) {
+            // выбранное приложение удалили, качаем системным
+            Toasty.warning(context, context.getString(R.string.no_download_clients), Toast.LENGTH_LONG).show();
+            Downloader.create(context.getApplicationContext()).start(url, fileName);
         }
     }
 
