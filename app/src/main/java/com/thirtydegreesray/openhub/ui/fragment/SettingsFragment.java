@@ -245,17 +245,6 @@ public class SettingsFragment extends PreferenceFragmentCompat
             }
         };
 
-        builder.setCancelable(true)
-                .setTitle(R.string.default_downloader)
-                .setSingleChoiceItems(adapter, index, (dialog, which) -> {
-                    dialog.dismiss();
-                    PrefUtils.set(PrefUtils.DOWNLOADER, items.get(which).id);
-                    updateDownloaderSummary();
-                })
-                .setNegativeButton(R.string.cancel, null)
-                .show();
-        }
-
         new AlertDialog.Builder(context)
                 .setCancelable(true)
                 .setTitle(R.string.default_downloader)
