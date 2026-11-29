@@ -222,7 +222,6 @@
     <string name="view_file">查看文件</string>
     <string name="public_repositories">公開的儲存庫</string>
     <string name="starred_repositories">星號的儲存庫</string>
-    <string name="use_system_downloader">使用系統預設下載器</string>
     <string name="no_download_clients">未安裝下載應用程式</string>
     <string name="invalid_url">無效連結</string>
     <string name="nothing_to_preview">無可預覽的內容</string>
