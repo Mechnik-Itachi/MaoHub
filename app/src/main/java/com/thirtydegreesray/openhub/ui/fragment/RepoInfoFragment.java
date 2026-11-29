@@ -113,9 +113,9 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         String createStr = (repository.isFork() ? getString(R.string.forked_at)
                 : getString(R.string.created_at)) + " " + StringUtils.getDateStr(repository.getCreatedAt());
         if(repository.getPushedAt() != null){
-            String updateStr = getString(R.string.latest_commit) + " "
+            String updateStr = getString(R.string.latest_commit) + ": "
                     + StringUtils.getNewsTimeStr(getActivity(), repository.getPushedAt());
-            repoCreatedInfoText.setText(String.format("%s, %s", createStr, updateStr));
+            repoCreatedInfoText.setText(String.format("%s\n%s", createStr, updateStr));
         } else {
             repoCreatedInfoText.setText(createStr);
         }
