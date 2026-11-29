@@ -49,7 +49,6 @@
     <string name="start_page">Pagina iniziale</string>
     <string name="cache_controller">Controllore della cache</string>
     <string name="cache_controller_desc">Carica dalla memoria locale se disponibile, altrimenti carica dalla rete</string>
-    <string name="use_system_downloader">Utilizza il downloader di sistema</string>
     <string name="use_custom_tabs">Utilizza una nuova scheda</string>
     <string name="custom_tabs_desc">Apri in una nuova scheda anzichè in un browser esterno (supporta Chrome, Firefox,...)</string>
     <string name="use_custom_tabs_tips">E\' possibile impostare tramite il menù impostazioni l\'apertura automatica in un browser esterno</string>
