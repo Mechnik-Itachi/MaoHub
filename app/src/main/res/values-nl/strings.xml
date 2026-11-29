@@ -69,7 +69,6 @@
     <string name="start_page">Startpagina</string>
     <string name="cache_controller">Cachebeheer</string>
     <string name="cache_controller_desc">Eerst laden uit cache (indien beschikbaar), daarna ophalen van internet</string>
-    <string name="use_system_downloader">Systeemdownloader gebruiken</string>
     <string name="use_custom_tabs">Aangepaste tabbladen gebruiken</string>
     <string name="custom_tabs_desc">Openen in aangepaste tabbladen in plaats van een webbrowser (Chrome, Firefox, …)</string>
     <string name="use_custom_tabs_tips">Als je in een aangepaste browser wilt laden, dan kun je dit aanpassen in de instellingen.</string>
