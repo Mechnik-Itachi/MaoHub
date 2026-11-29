@@ -69,6 +69,7 @@
     <string name="start_page">Start Page</string>
     <string name="cache_controller">Cache Controller</string>
     <string name="cache_controller_desc">Load cache first if cache available, then load from network</string>
+        <string name="system_downloader">System downloader</string>
     <string name="default_downloader">Default downloader</string>
     <string name="use_custom_tabs">Use Custom Tabs</string>
     <string name="custom_tabs_desc">Open in custom tabs instead of outer browser(support chrome, firefox…)</string>
