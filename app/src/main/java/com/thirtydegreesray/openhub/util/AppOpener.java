@@ -5,6 +5,7 @@ import android.app.ActivityManager;
 import android.app.PendingIntent;
 import android.content.ActivityNotFoundException;
 import android.content.Context;
+import android.content.ComponentName
 import android.content.Intent;
 import android.content.pm.ActivityInfo;
 import android.content.pm.PackageManager;
@@ -124,8 +125,16 @@ public class AppOpener {
             return;
         }
         Intent intent = new Intent(Intent.ACTION_VIEW, Uri.parse(url))
-                .setPackage(downloader)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        ComponentName cn = ComponentName.unflattenFromString(downloader);
+        if (cn != null) {
+            intent.setComponent(cn);
+        } else {
+            intent.setPackage(downloader);
+        }
+        try {
+            context.startActivity(intent);
+        } catch (ActivityNotFoundException e) {
         try {
             context.startActivity(intent);
         } catch (ActivityNotFoundException e) {
