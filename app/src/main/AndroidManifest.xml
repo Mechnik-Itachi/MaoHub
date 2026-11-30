@@ -113,6 +113,7 @@
         <activity android:name=".ui.activity.BookmarksActivity"/>
         <activity android:name=".ui.activity.LanguagesEditorActivity" android:windowSoftInputMode="stateHidden"/>
         <activity android:name=".ui.activity.WikiActivity"/>
+android:name=".ui.activity.CodeEditorActivity"android:exported="false" />
         <activity android:name=".ui.activity.LabelManageActivity"/>
 
     </application>
