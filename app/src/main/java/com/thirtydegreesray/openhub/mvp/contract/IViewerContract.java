@@ -19,6 +19,11 @@ public interface IViewerContract {
         void loadCode(@NonNull String text, @Nullable String extension);
         void loadDiffFile(@NonNull String text);
         void loadHtmlSource(@NonNull String htmlSource);
+        void showEditor(@NonNull String text);
+        void onCommitResult(boolean success, @NonNull String text);
+        void onDeleteSuccess();
+        void onPullRequestCreated(@Nullable String url);
+        void onRenameSuccess();
     }
 
     interface Presenter extends IBaseContract.Presenter<IViewerContract.View>{
