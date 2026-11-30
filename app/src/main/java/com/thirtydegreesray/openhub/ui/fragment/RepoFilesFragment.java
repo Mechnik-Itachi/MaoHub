@@ -26,6 +26,7 @@ import com.thirtydegreesray.openhub.mvp.model.Branch;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.FilePath;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
+import com.thirtydegreesray.openhub.mvp.model.RepositoryPermissions;
 import com.thirtydegreesray.openhub.mvp.presenter.RepoFilesPresenter;
 import com.thirtydegreesray.openhub.ui.activity.CodeEditorActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
@@ -62,6 +63,7 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
     @Inject FilePathAdapter filePathAdapter;
     
     @BindView(R.id.new_file_button) View newFileButton;
+    private boolean canWrite;
     private static final int NEW_FILE_REQUEST_CODE = 102;
     private static final int UPLOAD_REQUEST_CODE = 103;
     @AutoAccess String newFilePath;
@@ -119,6 +121,7 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
                 mPresenter.loadFiles(filePathAdapter.getData().get(position).getFullPath(), false)
         );
         newFileButton.setOnClickListener(v -> showAddMenu());
+        updateCanWrite((Repository) getArguments().getParcelable("repo"));
     }
 
     @Override
@@ -158,7 +161,7 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
 
     @Override
     public void onRepositoryInfoUpdated(Repository repository) {
-
+        updateCanWrite(repository);
     }
 
     @Override
@@ -281,4 +284,12 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         showSuccessToast(getString(R.string.upload_success));
         mPresenter.loadFiles(true);
     }
+    
+    private void updateCanWrite(Repository r) {
+        RepositoryPermissions p = r == null ? null : r.getPermissions();
+        if (p != null && (p.isAdmin() || p.isPush())) canWrite = true;
+        if (newFileButton != null) {
+            newFileButton.setVisibility(canWrite ? View.VISIBLE : View.GONE);
+        }
+    }   
 }

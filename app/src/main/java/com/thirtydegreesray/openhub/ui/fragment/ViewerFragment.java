@@ -135,6 +135,9 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
             menuItemEdit.setVisible(mPresenter.canEdit());
             menuItemDelete.setVisible(true);
             menuItemRename.setVisible(true);
+            menuItemEdit.setVisible(mPresenter.canEdit() && mPresenter.hasWritePermission());
+            menuItemDelete.setVisible(mPresenter.hasWritePermission());
+            menuItemRename.setVisible(mPresenter.hasWritePermission());
             menuItem.setVisible(mPresenter.isCode() && !StringUtils.isBlank(mPresenter.getDownloadSource()));
             menuItem.setChecked(wrap);
             menuItemDownload.setVisible(!StringUtils.isBlank(mPresenter.getFileModel().getDownloadUrl()));
@@ -399,5 +402,10 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     public void onRenameSuccess() {
         showSuccessToast(getString(R.string.rename_success));
         getActivity().finish();
+    }
+    
+    @Override
+    public void onWritePermissionLoaded() {
+        getActivity().invalidateOptionsMenu();
     }
 }
