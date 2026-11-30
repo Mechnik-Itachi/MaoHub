@@ -24,6 +24,7 @@ public interface IViewerContract {
         void onDeleteSuccess();
         void onPullRequestCreated(@Nullable String url);
         void onRenameSuccess();
+        void onWritePermissionLoaded();
     }
 
     interface Presenter extends IBaseContract.Presenter<IViewerContract.View>{
