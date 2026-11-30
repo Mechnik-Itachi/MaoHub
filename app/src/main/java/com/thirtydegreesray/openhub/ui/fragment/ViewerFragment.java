@@ -10,8 +10,12 @@ import android.view.MenuItem;
 import android.view.View;
 import android.widget.ProgressBar;
 
+import com.afollestad.materialdialogs.DialogAction;
+import com.afollestad.materialdialogs.MaterialDialog;
+
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.dao.EditDraft;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
 import com.thirtydegreesray.openhub.inject.module.FragmentModule;
@@ -19,9 +23,13 @@ import com.thirtydegreesray.openhub.mvp.contract.IViewerContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.presenter.ViewerPresenter;
+import com.thirtydegreesray.openhub.ui.activity.CodeEditorActivity;
+import com.thirtydegreesray.openhub.ui.activity.MarkdownEditorActivity;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
 import com.thirtydegreesray.openhub.ui.fragment.base.BaseFragment;
 import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
+import com.thirtydegreesray.openhub.util.AppOpener;
+import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
@@ -113,11 +121,20 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     @Override
     public void onPrepareOptionsMenu(Menu menu) {
         super.onPrepareOptionsMenu(menu);
+        MenuItem menuItemEdit = menu.findItem(R.id.action_edit);
+            menuItemEdit.setVisible(false);
+        MenuItem menuItemDelete = menu.findItem(R.id.action_delete_file);
+            menuItemDelete.setVisible(false);
+        MenuItem menuItemRename = menu.findItem(R.id.action_rename_file);
+            menuItemRename.setVisible(false);
         MenuItem menuItem = menu.findItem(R.id.action_wrap_lines);
         MenuItem menuItemDownload = menu.findItem(R.id.action_download);
         MenuItem menuItemViewFile = menu.findItem(R.id.action_view_file);
         MenuItem menuItemRefresh = menu.findItem(R.id.action_refresh);
         if(ViewerActivity.ViewerType.RepoFile.equals(mPresenter.getViewerType())) {
+            menuItemEdit.setVisible(mPresenter.canEdit());
+            menuItemDelete.setVisible(true);
+            menuItemRename.setVisible(true);
             menuItem.setVisible(mPresenter.isCode() && !StringUtils.isBlank(mPresenter.getDownloadSource()));
             menuItem.setChecked(wrap);
             menuItemDownload.setVisible(!StringUtils.isBlank(mPresenter.getFileModel().getDownloadUrl()));
@@ -127,7 +144,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
             menuItem.setVisible(true);
             menuItem.setChecked(wrap);
             menuItemDownload.setVisible(false);
-            menuItemViewFile.setVisible(true);
+            menuItemViewFile.setVisible(!StringUtils.isBlank(mPresenter.getCommitFile().getContentsUrl()));
             menuItemRefresh.setVisible(false);
         } else if(ViewerActivity.ViewerType.Image.equals(mPresenter.getViewerType())) {
             menuItem.setVisible(false);
@@ -151,6 +168,20 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         } else if(item.getItemId() == R.id.action_refresh){
             refresh();
             return true;
+        } else if(item.getItemId() == R.id.action_edit){
+            EditDraft draft = mPresenter.getDraft();
+            if(draft == null){
+                mPresenter.loadRawForEdit();
+            } else {
+                showDraftDialog(draft);
+            }
+            return true;
+        } else if(item.getItemId() == R.id.action_delete_file){
+            showDeleteDialog();
+            return true;
+        } else if(item.getItemId() == R.id.action_rename_file){
+            showRenameDialog();
+            ;return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -246,5 +277,127 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
             int scrollY = webView.getScrollY();
             scrollYPercent = scrollY * 1.0f / webView.getContentHeight();
         }
+    }
+    
+    @Override
+    public void showEditor(@NonNull String text) {
+        getActivity().startActivityForResult(
+                CodeEditorActivity.createIntent(getActivity(), R.string.edit, text,
+                        mPresenter.buildDraft(text)),
+                ViewerActivity.EDIT_FILE_REQUEST_CODE);
+    }
+    public void onFileEdited(final String text) {
+        mPresenter.saveDraft(text);
+        new MaterialDialog.Builder(getActivity())
+                .title(R.string.commit_message)
+                .input(getString(R.string.commit_message),
+                        "Update " + mPresenter.getFileModel().getName(), false,
+                        new MaterialDialog.InputCallback() {
+                            @Override
+                            public void onInput(@NonNull MaterialDialog dialog, CharSequence input) {
+                                mPresenter.commitFile(text, input.toString());
+                            }
+                        })
+                .positiveText(android.R.string.ok)
+                .negativeText(android.R.string.cancel)
+                
+                .neutralText(R.string.commit_new_branch)
+                .onNeutral(new MaterialDialog.SingleButtonCallback() {
+                    @Override
+                    public void onClick(@NonNull MaterialDialog dialog, @NonNull DialogAction which) {
+                        String m = dialog.getInputEditText().getText().toString().trim();
+                        if (m.isEmpty()) m = "Update " + mPresenter.getFileModel().getName();
+                        mPresenter.commitToNewBranch(text, m);
+                    }
+                })
+                .show();
+    }
+
+    @Override
+    public void onCommitResult(boolean success, @NonNull String text) {
+        if (success) {
+            showSuccessToast(getString(R.string.commit_success));
+            refresh();
+        } else {
+            showErrorToast(getString(R.string.commit_failed_draft_saved));
+        }
+    }
+    
+    private void showDraftDialog(final EditDraft draft) {
+    new MaterialDialog.Builder(getActivity())
+            .title(R.string.draft_found)
+            .content(R.string.draft_found_content)
+            .positiveText(R.string.draft_continue)
+            .negativeText(R.string.draft_discard)
+            .onPositive(new MaterialDialog.SingleButtonCallback() {
+                @Override
+                public void onClick(@NonNull MaterialDialog dialog, @NonNull DialogAction which) {
+                    mPresenter.setEditBaseSha(draft.getBaseSha());
+                    showEditor(draft.getContent());
+                }
+            })
+            .onNegative(new MaterialDialog.SingleButtonCallback() {
+                @Override
+                public void onClick(@NonNull MaterialDialog dialog, @NonNull DialogAction which) {
+                    mPresenter.deleteDraft();
+                    mPresenter.loadRawForEdit();
+                }
+            })
+            .show();
+    }
+    
+    private void showDeleteDialog() {
+        new MaterialDialog.Builder(getActivity())
+            .title(R.string.delete_file)
+            .content(R.string.delete_file_confirm)
+            .input(getString(R.string.commit_message),
+                    "Delete " + mPresenter.getFileModel().getName(), false,
+                    new MaterialDialog.InputCallback() {
+                        @Override
+                        public void onInput(@NonNull MaterialDialog dialog, CharSequence input) {
+                            mPresenter.deleteFile(input.toString());
+                        }
+                    })
+            .positiveText(R.string.delete)
+            .negativeText(android.R.string.cancel)
+            .show();
+    }
+
+    @Override
+    public void onDeleteSuccess() {
+        showSuccessToast(getString(R.string.delete_success));
+        getActivity().finish();
+    }
+    
+    @Override
+    public void onPullRequestCreated(@Nullable String url) {
+        showSuccessToast(getString(R.string.pr_created));
+        if (!StringUtils.isBlank(url)) {
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), url);
+        }
+    }
+    
+    private void showRenameDialog() {
+        final String oldPath = mPresenter.getFileModel().getPath();
+        new MaterialDialog.Builder(getActivity())
+                .title(R.string.rename_file)
+                .input(getString(R.string.new_file_name_hint), oldPath, false,
+                        (dialog, input) -> {
+                            String newPath = input.toString().trim();
+                            if (newPath.isEmpty() || newPath.endsWith("/") || newPath.equals(oldPath)) {
+                                showWarningToast(getString(R.string.new_file_name_hint));
+                                return;
+                            }
+                            mPresenter.renameFile(newPath, "Rename " + oldPath + " to " + newPath);
+                        })
+                .positiveText(android.R.string.ok)
+                .negativeText(android.R.string.cancel)
+                .show();
+    }
+
+    @Override
+    public void onRenameSuccess() {
+        showSuccessToast(getString(R.string.rename_success));
+        getActivity().finish();
     }
 }

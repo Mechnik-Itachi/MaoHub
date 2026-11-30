@@ -2,13 +2,21 @@
 
 package com.thirtydegreesray.openhub.ui.fragment;
 
+import android.app.Activity;
+import android.content.Intent;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
+import android.provider.OpenableColumns;
 import android.support.annotation.NonNull;
 import android.support.v7.widget.LinearLayoutManager;
 import android.support.v7.widget.RecyclerView;
 import android.view.KeyEvent;
 import android.view.View;
 
+import com.afollestad.materialdialogs.MaterialDialog;
+
+import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.inject.component.DaggerFragmentComponent;
@@ -19,13 +27,16 @@ import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.FilePath;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.presenter.RepoFilesPresenter;
+import com.thirtydegreesray.openhub.ui.activity.CodeEditorActivity;
 import com.thirtydegreesray.openhub.ui.activity.RepositoryActivity;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
 import com.thirtydegreesray.openhub.ui.activity.base.PagerActivity;
+import com.thirtydegreesray.openhub.ui.activity.MarkdownEditorActivity;
 import com.thirtydegreesray.openhub.ui.adapter.FilePathAdapter;
 import com.thirtydegreesray.openhub.ui.adapter.RepoFilesAdapter;
 import com.thirtydegreesray.openhub.ui.fragment.base.ListFragment;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.StringUtils;
 
 import java.util.ArrayList;
 
@@ -49,6 +60,11 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
 
     @BindView(R.id.path_recycler_view) RecyclerView pathRecyclerView;
     @Inject FilePathAdapter filePathAdapter;
+    
+    @BindView(R.id.new_file_button) View newFileButton;
+    private static final int NEW_FILE_REQUEST_CODE = 102;
+    private static final int UPLOAD_REQUEST_CODE = 103;
+    @AutoAccess String newFilePath;
 
     @Override
     public void showFiles(ArrayList<FileModel> files) {
@@ -102,6 +118,7 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         filePathAdapter.setOnItemClickListener((position, view) ->
                 mPresenter.loadFiles(filePathAdapter.getData().get(position).getFullPath(), false)
         );
+        newFileButton.setOnClickListener(v -> showAddMenu());
     }
 
     @Override
@@ -153,5 +170,115 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
             mPresenter.setLoaded(false);
             mPresenter.prepareLoadData();
         }
+    }
+    
+    private void askNewFileName() {
+        String cur = mPresenter.getCurPath();
+        new MaterialDialog.Builder(getActivity())
+                .title(R.string.new_file)
+                .input(getString(R.string.new_file_name_hint),
+                        StringUtils.isBlank(cur) ? "" : cur + "/", false,
+                        (dialog, input) -> {
+                            String path = input.toString().trim();
+                            if (path.isEmpty() || path.endsWith("/")) {
+                                showWarningToast(getString(R.string.new_file_name_hint));
+                                return;
+                            }
+                            newFilePath = path;
+                            startActivityForResult(
+                                    CodeEditorActivity.createIntent(getActivity(), R.string.new_file, "", null),
+                                    NEW_FILE_REQUEST_CODE);
+                        })
+                .positiveText(android.R.string.ok)
+                .negativeText(android.R.string.cancel)
+                .show();
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != Activity.RESULT_OK || data == null) return;
+        if (requestCode == NEW_FILE_REQUEST_CODE) {
+            final String text = data.getStringExtra("text");
+            final String path = newFilePath;
+            new MaterialDialog.Builder(getActivity())
+                    .title(R.string.commit_message)
+                    .input(getString(R.string.commit_message), "Create " + path, false,
+                            (dialog, input) -> mPresenter.createFile(path, text, input.toString()))
+                    .positiveText(android.R.string.ok)
+                    .negativeText(android.R.string.cancel)
+                    .show();
+        } else if (requestCode == UPLOAD_REQUEST_CODE) {
+            onFilesPicked(data);
+        }
+    }
+
+    @Override
+    public void onFileCreated() {
+        showSuccessToast(getString(R.string.file_created));
+        mPresenter.loadFiles(true);
+    }
+    
+    private void showAddMenu() {
+        new MaterialDialog.Builder(getActivity())
+                .items(getString(R.string.new_file), getString(R.string.upload_files))
+                .itemsCallback((dialog, view, which, text) -> {
+                    if (which == 0) askNewFileName(); else pickFiles();
+                })
+                .show();
+    }
+
+    private void pickFiles() {
+        Intent intent = new Intent(Intent.ACTION_GET_CONTENT);
+        intent.setType("*/*");
+        intent.addCategory(Intent.CATEGORY_OPENABLE);
+        intent.putExtra(Intent.EXTRA_ALLOW_MULTIPLE, true);
+        startActivityForResult(Intent.createChooser(intent, getString(R.string.upload_files)),
+                UPLOAD_REQUEST_CODE);
+    }
+
+    private void onFilesPicked(Intent data) {
+        final ArrayList<Uri> uris = new ArrayList<>();
+        if (data.getClipData() != null) {
+            for (int i = 0; i < data.getClipData().getItemCount(); i++) {
+                uris.add(data.getClipData().getItemAt(i).getUri());
+            }
+        } else if (data.getData() != null) {
+            uris.add(data.getData());
+        }
+        if (uris.isEmpty()) return;
+
+        final ArrayList<String> names = new ArrayList<>();
+        for (Uri u : uris) names.add(displayName(u));
+
+        new MaterialDialog.Builder(getActivity())
+                .title(R.string.upload_files)
+                .input(getString(R.string.commit_message),
+                        "Add " + (names.size() == 1 ? names.get(0) : names.size() + " files"), false,
+                        (dialog, input) -> mPresenter.uploadFiles(
+                                getActivity().getContentResolver(), uris, names, input.toString()))
+                .positiveText(android.R.string.ok)
+                .negativeText(android.R.string.cancel)
+                .show();
+    }
+
+    private String displayName(Uri uri) {
+        String name = null;
+        Cursor c = getActivity().getContentResolver().query(uri, null, null, null, null);
+        try {
+            if (c != null && c.moveToFirst()) {
+                int idx = c.getColumnIndex(OpenableColumns.DISPLAY_NAME);
+                if (idx >= 0) name = c.getString(idx);
+            }
+        } finally {
+            if (c != null) c.close();
+        }
+        return name != null ? name : uri.getLastPathSegment();
+    }
+
+    @Override
+    public void onFilesUploaded() {
+        showSuccessToast(getString(R.string.upload_success));
+        mPresenter.loadFiles(true);
     }
 }
