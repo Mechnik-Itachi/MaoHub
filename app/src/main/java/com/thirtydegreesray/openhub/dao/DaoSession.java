@@ -49,6 +49,9 @@ public class DaoSession extends AbstractDaoSession {
     private final DaoConfig traceDaoConfig;
     private final DaoConfig bookmarkDaoConfig;
     private final DaoConfig myTrendingLanguageDaoConfig;
+    private final DaoConfig editDraftDaoConfig;
+    private final EditDraftDao editDraftDao;
+
 
     private final AuthUserDao authUserDao;
     private final TraceUserDao traceUserDao;
@@ -94,6 +97,9 @@ public class DaoSession extends AbstractDaoSession {
 
         myTrendingLanguageDaoConfig = daoConfigMap.get(MyTrendingLanguageDao.class).clone();
         myTrendingLanguageDaoConfig.initIdentityScope(type);
+        
+        editDraftDaoConfig = daoConfigMap.get(EditDraftDao.class).clone();
+        editDraftDaoConfig.initIdentityScope(type);
 
         authUserDao = new AuthUserDao(authUserDaoConfig, this);
         traceUserDao = new TraceUserDao(traceUserDaoConfig, this);
@@ -105,6 +111,7 @@ public class DaoSession extends AbstractDaoSession {
         traceDao = new TraceDao(traceDaoConfig, this);
         bookmarkDao = new BookmarkDao(bookmarkDaoConfig, this);
         myTrendingLanguageDao = new MyTrendingLanguageDao(myTrendingLanguageDaoConfig, this);
+        editDraftDao = new EditDraftDao(editDraftDaoConfig, this);
 
         registerDao(AuthUser.class, authUserDao);
         registerDao(TraceUser.class, traceUserDao);
@@ -116,6 +123,7 @@ public class DaoSession extends AbstractDaoSession {
         registerDao(Trace.class, traceDao);
         registerDao(Bookmark.class, bookmarkDao);
         registerDao(MyTrendingLanguage.class, myTrendingLanguageDao);
+        registerDao(EditDraft.class, editDraftDao);
     }
     
     public void clear() {
@@ -129,6 +137,7 @@ public class DaoSession extends AbstractDaoSession {
         traceDaoConfig.clearIdentityScope();
         bookmarkDaoConfig.clearIdentityScope();
         myTrendingLanguageDaoConfig.clearIdentityScope();
+        editDraftDaoConfig.clearIdentityScope();
     }
 
     public AuthUserDao getAuthUserDao() {
@@ -170,5 +179,8 @@ public class DaoSession extends AbstractDaoSession {
     public MyTrendingLanguageDao getMyTrendingLanguageDao() {
         return myTrendingLanguageDao;
     }
-
+    
+    public EditDraftDao getEditDraftDao() {
+        return editDraftDao;
+    }
 }
