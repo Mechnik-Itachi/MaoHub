@@ -265,14 +265,6 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
         }, httpObserver, false);
         mView.showLoading();
     }
-        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
-            @Override
-            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
-                return getRepoService().commitFile(owner, repo, path, body);
-            }
-        }, httpObserver, false);
-        mView.showLoading();
-    }
     
     public void deleteFile(String message){
         Uri uri = Uri.parse(fileModel.getUrl());
