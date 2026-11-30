@@ -192,4 +192,13 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         }
         return super.onOptionsItemSelected(item);
     }
+    
+    public static final int EDIT_FILE_REQUEST_CODE = 101;
+
+    @Override
+    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode != RESULT_OK || requestCode != EDIT_FILE_REQUEST_CODE) return;
+        getFragment().onFileEdited(data.getStringExtra("text"));
+    }
 }
