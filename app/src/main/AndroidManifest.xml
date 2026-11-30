@@ -90,10 +90,6 @@
             </intent-filter>
         </activity>
 
-        <activity
-            android:name="com.thirtydegreesray.openhub.ui.activity.CodeEditorActivity"
-            android:exported="false" />
-
         <activity android:name=".ui.activity.MainActivity" android:label="@string/app_name" android:launchMode="singleTask"/>
         <activity android:name=".ui.activity.SettingsActivity" android:label="@string/settings"/>
         <activity android:name=".ui.activity.RepositoryActivity" android:label="@string/repository"/>
@@ -115,6 +111,7 @@
         <activity android:name=".ui.activity.NotificationsActivity"/>
         <activity android:name=".ui.activity.TraceActivity"/>
         <activity android:name=".ui.activity.BookmarksActivity"/>
+        <activity android:name=".ui.activity.CodeEditorActivity" android:windowSoftInputMode="adjustResize"/>
         <activity android:name=".ui.activity.LanguagesEditorActivity" android:windowSoftInputMode="stateHidden"/>
         <activity android:name=".ui.activity.WikiActivity"/>
         <activity android:name=".ui.activity.LabelManageActivity"/>
