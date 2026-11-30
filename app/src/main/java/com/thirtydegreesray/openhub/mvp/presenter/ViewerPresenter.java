@@ -2,23 +2,40 @@
 
 package com.thirtydegreesray.openhub.mvp.presenter;
 
+import android.net.Uri;
+
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+
+import com.thirtydegreesray.openhub.AppData;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.dao.DaoSession;
+import com.thirtydegreesray.openhub.dao.EditDraft;
+import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.core.HttpObserver;
 import com.thirtydegreesray.openhub.http.core.HttpResponse;
+import com.thirtydegreesray.openhub.http.model.ContentsRequestModel;
+import com.thirtydegreesray.openhub.http.model.PullRequestRequestModel;
+import com.thirtydegreesray.openhub.http.model.RefRequestModel;
 import com.thirtydegreesray.openhub.mvp.contract.IViewerContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
+import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
 import com.thirtydegreesray.openhub.util.GitHubHelper;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
 import java.io.IOException;
+import java.util.Date;
 
 import javax.inject.Inject;
 
+import org.json.JSONArray;
+import org.json.JSONException;
+import org.json.JSONObject;
+
+import okhttp3.MediaType;
+import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
 import rx.Observable;
@@ -143,5 +160,333 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
 
     public ViewerActivity.ViewerType getViewerType() {
         return viewerType;
+    }
+    
+    public boolean canEdit(){
+        return fileModel != null
+                && !GitHubHelper.isArchive(fileModel.getName())
+                && !GitHubHelper.isImage(fileModel.getName());
+    }
+
+    private String editBaseSha;
+
+    public void setEditBaseSha(String sha){
+        editBaseSha = sha;
+    }
+
+    private String draftKey(){
+        Uri uri = Uri.parse(fileModel.getUrl());
+        String branch = uri.getQueryParameter("ref");
+        return uri.getPathSegments().get(1) + "/" + uri.getPathSegments().get(2) + "/"
+                + (branch == null ? "" : branch) + "/" + fileModel.getPath();
+    }
+
+    public EditDraft getDraft(){
+        return daoSession.getEditDraftDao().load(draftKey());
+    }
+
+    public EditDraft buildDraft(String text){
+        Uri uri = Uri.parse(fileModel.getUrl());
+        return new EditDraft(
+                draftKey(), uri.getPathSegments().get(1), uri.getPathSegments().get(2),
+                uri.getQueryParameter("ref"), fileModel.getPath(), editBaseSha, text, new Date());
+    }
+
+    public void saveDraft(String text){
+        daoSession.getEditDraftDao().insertOrReplace(buildDraft(text));
+    }
+
+    public void deleteDraft(){
+        daoSession.getEditDraftDao().deleteByKey(draftKey());
+    }
+
+    public void loadRawForEdit(){
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.hideLoading();
+                try {
+                    editBaseSha = fileModel.getSha();          // ← новая строка
+                    mView.showEditor(response.body().string());
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().getFileAsStream(forceNetWork, fileModel.getUrl());
+            }
+        }, httpObserver, false);
+        mView.showLoading();
+    }
+
+    public void commitFile(final String text, String message){
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final String path = Uri.encode(fileModel.getPath(), "/");
+        final ContentsRequestModel body = ContentsRequestModel.forCommit(
+                message, text, editBaseSha, uri.getQueryParameter("ref"));   // ← editBaseSha
+
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.onCommitResult(false, text);
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {   // ← вот этот
+                mView.hideLoading();
+                try {
+                    String newSha = new JSONObject(response.body().string())
+                            .getJSONObject("content").getString("sha");
+                    fileModel.setSha(newSha);
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                deleteDraft();                                              // ← добавить
+                mView.onCommitResult(true, text);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().commitFile(owner, repo, path, body);
+            }
+        }, httpObserver, false);
+        mView.showLoading();
+    }
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().commitFile(owner, repo, path, body);
+            }
+        }, httpObserver, false);
+        mView.showLoading();
+    }
+    
+    public void deleteFile(String message){
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final String path = Uri.encode(fileModel.getPath(), "/");
+        final ContentsRequestModel body = ContentsRequestModel.forDelete(
+                message, fileModel.getSha(), uri.getQueryParameter("ref"));
+
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.hideLoading();
+                deleteDraft();
+                mView.onDeleteSuccess();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().deleteFile(owner, repo, path, body);
+            }
+        }, httpObserver, false);
+        mView.showLoading();
+    }
+    
+    private static <T> Observable<T> bodyOrError(Response<T> r){
+        return r.isSuccessful() ? Observable.just(r.body())
+            : Observable.<T>error(new RuntimeException(r.message()));
+    }
+
+    private static String parseSha(ResponseBody rb){
+        try {
+            return new JSONObject(rb.string()).getJSONObject("object").getString("sha");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    public void commitToNewBranch(final String text, final String message){
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final String path = Uri.encode(fileModel.getPath(), "/");
+        final String ref = uri.getQueryParameter("ref");
+        final String newBranch = AppData.INSTANCE.getLoggedUser().getLogin()
+                + "-patch-" + (System.currentTimeMillis() / 1000);
+        final RepoService service = getRepoService();
+
+        Observable<String> baseObs = StringUtils.isBlank(ref)
+                ? service.getRepoInfo(true, owner, repo)
+                        .flatMap(r -> bodyOrError(r))
+                        .map(repository -> repository.getDefaultBranch())
+                : Observable.just(ref);
+
+        final Observable<Response<ResponseBody>> chain = baseObs.flatMap(base ->
+                service.getBranchRef(owner, repo, Uri.encode(base, "/"))
+                        .flatMap(r -> bodyOrError(r))
+                        .map(rb -> parseSha(rb))
+                        .flatMap(sha -> service.createBranchRef(owner, repo,
+                                RefRequestModel.of("refs/heads/" + newBranch, sha)))
+                        .flatMap(r -> bodyOrError(r))
+                        .flatMap(x -> service.commitFile(owner, repo, path,
+                                ContentsRequestModel.forCommit(message, text, editBaseSha, newBranch)))
+                        .flatMap(r -> bodyOrError(r))
+                        .flatMap(x -> service.createPullRequest(owner, repo,
+                                PullRequestRequestModel.of(message, newBranch, base, ""))));
+
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.onCommitResult(false, text);
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.hideLoading();
+                deleteDraft();
+                String url = null;
+                try {
+                    url = new JSONObject(response.body().string()).getString("html_url");
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+                mView.onPullRequestCreated(url);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return chain;
+            }
+        }, httpObserver, false);
+        mView.showLoading();
+    }
+    
+    private static String jsonString(ResponseBody rb, String... keys){
+        try {
+            JSONObject o = new JSONObject(rb.string());
+            for (int i = 0; i < keys.length - 1; i++) o = o.getJSONObject(keys[i]);
+            return o.getString(keys[keys.length - 1]);
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static RequestBody jsonBody(JSONObject o){
+        return RequestBody.create(MediaType.parse("application/json"), o.toString());
+    }
+
+    private static RequestBody treeBody(String baseTree, String oldPath, String newPath, String blobSha){
+        try {
+            JSONArray tree = new JSONArray()
+                    .put(new JSONObject().put("path", oldPath).put("mode", "100644")
+                            .put("type", "blob").put("sha", JSONObject.NULL))
+                    .put(new JSONObject().put("path", newPath).put("mode", "100644")
+                            .put("type", "blob").put("sha", blobSha));
+            return jsonBody(new JSONObject().put("base_tree", baseTree).put("tree", tree));
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static RequestBody commitBody(String message, String tree, String parent){
+        try {
+            return jsonBody(new JSONObject().put("message", message).put("tree", tree)
+                    .put("parents", new JSONArray().put(parent)));
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static RequestBody refBody(String sha){
+        try {
+            return jsonBody(new JSONObject().put("sha", sha));
+        } catch (JSONException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private Observable<Response<ResponseBody>> ensureNotExists(Response<ResponseBody> r){
+        if (r.code() == 404) return Observable.just(r);
+        return Observable.<Response<ResponseBody>>error(new RuntimeException(
+                r.isSuccessful() ? getString(R.string.rename_target_exists) : r.message()));
+    }
+
+    public void renameFile(final String newPath, final String message){
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final String ref = uri.getQueryParameter("ref");
+        final String oldPath = fileModel.getPath();
+        final String encOld = Uri.encode(oldPath, "/");
+        final String encNew = Uri.encode(newPath, "/");
+        final RepoService service = getRepoService();
+
+        Observable<String> baseObs = StringUtils.isBlank(ref)
+                ? service.getRepoInfo(true, owner, repo)
+                        .flatMap(r -> bodyOrError(r))
+                        .map(repository -> repository.getDefaultBranch())
+                : Observable.just(ref);
+
+        final Observable<Response<ResponseBody>> chain = baseObs.flatMap(base -> {
+            final String encBase = Uri.encode(base, "/");
+            return service.getContentInfo(owner, repo, encNew, base)
+                    .flatMap(r -> ensureNotExists(r))
+                    .flatMap(x -> service.getContentInfo(owner, repo, encOld, base))
+                    .flatMap(r -> bodyOrError(r))
+                    .map(rb -> jsonString(rb, "sha"))
+                    .flatMap(blobSha -> service.getBranchRef(owner, repo, encBase)
+                            .flatMap(r -> bodyOrError(r))
+                            .map(rb -> jsonString(rb, "object", "sha"))
+                            .flatMap(headSha -> service.getGitCommit(owner, repo, headSha)
+                                    .flatMap(r -> bodyOrError(r))
+                                    .map(rb -> jsonString(rb, "tree", "sha"))
+                                    .flatMap(treeSha -> service.createGitTree(owner, repo,
+                                            treeBody(treeSha, oldPath, newPath, blobSha)))
+                                    .flatMap(r -> bodyOrError(r))
+                                    .map(rb -> jsonString(rb, "sha"))
+                                    .flatMap(newTree -> service.createGitCommit(owner, repo,
+                                            commitBody(message, newTree, headSha)))
+                                    .flatMap(r -> bodyOrError(r))
+                                    .map(rb -> jsonString(rb, "sha"))
+                                    .flatMap(commitSha -> service.updateBranchRef(owner, repo,
+                                            encBase, refBody(commitSha)))));
+        });
+
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.hideLoading();
+                deleteDraft();
+                mView.onRenameSuccess();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return chain;
+            }
+        }, httpObserver, false);
+        mView.showLoading();
     }
 }

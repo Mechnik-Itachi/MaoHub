@@ -2,27 +2,38 @@
 
 package com.thirtydegreesray.openhub.mvp.presenter;
 
+import android.net.Uri;
+import android.content.ContentResolver;
 import android.support.annotation.NonNull;
 
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.thirtydegreesray.openhub.common.SizedMap;
 import com.thirtydegreesray.openhub.dao.DaoSession;
+import com.thirtydegreesray.openhub.dao.EditDraft;
+import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.core.HttpObserver;
 import com.thirtydegreesray.openhub.http.core.HttpResponse;
 import com.thirtydegreesray.openhub.http.error.HttpPageNoFoundError;
+import com.thirtydegreesray.openhub.http.model.ContentsRequestModel;
 import com.thirtydegreesray.openhub.mvp.contract.IRepoFilesContract;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.FilePath;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.presenter.base.BasePagerPresenter;
+import com.thirtydegreesray.openhub.R;
+import com.thirtydegreesray.openhub.util.GitData;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.Comparator;
+import java.util.Date;
 import java.util.Map;
+import java.util.List;
 
 import javax.inject.Inject;
+
+import okhttp3.ResponseBody;
 
 import retrofit2.Response;
 import rx.Observable;
@@ -179,5 +190,102 @@ public class RepoFilesPresenter extends BasePagerPresenter<IRepoFilesContract.Vi
     public void setCurBranch(String curBranch) {
         this.curBranch = curBranch;
         curPath = "";
+    }
+    
+    public void createFile(final String path, final String text, String message){
+        final String owner = repo.getOwner().getLogin();
+        final String repoName = repo.getName();
+        final String encPath = Uri.encode(path, "/");
+        final ContentsRequestModel body = ContentsRequestModel.forCommit(
+                message, text, null, StringUtils.isBlank(curBranch) ? null : curBranch);
+
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.hideLoading();
+                daoSession.getEditDraftDao().insertOrReplace(new EditDraft(
+                        owner + "/" + repoName + "/" + curBranch + "/" + path,
+                        owner, repoName, curBranch, path, null, text, new Date()));
+                mView.showErrorToast(getString(R.string.commit_failed_draft_saved));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.hideLoading();
+                mView.onFileCreated();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().commitFile(owner, repoName, encPath, body);
+            }
+        }, httpObserver, false);
+        mView.showLoading();
+    }
+    
+    public void uploadFiles(final ContentResolver resolver, final List<Uri> uris,
+                            final List<String> names, final String message){
+        final String owner = repo.getOwner().getLogin();
+        final String repoName = repo.getName();
+        final String dir = curPath;
+        final String ref = curBranch;
+        final String tooLarge = getString(R.string.upload_too_large);
+        final RepoService service = getRepoService();
+
+        Observable<String> baseObs = StringUtils.isBlank(ref)
+                ? service.getRepoInfo(true, owner, repoName)
+                        .flatMap(r -> GitData.bodyOrError(r))
+                        .map(repository -> repository.getDefaultBranch())
+                : Observable.just(ref);
+
+        final Observable<Response<ResponseBody>> chain = baseObs.flatMap(base -> {
+            final String encBase = Uri.encode(base, "/");
+            return Observable.range(0, uris.size())
+                    .concatMap(i -> service.createGitBlob(owner, repoName,
+                                    GitData.blobBody(GitData.readBase64(resolver, uris.get(i), tooLarge)))
+                            .flatMap(r -> GitData.bodyOrError(r))
+                            .map(rb -> new String[]{
+                                    StringUtils.isBlank(dir) ? names.get(i) : dir + "/" + names.get(i),
+                                    GitData.jsonString(rb, "sha")}))
+                    .toList()
+                    .flatMap(entries -> service.getBranchRef(owner, repoName, encBase)
+                            .flatMap(r -> GitData.bodyOrError(r))
+                            .map(rb -> GitData.jsonString(rb, "object", "sha"))
+                            .flatMap(headSha -> service.getGitCommit(owner, repoName, headSha)
+                                    .flatMap(r -> GitData.bodyOrError(r))
+                                    .map(rb -> GitData.jsonString(rb, "tree", "sha"))
+                                    .flatMap(treeSha -> service.createGitTree(owner, repoName,
+                                            GitData.treeBody(treeSha, entries)))
+                                    .flatMap(r -> GitData.bodyOrError(r))
+                                    .map(rb -> GitData.jsonString(rb, "sha"))
+                                    .flatMap(newTree -> service.createGitCommit(owner, repoName,
+                                            GitData.commitBody(message, newTree, headSha)))
+                                    .flatMap(r -> GitData.bodyOrError(r))
+                                    .map(rb -> GitData.jsonString(rb, "sha"))
+                                    .flatMap(commitSha -> service.updateBranchRef(owner, repoName,
+                                            encBase, GitData.refBody(commitSha)))));
+        });
+
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.hideLoading();
+                mView.onFilesUploaded();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return chain;
+            }
+        }, httpObserver, false);
+        mView.showLoading();
     }
 }
