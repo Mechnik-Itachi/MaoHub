@@ -20,6 +20,7 @@ import com.thirtydegreesray.openhub.mvp.contract.IViewerContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
+import com.thirtydegreesray.openhub.mvp.model.RepositoryPermissions;
 import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
 import com.thirtydegreesray.openhub.ui.activity.ViewerActivity;
 import com.thirtydegreesray.openhub.util.GitHubHelper;
@@ -68,6 +69,7 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
         super.onViewInitialized();
         if(ViewerActivity.ViewerType.RepoFile.equals(viewerType)){
             load(false);
+            loadWritePermission();
         } else if(ViewerActivity.ViewerType.DiffFile.equals(viewerType)) {
             mView.loadDiffFile(commitFile.getPatch());
         } else if(ViewerActivity.ViewerType.Image.equals(viewerType)) {
@@ -480,5 +482,36 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
             }
         }, httpObserver, false);
         mView.showLoading();
+    }
+    
+    private boolean canWrite;
+
+    public boolean hasWritePermission(){
+        return canWrite;
+    }
+
+    private void loadWritePermission(){
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repoName = uri.getPathSegments().get(2);
+        HttpObserver<Repository> httpObserver = new HttpObserver<Repository>() {
+            @Override
+            public void onError(Throwable error) {
+                // права неизвестны, кнопки остаются скрытыми
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<Repository> response) {
+                RepositoryPermissions p = response.body().getPermissions();
+                canWrite = p != null && (p.isAdmin() || p.isPush());
+                mView.onWritePermissionLoaded();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<Repository>() {
+            @Override
+            public Observable<Response<Repository>> createObservable(boolean forceNetWork) {
+                return getRepoService().getRepoInfo(forceNetWork, owner, repoName);
+            }
+        }, httpObserver, false);
     }
 }
