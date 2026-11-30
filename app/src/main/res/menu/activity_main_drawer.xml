@@ -89,10 +89,6 @@
         android:id="@+id/setting"
         android:checkableBehavior="none">
         <item
-            android:id="@+id/nav_drafts"
-            android:icon="@drawable/ic_edit"
-            android:title="@string/drafts"/>
-        <item
             android:id="@+id/nav_settings"
             android:icon="@drawable/ic_menu_settings"
             android:title="@string/settings"/>

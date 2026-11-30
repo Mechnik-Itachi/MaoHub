@@ -6,21 +6,6 @@
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
     <item
-        android:id="@+id/action_edit"
-        android:title="@string/edit"
-        app:showAsAction="never"/>
-    
-    <item
-        android:id="@+id/action_delete_file"
-        android:title="@string/delete_file"
-        app:showAsAction="never"/>
-
-    <item
-        android:id="@+id/action_rename_file"
-        android:title="@string/rename_file"
-        app:showAsAction="never"/>
-        
-    <item
         android:id="@+id/action_fullscreen"
         android:title="@string/fullscreen"
         android:icon="@drawable/ic_fullscreen_title"
