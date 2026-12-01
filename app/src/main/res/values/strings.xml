@@ -487,4 +487,30 @@
     <string name="workflow_status_in_progress">In progress</string>
     <string name="workflow_status_queued">Queued</string>
 
+    <string name="commit_message">Commit message</string>
+    <string name="commit_success">Committed</string>
+    <string name="commit_failed_draft_saved">Commit failed (file changed or no access). Saved as draft</string>
+    <string name="draft_found">Draft found</string>
+    <string name="draft_found_content">There is an unsaved draft for this file. Continue it or start over?</string>
+    <string name="draft_continue">Continue draft</string>
+    <string name="draft_discard">Start over</string>
+    <string name="drafts">Drafts</string>
+    <string name="drafts_empty">No drafts yet</string>
+    <string name="delete_file">Delete file</string>
+    <string name="delete_file_confirm">The file will be deleted from the repository with a new commit.</string>
+    <string name="delete_success">File deleted</string>
+    <string name="new_file">New file</string>
+    <string name="new_file_name_hint">Path, e.g. docs/readme.md</string>
+    <string name="file_created">File created</string>
+    <string name="commit_new_branch">New branch + PR</string>
+    <string name="pr_created">Pull request created</string>
+    <string name="draft_saved">Draft saved</string>
+    <string name="changes">Changes</string>
+    <string name="no_changes">No changes</string>
+    <string name="rename_file">Rename / move file</string>
+    <string name="rename_success">File renamed</string>
+    <string name="rename_target_exists">A file with this path already exists</string>
+    <string name="upload_files">Upload files</string>
+    <string name="upload_success">Files uploaded</string>
+    <string name="upload_too_large">File is too large (max 5 MB)</string>
 </resources>

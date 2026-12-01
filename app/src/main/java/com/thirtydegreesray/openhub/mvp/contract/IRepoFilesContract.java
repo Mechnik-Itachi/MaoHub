@@ -21,6 +21,8 @@ public interface IRepoFilesContract {
     interface View extends IBaseContract.View, IBasePagerContract.View, IBaseListContract.View{
         void showFiles(ArrayList<FileModel> files);
         void showFilePath(ArrayList<FilePath> filePath);
+        void onFileCreated();
+        void onFilesUploaded();
     }
 
     interface Presenter extends IBasePagerContract.Presenter<IRepoFilesContract.View>{

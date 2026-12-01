@@ -5,20 +5,27 @@ package com.thirtydegreesray.openhub.http;
 import android.support.annotation.NonNull;
 
 import com.thirtydegreesray.openhub.mvp.model.Branch;
+import com.thirtydegreesray.openhub.http.model.ContentsRequestModel;
 import com.thirtydegreesray.openhub.mvp.model.Event;
 import com.thirtydegreesray.openhub.mvp.model.FileModel;
 import com.thirtydegreesray.openhub.mvp.model.Release;
 import com.thirtydegreesray.openhub.mvp.model.Repository;
 import com.thirtydegreesray.openhub.mvp.model.User;
+import com.thirtydegreesray.openhub.http.model.PullRequestRequestModel;
+import com.thirtydegreesray.openhub.http.model.RefRequestModel;
 
 import java.util.ArrayList;
 
 import okhttp3.ResponseBody;
+import okhttp3.RequestBody;
 import retrofit2.Response;
+import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.Headers;
+import retrofit2.http.HTTP;
+import retrofit2.http.PATCH;
 import retrofit2.http.POST;
 import retrofit2.http.PUT;
 import retrofit2.http.Path;
@@ -133,6 +140,43 @@ public interface RepoService {
             @Query("ref") String branch
     );
 
+    @NonNull @PUT("repos/{owner}/{repo}/contents/{path}")
+    Observable<Response<ResponseBody>> commitFile(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path(value = "path", encoded = true) String path,
+            @Body ContentsRequestModel body
+    );
+
+    @NonNull @GET("repos/{owner}/{repo}/git/refs/heads/{branch}")
+    Observable<Response<ResponseBody>> getBranchRef(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path(value = "branch", encoded = true) String branch
+    );
+
+    @NonNull @POST("repos/{owner}/{repo}/git/refs")
+    Observable<Response<ResponseBody>> createBranchRef(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Body RefRequestModel body
+    );
+
+    @NonNull @POST("repos/{owner}/{repo}/pulls")
+    Observable<Response<ResponseBody>> createPullRequest(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Body PullRequestRequestModel body
+    );
+
+    @NonNull @HTTP(method = "DELETE", path = "repos/{owner}/{repo}/contents/{path}", hasBody = true)
+    Observable<Response<ResponseBody>> deleteFile(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path(value = "path", encoded = true) String path,
+            @Body ContentsRequestModel body
+    );
+
     @NonNull @GET("repos/{owner}/{repo}/branches")
     Observable<Response<ArrayList<Branch>>> getBranches(
             @Path("owner") String owner,
@@ -211,4 +255,47 @@ public interface RepoService {
             @Path("tag") String tag
     );
 
+    @NonNull @GET("repos/{owner}/{repo}/contents/{path}")
+    Observable<Response<ResponseBody>> getContentInfo(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path(value = "path", encoded = true) String path,
+            @Query("ref") String ref
+    );
+
+    @NonNull @GET("repos/{owner}/{repo}/git/commits/{sha}")
+    Observable<Response<ResponseBody>> getGitCommit(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("sha") String sha
+    );
+
+    @NonNull @POST("repos/{owner}/{repo}/git/trees")
+    Observable<Response<ResponseBody>> createGitTree(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Body RequestBody body
+    );
+
+    @NonNull @POST("repos/{owner}/{repo}/git/commits")
+    Observable<Response<ResponseBody>> createGitCommit(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Body RequestBody body
+    );
+
+    @NonNull @PATCH("repos/{owner}/{repo}/git/refs/heads/{branch}")
+    Observable<Response<ResponseBody>> updateBranchRef(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path(value = "branch", encoded = true) String branch,
+            @Body RequestBody body
+    );
+    
+    @NonNull @POST("repos/{owner}/{repo}/git/blobs")
+    Observable<Response<ResponseBody>> createGitBlob(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Body RequestBody body
+    );
 }

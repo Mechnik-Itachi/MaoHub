@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="code_line_numbers">Line numbers</string>
+    <string name="code_line_numbers_pin">Pin line numbers</string>
+    <string name="code_line_numbers_pin_desc">Keep numbers on the left while scrolling horizontally</string>
+    <string name="code_font_size">Code font size</string>
+    <string-array name="code_font_sizes">
+        <item>10</item><item>12</item><item>13</item><item>14</item>
+        <item>16</item><item>18</item><item>20</item>
+    </string-array>
+</resources>

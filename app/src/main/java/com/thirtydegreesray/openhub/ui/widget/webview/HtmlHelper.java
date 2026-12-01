@@ -7,6 +7,7 @@ import android.support.annotation.Nullable;
 
 import com.thirtydegreesray.openhub.mvp.model.GitHubName;
 import com.thirtydegreesray.openhub.util.GitHubHelper;
+import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
 import java.util.Arrays;
@@ -82,10 +83,12 @@ class HtmlHelper {
                             "body {background: " + backgroundColor + ";}" +
                             ".prettyprint {background: " + backgroundColor + ";}" +
                             "pre.prettyprint {" +
+                                " font-size: " + PrefUtils.getCodeFontSize() + "px; " +
                                 " word-wrap: " + (wrap ? "break-word" : "normal") + "; " +
                                 " white-space: " + (wrap ? "pre-wrap" : "no-wrap") + "; " +
                             "}" +
-                        "</style>" +
+                            (lineNums ? lineNumsCss(codeSource, backgroundColor, wrap) : "") +
+                        "</style>\n" +
                     "</head>\n" +
                     "<body>\n" +
                         "<?prettify lang=" + getExtension(extension) + " linenums=" + lineNums + "?>\n" +
@@ -312,5 +315,23 @@ class HtmlHelper {
         }
         return builder.toString();
     }
-
+    
+    private static String lineNumsCss(String code, String bg, boolean wrap) {
+        int lines = 1;
+        for (int i = 0; i < code.length(); i++) if (code.charAt(i) == '\n') lines++;
+        int digits = Math.max(2, String.valueOf(lines).length());
+        boolean pin = !wrap && PrefUtils.isCodeLineNumbersPin();
+        return "pre.prettyprint{display:" + (wrap ? "block"
+                    : "inline-block; min-width:100%; box-sizing:border-box") + ";}" +
+            "ol.linenums{margin:0; padding:0; list-style:none; counter-reset:ln;}" +
+            "ol.linenums>li{list-style:none !important; counter-increment:ln; margin:0;" +
+                (wrap ? " position:relative; padding-left:calc(" + digits + "ch + 17px);" : "") + "}" +
+            "ol.linenums>li::before{content:counter(ln); box-sizing:content-box;" +
+                " width:" + digits + "ch; padding-right:8px; margin-right:8px;" +
+                " text-align:right; color:#999; border-right:1px solid #8888;" +
+                (wrap ? " position:absolute; left:0;"
+                        : " display:inline-block; background:" + bg + ";" +
+                        (pin ? " position:-webkit-sticky; position:sticky; left:0;" : "")) +
+            "}";
+    }
 }
