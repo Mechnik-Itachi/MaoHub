@@ -106,3 +106,21 @@ public static java.lang.String TABLENAME;
 -keep class com.thirtydegreesray.openhub.dao.**{*;}
 # SimpleXml
 -keep class org.simpleframework.xml.core.**{ *; }
+
+# R8: сделать стектрейсы читаемыми (временно) и не ломать рефлексию
+-dontobfuscate
+-keepattributes SourceFile,LineNumberTable
+-keepattributes Signature, InnerClasses, EnclosingMethod
+-keepattributes RuntimeVisibleAnnotations, RuntimeVisibleParameterAnnotations
+-keepattributes AnnotationDefault
+
+# Retrofit (правила для R8 full mode)
+-keepclassmembers,allowshrinking,allowobfuscation interface * {
+    @retrofit2.http.* <methods>;
+}
+-if interface * { @retrofit2.http.* <methods>; }
+-keep,allowobfuscation interface <1>
+-keep,allowobfuscation,allowshrinking class retrofit2.Response
+-keep class retrofit2.adapter.rxjava.** { *; }
+-keep class retrofit2.converter.** { *; }
+-keep,allowobfuscation,allowshrinking interface retrofit2.Call
