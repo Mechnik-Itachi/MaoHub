@@ -238,5 +238,24 @@ public class PrefUtils {
     public static SharedPreferences getSP(Context context, String spName){
         return context.getSharedPreferences(spName, Context.MODE_PRIVATE);
     }
+    
+    public final static String CODE_LINE_NUMBERS = "codeLineNumbers";
+    public final static String CODE_LINE_NUMBERS_PIN = "codeLineNumbersPin";
+    public final static String CODE_FONT_SIZE = "codeFontSize";
 
+    public static boolean isCodeLineNumbers(){
+        return getDefaultSp(AppApplication.get()).getBoolean(CODE_LINE_NUMBERS, true);
+    }
+
+    public static boolean isCodeLineNumbersPin(){
+        return getDefaultSp(AppApplication.get()).getBoolean(CODE_LINE_NUMBERS_PIN, true);
+    }
+
+    public static int getCodeFontSize(){
+        try {
+            return Integer.parseInt(getDefaultSp(AppApplication.get()).getString(CODE_FONT_SIZE, "13"));
+        } catch (Exception e) {
+            return 13;
+        }
+    }
 }
