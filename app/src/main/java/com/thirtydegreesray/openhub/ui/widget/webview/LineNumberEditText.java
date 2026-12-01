@@ -29,7 +29,8 @@ public class LineNumberEditText extends AppCompatEditText {
         bgPaint.setColor(ViewUtils.getWindowBackground(getContext()));
         numPaint.setTypeface(Typeface.MONOSPACE);
         numPaint.setTextAlign(Paint.Align.RIGHT);
-        numPaint.setColor(getCurrentHintTextColor());
+        numPaint.setColor(getCurrentTextColor());
+        numPaint.setAlpha(140);
     }
 
     public void setLineNumbers(boolean show, boolean pin) {
