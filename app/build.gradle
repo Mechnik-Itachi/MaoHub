@@ -21,8 +21,8 @@ def prop = { String key ->
 }
 
 android {
+    namespace 'com.thirtydegreesray.openhub' 
     compileSdkVersion COMPILE_SDK_VERSION as int
-    buildToolsVersion BUILD_TOOLS_VERSION
     defaultConfig {
         applicationId "com.thirtydegreesray.openhub"
         minSdkVersion MIN_SDK_VERSION as int
@@ -32,16 +32,21 @@ android {
         testInstrumentationRunner "android.support.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
         multiDexEnabled false
-
+        
         buildConfigField "String", "OPENHUB_CLIENT_ID", prop('openhub_client_id')
         buildConfigField "String", "OPENHUB_CLIENT_SECRET", prop('openhub_client_secret')
         buildConfigField "String", "BUGLY_ID", prop('bugly_appid')
         buildConfigField "String", "DEBUG_BUGLY_ID", prop('debug_bugly_appid')
 
         ndk {
-//            abiFilters 'armeabi', 'armeabi-v7a', 'x86'
-            abiFilters 'armeabi', 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+//            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
+            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
         }
+    }
+
+    buildFeatures {
+            buildConfig true
+            resValues true
     }
 
     signingConfigs  {
@@ -69,7 +74,7 @@ android {
         targetCompatibility JavaVersion.VERSION_1_8
     }
 
-    lintOptions {
+    lint {
         checkReleaseBuilds true
         abortOnError false
         disable 'ExtraTranslation'   // <-- добавить
@@ -110,6 +115,7 @@ dependencies {
     implementation fileTree(dir: 'libs', include: ['*.jar'])
     androidTestImplementation('com.android.support.test.espresso:espresso-core:2.2.2', {
         exclude group: 'com.android.support', module: 'support-annotations'
+        
     })
     testImplementation 'junit:junit:4.12'
 
@@ -158,6 +164,9 @@ dependencies {
     //dagger依赖注入
     implementation "com.google.dagger:dagger:${DAGGER_VERSION}"
     annotationProcessor "com.google.dagger:dagger-compiler:${DAGGER_VERSION}"
+    
+        compileOnly "javax.annotation:javax.annotation-api:1.3.2"
+    annotationProcessor "javax.annotation:javax.annotation-api:1.3.2"
 
     implementation "com.tbruyelle.rxpermissions:rxpermissions:${RX_PERMISSION_VERSION}"
 
