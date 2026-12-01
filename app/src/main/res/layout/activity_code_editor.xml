@@ -7,7 +7,7 @@
 
     <include layout="@layout/layout_appbar"/>
 
-    <EditText
+    <com.thirtydegreesray.openhub.ui.widget.LineNumberEditText
         android:id="@+id/code_edit"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
