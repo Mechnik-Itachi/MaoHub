@@ -153,7 +153,7 @@ public class CodeWebView extends WebView {
         settings.setBuiltInZoomControls(true);
         settings.setDisplayZoomControls(false);
         String page = HtmlHelper.generateCodeHtml(source, extension, AppUtils.isNightMode(),
-                getCodeBackgroundColor(), wrap, true);
+            getCodeBackgroundColor(), wrap, PrefUtils.isCodeLineNumbers());
         loadPage(page);
     }
 
