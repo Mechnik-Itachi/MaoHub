@@ -8,7 +8,7 @@ import android.support.annotation.Nullable;
 import android.support.annotation.StringRes;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.widget.EditText;
+import android.util.TypedValue;
 
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.thirtydegreesray.openhub.R;
@@ -18,7 +18,9 @@ import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
+import com.thirtydegreesray.openhub.ui.widget.LineNumberEditText;
 import com.thirtydegreesray.openhub.util.LineDiff;
+import com.thirtydegreesray.openhub.util.PrefUtils;
 
 import java.util.Date;
 
@@ -43,7 +45,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         return intent;
     }
 
-    @BindView(R.id.code_edit) EditText codeEdit;
+    @BindView(R.id.code_edit) LineNumberEditText codeEdit;
 
     @AutoAccess String text;
     @AutoAccess @StringRes int title;
@@ -74,6 +76,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         setToolbarTitle(getString(title));
         initialText = text == null ? "" : text;
         codeEdit.setText(initialText);
+        codeEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, PrefUtils.getCodeFontSize());
+        codeEdit.setHorizontallyScrolling(!PrefUtils.isCodeWrap());
+        codeEdit.setLineNumbers(PrefUtils.isCodeLineNumbers(), PrefUtils.isCodeLineNumbersPin());
     }
 
     @Override
