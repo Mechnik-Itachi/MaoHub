@@ -2,7 +2,7 @@ package com.thirtydegreesray.openhub.ui.fragment;
 
 import android.net.Uri;
 import android.os.Bundle;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 import android.text.format.DateUtils;
 import android.view.View;
 import android.view.ViewGroup;

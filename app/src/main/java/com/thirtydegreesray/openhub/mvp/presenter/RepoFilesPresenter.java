@@ -4,7 +4,7 @@ package com.thirtydegreesray.openhub.mvp.presenter;
 
 import android.net.Uri;
 import android.content.ContentResolver;
-import android.support.annotation.NonNull;
+import androidx.annotation.NonNull;
 
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.thirtydegreesray.openhub.common.SizedMap;

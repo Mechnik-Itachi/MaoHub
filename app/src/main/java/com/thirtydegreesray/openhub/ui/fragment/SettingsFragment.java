@@ -12,11 +12,11 @@ import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.graphics.PorterDuff;
 import android.graphics.drawable.Drawable;
-import android.support.annotation.ColorInt;
-import android.support.v4.content.ContextCompat;
-import android.support.v7.app.AlertDialog;
-import android.support.v7.preference.Preference;
-import android.support.v7.preference.PreferenceFragmentCompat;
+import androidx.annotation.ColorInt;
+import androidx.core.content.ContextCompat;
+import androidx.appcompat.app.AlertDialog;
+import androidx.preference.Preference;
+import androidx.preference.PreferenceFragmentCompat;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
@@ -229,7 +229,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
         final AlertDialog.Builder builder = new AlertDialog.Builder(context);
         final float density = context.getResources().getDisplayMetrics().density;
         ArrayAdapter<DownloaderItem> adapter = new ArrayAdapter<DownloaderItem>(builder.getContext(),
-                android.support.v7.appcompat.R.layout.select_dialog_singlechoice_material, items) {
+                androidx.appcompat.R.layout.select_dialog_singlechoice_material, items) {
             @Override
             public View getView(int position, View convertView, ViewGroup parent) {
                 CheckedTextView tv = (CheckedTextView) super.getView(position, convertView, parent);
