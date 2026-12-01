@@ -83,7 +83,10 @@ public static java.lang.String TABLENAME;
 # Retrofit
 -dontwarn retrofit2.**
 -keep class retrofit2.** { *; }
-#-keepattributes Signature-keepattributes Exceptions
+-keepattributes Signature
+-keepattributes Exceptions
+-keep class com.google.gson.reflect.TypeToken { *; }
+-keep class * extends com.google.gson.reflect.TypeToken
 # RxJava RxAndroid
 -dontwarn sun.misc.**
 -keepclassmembers class rx.internal.util.unsafe.*ArrayQueue*Field* {
