@@ -8,7 +8,6 @@ import androidx.annotation.Nullable;
 import androidx.annotation.StringRes;
 import android.view.Menu;
 import android.view.MenuItem;
-import android.util.TypedValue;
 
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.thirtydegreesray.openhub.R;
@@ -18,9 +17,13 @@ import com.thirtydegreesray.openhub.inject.component.AppComponent;
 import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
-import com.thirtydegreesray.openhub.ui.widget.LineNumberEditText;
+import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.LineDiff;
 import com.thirtydegreesray.openhub.util.PrefUtils;
+
+import io.github.rosemoe.sora.widget.CodeEditor;
+import io.github.rosemoe.sora.widget.schemes.SchemeDarcula;
+import io.github.rosemoe.sora.widget.schemes.SchemeGitHub;
 
 import java.util.Date;
 
@@ -45,7 +48,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         return intent;
     }
 
-    @BindView(R.id.code_edit) LineNumberEditText codeEdit;
+    @BindView(R.id.code_edit) CodeEditor codeEdit;
 
     @AutoAccess String text;
     @AutoAccess @StringRes int title;
@@ -75,10 +78,11 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         setToolbarBackEnable();
         setToolbarTitle(getString(title));
         initialText = text == null ? "" : text;
-        codeEdit.setText(initialText);
-        codeEdit.setTextSize(TypedValue.COMPLEX_UNIT_SP, PrefUtils.getCodeFontSize());
-        codeEdit.setHorizontallyScrolling(!PrefUtils.isCodeWrap());
-        codeEdit.setLineNumbers(PrefUtils.isCodeLineNumbers(), PrefUtils.isCodeLineNumbersPin());
+        codeEdit.setTextSize(PrefUtils.getCodeFontSize());
+        codeEdit.setWordwrap(PrefUtils.isCodeWrap());
+        codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
+        codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
+        codeEdit.setColorScheme(AppUtils.isNightMode() ? new SchemeDarcula() : new SchemeGitHub());
     }
 
     @Override
@@ -132,5 +136,11 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             showSuccessToast(getString(R.string.draft_saved));
         }
         super.onBackPressed();
+    }
+
+    @Override
+    protected void onDestroy() {
+        codeEdit.release();
+        super.onDestroy();
     }
 }
