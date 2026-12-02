@@ -31,7 +31,7 @@ android {
         versionName VERSION_NAME
         testInstrumentationRunner "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
-        multiDexEnabled false
+        multiDexEnabled true
         
         buildConfigField "String", "OPENHUB_CLIENT_ID", prop('openhub_client_id')
         buildConfigField "String", "OPENHUB_CLIENT_SECRET", prop('openhub_client_secret')
