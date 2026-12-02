@@ -7,15 +7,9 @@
 
     <include layout="@layout/layout_appbar"/>
 
-    <com.thirtydegreesray.openhub.ui.widget.LineNumberEditText
-        android:id="@+id/code_edit"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:gravity="top|start"
-        android:inputType="textMultiLine|textNoSuggestions"
-        android:typeface="monospace"
-        android:textSize="13sp"
-        android:background="@null"
-        android:padding="@dimen/spacing_normal"/>
+        <io.github.rosemoe.sora.widget.CodeEditor
+            android:id="@+id/code_edit"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"/>
 
 </LinearLayout>
