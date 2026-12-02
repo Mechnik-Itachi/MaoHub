@@ -28,7 +28,7 @@ jobs:
           packages: ''   # пакет 'tools' по умолчанию больше не существует, ставим нужное сами ниже
 
       - name: Install SDK packages
-        run: sdkmanager "platform-tools" "platforms;android-29" "build-tools;34.0.0"
+        run: sdkmanager "platform-tools" "platforms;android-29" "platforms;android-34" "build-tools;34.0.0"
 
       # Сам проект (AGP 4.1.0, Gradle 6.5, Dagger 2.11) собирается на JDK 8:
       # в JDK 9+ нет javax.annotation.Generated, который нужен Dagger
