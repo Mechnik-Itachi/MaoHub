@@ -18,12 +18,11 @@ import com.thirtydegreesray.openhub.mvp.contract.base.IBaseContract;
 import com.thirtydegreesray.openhub.mvp.model.CommitFile;
 import com.thirtydegreesray.openhub.ui.activity.base.BaseActivity;
 import com.thirtydegreesray.openhub.util.AppUtils;
+import com.thirtydegreesray.openhub.util.CodeHighlighter;
 import com.thirtydegreesray.openhub.util.LineDiff;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 
 import io.github.rosemoe.sora.widget.CodeEditor;
-import io.github.rosemoe.sora.widget.schemes.SchemeDarcula;
-import io.github.rosemoe.sora.widget.schemes.SchemeGitHub;
 
 import java.util.Date;
 
@@ -83,7 +82,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.setWordwrap(PrefUtils.isCodeWrap());
         codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
-        codeEdit.setColorScheme(AppUtils.isNightMode() ? new SchemeDarcula() : new SchemeGitHub());
+        CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
 
     }
     @Override
