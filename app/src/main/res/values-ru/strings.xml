@@ -448,4 +448,31 @@
     <string name="workflow_status_in_progress">Выполняется</string>
     <string name="workflow_status_queued">В очереди</string>
     
+    <string name="commit_message">Сообщение коммита</string>
+    <string name="commit_success">Закоммичено</string>
+    <string name="commit_failed_draft_saved">Не удалось закоммитить (файл изменён или нет доступа). Сохранено как черновик</string>
+    <string name="draft_found">Найден черновик</string>
+    <string name="draft_found_content">Есть несохранённый черновик для этого файла. Продолжить редактировать или начать заново?</string>
+    <string name="draft_continue">Продолжить черновик</string>
+    <string name="draft_discard">Начать заново</string>
+    <string name="drafts">Черновики</string>
+    <string name="drafts_empty">Черновиков пока нет</string>
+    <string name="delete_file">Удалить файл</string>
+    <string name="delete_file_confirm">Файл будет удалён из репозитория новым коммитом.</string>
+    <string name="delete_success">Файл удалён</string>
+    <string name="new_file">Новый файл</string>
+    <string name="new_file_name_hint">Путь, например docs/readme.md</string>
+    <string name="file_created">Файл создан</string>
+    <string name="commit_new_branch">Новая ветка + PR</string>
+    <string name="pr_created">Pull request создан</string>
+    <string name="draft_saved">Черновик сохранён</string>
+    <string name="changes">Изменения</string>
+    <string name="no_changes">Нет изменений</string>
+    <string name="rename_file">Переименовать / переместить файл</string>
+    <string name="rename_success">Файл переименован</string>
+    <string name="rename_target_exists">Файл с таким путём уже существует</string>
+    <string name="upload_files">Загрузить файлы</string>
+    <string name="upload_success">Файлы загружены</string>
+    <string name="upload_too_large">Файл слишком большой (макс. 5 МБ)</string>
+    
 </resources>
