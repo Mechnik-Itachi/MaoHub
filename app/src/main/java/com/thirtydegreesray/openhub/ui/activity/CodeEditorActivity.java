@@ -78,13 +78,14 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         setToolbarBackEnable();
         setToolbarTitle(getString(title));
         initialText = text == null ? "" : text;
+        codeEdit.setText(initialText);
         codeEdit.setTextSize(PrefUtils.getCodeFontSize());
         codeEdit.setWordwrap(PrefUtils.isCodeWrap());
         codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         codeEdit.setColorScheme(AppUtils.isNightMode() ? new SchemeDarcula() : new SchemeGitHub());
-    }
 
+    }
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_code_editor, menu);
