@@ -259,9 +259,9 @@ public class PrefUtils {
 
     public static int getCodeFontSize(){
         try {
-            return Integer.parseInt(getDefaultSp(AppApplication.get()).getString(CODE_FONT_SIZE, "13"));
+            return Integer.parseInt(getDefaultSp(AppApplication.get()).getString(CODE_FONT_SIZE, "14"));
         } catch (Exception e) {
-            return 13;
+            return 14;
         }
     }
 }
