@@ -25,6 +25,11 @@
                                 android:layout_weight="1"
                                 android:hint="Find"
                                 android:singleLine="true"/>
+                        <CheckBox
+                                android:id="@+id/search_case"
+                                android:layout_width="wrap_content"
+                                android:layout_height="wrap_content"
+                                android:text="Aa"/>
                         <Button
                                 android:id="@+id/search_prev"
                                 style="?android:attr/borderlessButtonStyle"
