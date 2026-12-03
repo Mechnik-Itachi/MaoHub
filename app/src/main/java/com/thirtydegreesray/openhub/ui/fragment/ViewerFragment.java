@@ -13,6 +13,8 @@ import android.widget.ProgressBar;
 import com.afollestad.materialdialogs.DialogAction;
 import com.afollestad.materialdialogs.MaterialDialog;
 
+import io.github.rosemoe.sora.widget.CodeEditor;
+
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.thirtydegreesray.openhub.R;
 import com.thirtydegreesray.openhub.dao.EditDraft;
@@ -31,6 +33,7 @@ import com.thirtydegreesray.openhub.ui.widget.webview.CodeWebView;
 import com.thirtydegreesray.openhub.util.AppOpener;
 import com.thirtydegreesray.openhub.util.AppUtils;
 import com.thirtydegreesray.openhub.util.BundleHelper;
+import com.thirtydegreesray.openhub.util.CodeHighlighter;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
@@ -45,6 +48,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         CodeWebView.ContentChangedListener{
 
     @BindView(R.id.web_view) CodeWebView webView;
+    @BindView(R.id.code_view) CodeEditor codeView;
     @BindView(R.id.loader) ProgressBar loader;
 
     @AutoAccess boolean wrap = false;
@@ -205,11 +209,17 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
 
     @Override
     public void loadCode(@NonNull String text, @Nullable String extension) {
-        webView.setCodeSource(text, wrap, extension);
-        webView.setContentChangedListener(this);
+        webView.setVisibility(View.GONE);
+        codeView.setVisibility(View.VISIBLE);
+        codeView.setEditable(false);
+        codeView.setText(text);
+        codeView.setTextSize(PrefUtils.getCodeFontSize());
+        codeView.setWordwrap(wrap);
+        codeView.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
+        codeView.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
+        CodeHighlighter.apply(codeView, "f." + extension, AppUtils.isNightMode());
+        loader.setVisibility(View.GONE);
         getActivity().invalidateOptionsMenu();
-        loader.setVisibility(View.VISIBLE);
-        loader.setIndeterminate(false);
     }
 
     @Override
@@ -271,12 +281,14 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     public void scrollToTop() {
         super.scrollToTop();
         webView.scrollTo(0, 0);
+        if (codeView.getVisibility() == View.VISIBLE) codeView.setSelection(0, 0);
+        else webView.scrollTo(0, 0);
     }
 
     @Override
     public void onPause() {
         super.onPause();
-        if(webView != null){
+        if(webView != null && webView.getVisibility() == View.VISIBLE){
             int scrollY = webView.getScrollY();
             scrollYPercent = scrollY * 1.0f / webView.getContentHeight();
         }
@@ -408,4 +420,10 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     public void onWritePermissionLoaded() {
         getActivity().invalidateOptionsMenu();
     }
+    
+    @Override
+    public void onDestroyView() {
+        if (codeView != null) codeView.release();
+        super.onDestroyView();
+}
 }
