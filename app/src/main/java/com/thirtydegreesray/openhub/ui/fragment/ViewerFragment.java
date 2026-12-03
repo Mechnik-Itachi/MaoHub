@@ -425,5 +425,5 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     public void onDestroyView() {
         if (codeView != null) codeView.release();
         super.onDestroyView();
-}
+    }
 }
