@@ -31,6 +31,18 @@ public final class CodeHighlighter {
         put("text.html.basic", "html", "htm", "xhtml");
         put("source.js", "js", "mjs", "cjs", "jsx");
         put("text.html.markdown", "md", "markdown");
+        put("source.lua", "lua");
+        put("source.yaml", "yml", "yaml");
+        put("source.json", "json");
+        put("source.shell", "sh", "bash", "zsh");
+        put("source.groovy", "gradle", "groovy");
+        put("source.css", "css");
+        put("source.c", "c", "h");
+        put("source.cpp", "cpp", "cc", "cxx", "hpp", "hh", "hxx");
+        put("source.go", "go");
+        put("source.rust", "rs");
+        put("source.ts", "ts");
+        put("source.tsx", "tsx");
     }
 
     private static void put(String scope, String... extensions) {
