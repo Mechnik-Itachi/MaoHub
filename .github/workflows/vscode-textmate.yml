@@ -1,0 +1,52 @@
+name: Add VS Code TextMate grammars
+on: workflow_dispatch
+
+permissions:
+  contents: write
+
+jobs:
+  copy:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/checkout@v5
+        with:
+          repository: microsoft/vscode
+          path: vscode-src
+          sparse-checkout: |
+            extensions/yaml
+            extensions/json
+            extensions/shellscript
+            extensions/groovy
+            extensions/css
+            extensions/cpp
+            extensions/go
+            extensions/rust
+            extensions/typescript-basics
+      - name: Copy
+        run: |
+          T=app/src/main/assets/textmate
+          add() {
+            d=$1; e=$2; shift 2
+            mkdir -p $T/$d/syntaxes
+            cp vscode-src/extensions/$e/language-configuration.json $T/$d/
+            for f in "$@"; do cp vscode-src/extensions/$e/syntaxes/$f $T/$d/syntaxes/; done
+            cp vscode-src/LICENSE.txt $T/$d/LICENSE.vscode.txt
+          }
+          add yaml yaml yaml.tmLanguage.json
+          add json json JSON.tmLanguage.json
+          add shell shellscript shell-unix-bash.tmLanguage.json
+          add groovy groovy groovy.tmLanguage.json
+          add css css css.tmLanguage.json
+          add cpp cpp c.tmLanguage.json cpp.tmLanguage.json cpp.embedded.macro.tmLanguage.json
+          add go go go.tmLanguage.json
+          add rust rust rust.tmLanguage.json
+          add typescript typescript-basics TypeScript.tmLanguage.json TypeScriptReact.tmLanguage.json
+          rm -rf vscode-src
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add app/src/main/assets/textmate
+          git commit -m "Add TextMate grammars from VS Code" || echo "nothing to commit"
+          git push
