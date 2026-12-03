@@ -48,6 +48,10 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     }
 
     @BindView(R.id.code_edit) CodeEditor codeEdit;
+    @BindView(R.id.search_bar) android.view.View searchBar;
+    @BindView(R.id.search_input) android.widget.EditText searchInput;
+    @BindView(R.id.replace_input) android.widget.EditText replaceInput;
+    @BindView(R.id.search_case) android.widget.CheckBox searchCase;
 
     @AutoAccess String text;
     @AutoAccess @StringRes int title;
@@ -83,6 +87,24 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
+        searchInput.addTextChangedListener(new android.text.TextWatcher() {
+                public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+                public void onTextChanged(CharSequence s, int a, int b, int c) {}
+                public void afterTextChanged(android.text.Editable s) {
+                    if (s.length() == 0) {
+                        codeEdit.getSearcher().stopSearch();
+                    } else {
+                        codeEdit.getSearcher().search(s.toString(),
+                                        new io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions(true, false));
+                    }
+                }
+        });
+        findViewById(R.id.search_next).setOnClickListener(v -> codeEdit.getSearcher().gotoNext());
+        findViewById(R.id.search_prev).setOnClickListener(v -> codeEdit.getSearcher().gotoPrevious());
+        findViewById(R.id.replace_one).setOnClickListener(v ->
+                        codeEdit.getSearcher().replaceCurrentMatch(replaceInput.getText().toString()));
+        findViewById(R.id.replace_all).setOnClickListener(v ->
+                        codeEdit.getSearcher().replaceAll(replaceInput.getText().toString()));
 
     }
     @Override
@@ -113,6 +135,16 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             return true;
         }
         return super.onOptionsItemSelected(item);
+        if (item.getItemId() == R.id.action_search) {
+            boolean show = searchBar.getVisibility() != android.view.View.VISIBLE;
+            searchBar.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
+            if (show) {
+                searchInput.requestFocus();
+            } else {
+                codeEdit.getSearcher().stopSearch();
+            }
+            return true;
+        }
     }
 
     private boolean saveDraftIfChanged() {
