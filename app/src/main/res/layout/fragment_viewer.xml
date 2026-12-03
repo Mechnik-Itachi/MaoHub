@@ -14,6 +14,12 @@
         android:layout_height="match_parent"
         app:webview_background="?android:windowBackground"/>
 
+    <io.github.rosemoe.sora.widget.CodeEditor
+        android:id="@+id/code_view"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"/>
+
     <ProgressBar
         android:id="@+id/loader"
         style="@style/Widget.AppCompat.ProgressBar.Horizontal"
