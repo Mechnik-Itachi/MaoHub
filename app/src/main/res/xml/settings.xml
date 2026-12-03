@@ -44,6 +44,31 @@
         android:key="disableLoadingImage"
         android:defaultValue="false"/>
 
+    <SwitchPreference
+        android:title="@string/code_line_numbers"
+        android:key="codeLineNumbers"
+        android:defaultValue="true"/>
+
+    <SwitchPreference
+        android:title="@string/code_line_numbers_pin"
+        android:summary="@string/code_line_numbers_pin_desc"
+        android:key="codeLineNumbersPin"
+        android:dependency="codeLineNumbers"
+        android:defaultValue="true"/>
+
+    <SwitchPreference
+        android:title="@string/wrap_lines"
+        android:key="codeWrap"
+        android:defaultValue="false"/>
+
+    <ListPreference
+        android:title="@string/code_font_size"
+        android:key="codeFontSize"
+        android:entries="@array/code_font_sizes"
+        android:entryValues="@array/code_font_sizes"
+        android:defaultValue="14"
+        android:summary="%s"/>
+
     <Preference
         android:icon="@drawable/ic_language"
         android:title="@string/language"
