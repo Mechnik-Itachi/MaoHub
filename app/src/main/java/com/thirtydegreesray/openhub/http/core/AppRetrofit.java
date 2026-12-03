@@ -112,7 +112,7 @@ public enum  AppRetrofit {
                         .addHeader("Authorization", auth)
                         .build();
             }
-            Log.d(TAG, request.url().toString());
+            if (com.thirtydegreesray.openhub.BuildConfig.DEBUG) Log.d(TAG, request.url().toString());
 
             //第二次请求，强制使用网络请求
             String forceNetWork = request.header("forceNetWork");
