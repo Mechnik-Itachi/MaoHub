@@ -22,7 +22,10 @@ import com.thirtydegreesray.openhub.util.CodeHighlighter;
 import com.thirtydegreesray.openhub.util.LineDiff;
 import com.thirtydegreesray.openhub.util.PrefUtils;
 
+import io.github.rosemoe.sora.event.ContentChangeEvent;
+import io.github.rosemoe.sora.event.SelectionChangeEvent;
 import io.github.rosemoe.sora.widget.CodeEditor;
+import io.github.rosemoe.sora.widget.schemes.EditorColorScheme;
 
 import java.util.Date;
 
@@ -53,6 +56,11 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     @BindView(R.id.replace_input) android.widget.EditText replaceInput;
     @BindView(R.id.search_case) android.widget.CheckBox searchCase;
     @BindView(R.id.symbol_bar) android.widget.LinearLayout symbolBar;
+    @BindView(R.id.symbol_container) android.view.View symbolContainer;
+    @BindView(R.id.symbol_divider) android.view.View symbolDivider;
+    @BindView(R.id.file_info_bar) android.view.View fileInfoBar;
+    @BindView(R.id.file_name) android.widget.TextView fileNameView;
+    @BindView(R.id.cursor_info) android.widget.TextView cursorInfoView;
 
     @AutoAccess String text;
     @AutoAccess @StringRes int title;
@@ -65,6 +73,8 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
 
     private DaoSession daoSession;
     private String initialText = "";
+    private MenuItem undoItem;
+    private MenuItem redoItem;
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
@@ -80,7 +90,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
         setToolbarBackEnable();
-        setToolbarTitle(getString(title));
+        setToolbarTitle("");
         initialText = text == null ? "" : text;
         codeEdit.setText(initialText);
         codeEdit.setTextSize(PrefUtils.getCodeFontSize());
@@ -102,9 +112,43 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         findViewById(R.id.replace_all).setOnClickListener(v ->
                 codeEdit.getSearcher().replaceAll(replaceInput.getText().toString()));
         buildSymbolBar();
+
+        String path = draftPath == null ? "" : draftPath;
+        fileNameView.setText(path.substring(path.lastIndexOf('/') + 1));
+        codeEdit.subscribeEvent(SelectionChangeEvent.class, (e, u) -> codeEdit.post(this::updateCursorInfo));
+        codeEdit.subscribeEvent(ContentChangeEvent.class, (e, u) -> codeEdit.post(() -> {
+            updateCursorInfo();
+            updateUndoRedo();
+        }));
+        updateCursorInfo();
+    }
+
+    private void updateCursorInfo() {
+        io.github.rosemoe.sora.text.Cursor c = codeEdit.getCursor();
+        cursorInfoView.setText((c.getLeftLine() + 1) + ":" + (c.getLeftColumn() + 1)
+                + " / " + codeEdit.getLineCount());
+    }
+
+    private void updateUndoRedo() {
+        setItemEnabled(undoItem, codeEdit.canUndo());
+        setItemEnabled(redoItem, codeEdit.canRedo());
+    }
+
+    private void setItemEnabled(MenuItem item, boolean enabled) {
+        if (item == null) return;
+        item.setEnabled(enabled);
+        if (item.getIcon() != null) item.getIcon().mutate().setAlpha(enabled ? 255 : 90);
     }
 
     private void buildSymbolBar() {
+        EditorColorScheme scheme = codeEdit.getColorScheme();
+        int bg = scheme.getColor(EditorColorScheme.WHOLE_BACKGROUND);
+        int fg = scheme.getColor(EditorColorScheme.TEXT_NORMAL);
+        symbolContainer.setBackgroundColor(bg);
+        symbolDivider.setBackgroundColor(scheme.getColor(EditorColorScheme.LINE_DIVIDER));
+        fileInfoBar.setBackgroundColor(bg);
+        fileNameView.setTextColor(fg);
+        cursorInfoView.setTextColor(fg);
         symbolBar.removeAllViews();
         String saved = PrefUtils.getCodeSymbols().trim();
         if (saved.isEmpty()) saved = PrefUtils.CODE_SYMBOLS_DEFAULT;
@@ -112,6 +156,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             android.widget.Button b = new android.widget.Button(this, null, android.R.attr.borderlessButtonStyle);
             b.setText(s);
             b.setAllCaps(false);
+            b.setTextColor(fg);
             b.setMinWidth(0);
             b.setMinimumWidth(0);
             b.setOnClickListener(v -> {
@@ -153,6 +198,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_code_editor, menu);
+        undoItem = menu.findItem(R.id.action_undo);
+        redoItem = menu.findItem(R.id.action_redo);
+        updateUndoRedo();
         return true;
     }
 
