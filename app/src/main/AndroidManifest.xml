@@ -18,7 +18,7 @@
         android:roundIcon="@mipmap/logo"
         android:supportsRtl="false"
         android:theme="@style/SplashTheme"
-        tools:replace="android:supportsRtl">
+        tools:replace="android:supportsRtl,android:allowBackup">
 
 
         <receiver android:name=".service.NetBroadcastReceiver"/>
