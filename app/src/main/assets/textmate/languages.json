@@ -52,5 +52,19 @@
         "meta.embedded.block.python": "python"
       }
     }
+    ,
+    {"name":"lua","scopeName":"source.lua","grammar":"textmate/lua/syntaxes/lua.tmLanguage.json","languageConfiguration":"textmate/lua/language-configuration.json"},
+    {"name":"yaml","scopeName":"source.yaml","grammar":"textmate/yaml/syntaxes/yaml.tmLanguage.json","languageConfiguration":"textmate/yaml/language-configuration.json"},
+    {"name":"json","scopeName":"source.json","grammar":"textmate/json/syntaxes/JSON.tmLanguage.json","languageConfiguration":"textmate/json/language-configuration.json"},
+    {"name":"shell","scopeName":"source.shell","grammar":"textmate/shell/syntaxes/shell-unix-bash.tmLanguage.json","languageConfiguration":"textmate/shell/language-configuration.json"},
+    {"name":"groovy","scopeName":"source.groovy","grammar":"textmate/groovy/syntaxes/groovy.tmLanguage.json","languageConfiguration":"textmate/groovy/language-configuration.json"},
+    {"name":"css","scopeName":"source.css","grammar":"textmate/css/syntaxes/css.tmLanguage.json","languageConfiguration":"textmate/css/language-configuration.json"},
+    {"name":"c","scopeName":"source.c","grammar":"textmate/cpp/syntaxes/c.tmLanguage.json","languageConfiguration":"textmate/cpp/language-configuration.json"},
+    {"name":"cpp","scopeName":"source.cpp","grammar":"textmate/cpp/syntaxes/cpp.tmLanguage.json","languageConfiguration":"textmate/cpp/language-configuration.json"},
+    {"name":"cpp-macro","scopeName":"source.cpp.embedded.macro","grammar":"textmate/cpp/syntaxes/cpp.embedded.macro.tmLanguage.json"},
+    {"name":"go","scopeName":"source.go","grammar":"textmate/go/syntaxes/go.tmLanguage.json","languageConfiguration":"textmate/go/language-configuration.json"},
+    {"name":"rust","scopeName":"source.rust","grammar":"textmate/rust/syntaxes/rust.tmLanguage.json","languageConfiguration":"textmate/rust/language-configuration.json"},
+    {"name":"typescript","scopeName":"source.ts","grammar":"textmate/typescript/syntaxes/TypeScript.tmLanguage.json","languageConfiguration":"textmate/typescript/language-configuration.json"},
+    {"name":"tsx","scopeName":"source.tsx","grammar":"textmate/typescript/syntaxes/TypeScriptReact.tmLanguage.json","languageConfiguration":"textmate/typescript/language-configuration.json"}
   ]
 }
