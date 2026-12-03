@@ -8,4 +8,15 @@
         <item>10</item><item>12</item><item>13</item><item>14</item>
         <item>16</item><item>18</item><item>20</item>
     </string-array>
+    <string name="code_monospace">Monospace font</string>
+    <string name="code_line_spacing">Line spacing</string>
+    <string name="code_letter_spacing">Letter spacing</string>
+    <string-array name="code_line_spacings">
+        <item>1.0</item><item>1.15</item><item>1.25</item><item>1.4</item>
+        <item>1.6</item><item>1.8</item>
+    </string-array>
+    <string-array name="code_letter_spacings">
+        <item>0</item><item>0.02</item><item>0.04</item><item>0.06</item>
+        <item>0.08</item><item>0.1</item>
+    </string-array>
 </resources>
