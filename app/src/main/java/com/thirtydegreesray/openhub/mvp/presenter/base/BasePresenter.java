@@ -24,7 +24,6 @@ import com.thirtydegreesray.openhub.http.GitHubWebPageService;
 import com.thirtydegreesray.openhub.http.IssueService;
 import com.thirtydegreesray.openhub.http.LoginService;
 import com.thirtydegreesray.openhub.http.NotificationsService;
-import com.thirtydegreesray.openhub.http.OpenHubService;
 import com.thirtydegreesray.openhub.http.RepoService;
 import com.thirtydegreesray.openhub.http.SearchService;
 import com.thirtydegreesray.openhub.http.UserService;
@@ -165,10 +164,6 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
 
     protected SearchService getSearchService() {
         return getServices(SearchService.class);
-    }
-
-    protected OpenHubService getOpenHubService() {
-        return getServices(OpenHubService.class, AppConfig.OPENHUB_BASE_URL, true);
     }
 
     protected IssueService getIssueService() {
