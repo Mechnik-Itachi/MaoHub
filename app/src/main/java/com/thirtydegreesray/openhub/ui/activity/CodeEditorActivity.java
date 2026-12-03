@@ -87,26 +87,31 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
+
         searchInput.addTextChangedListener(new android.text.TextWatcher() {
-                public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-                public void onTextChanged(CharSequence s, int a, int b, int c) {}
-                public void afterTextChanged(android.text.Editable s) {
-                    if (s.length() == 0) {
-                        codeEdit.getSearcher().stopSearch();
-                    } else {
-                        codeEdit.getSearcher().search(s.toString(),
-                                        new io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions(true, false));
-                    }
-                }
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            public void afterTextChanged(android.text.Editable s) { runSearch(); }
         });
+        searchCase.setOnCheckedChangeListener((b, checked) -> runSearch());
         findViewById(R.id.search_next).setOnClickListener(v -> codeEdit.getSearcher().gotoNext());
         findViewById(R.id.search_prev).setOnClickListener(v -> codeEdit.getSearcher().gotoPrevious());
         findViewById(R.id.replace_one).setOnClickListener(v ->
-                        codeEdit.getSearcher().replaceCurrentMatch(replaceInput.getText().toString()));
+                codeEdit.getSearcher().replaceCurrentMatch(replaceInput.getText().toString()));
         findViewById(R.id.replace_all).setOnClickListener(v ->
-                        codeEdit.getSearcher().replaceAll(replaceInput.getText().toString()));
-
+                codeEdit.getSearcher().replaceAll(replaceInput.getText().toString()));
     }
+
+    private void runSearch() {
+        String q = searchInput.getText().toString();
+        if (q.isEmpty()) {
+            codeEdit.getSearcher().stopSearch();
+        } else {
+            codeEdit.getSearcher().search(q,
+                    new io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions(!searchCase.isChecked(), false));
+        }
+    }
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_code_editor, menu);
@@ -134,7 +139,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             }
             return true;
         }
-        return super.onOptionsItemSelected(item);
         if (item.getItemId() == R.id.action_search) {
             boolean show = searchBar.getVisibility() != android.view.View.VISIBLE;
             searchBar.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
@@ -145,6 +149,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             }
             return true;
         }
+        return super.onOptionsItemSelected(item);
     }
 
     private boolean saveDraftIfChanged() {
