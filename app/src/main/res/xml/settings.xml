@@ -69,6 +69,27 @@
         android:defaultValue="14"
         android:summary="%s"/>
 
+    <SwitchPreference
+        android:title="@string/code_monospace"
+        android:key="codeMonospace"
+        android:defaultValue="true"/>
+
+    <ListPreference
+        android:title="@string/code_line_spacing"
+        android:key="codeLineSpacing"
+        android:entries="@array/code_line_spacings"
+        android:entryValues="@array/code_line_spacings"
+        android:defaultValue="1.25"
+        android:summary="%s"/>
+
+    <ListPreference
+        android:title="@string/code_letter_spacing"
+        android:key="codeLetterSpacing"
+        android:entries="@array/code_letter_spacings"
+        android:entryValues="@array/code_letter_spacings"
+        android:defaultValue="0.04"
+        android:summary="%s"/>
+
     <Preference
         android:icon="@drawable/ic_language"
         android:title="@string/language"
