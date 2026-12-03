@@ -242,6 +242,12 @@ public class PrefUtils {
     public final static String CODE_LINE_NUMBERS = "codeLineNumbers";
     public final static String CODE_LINE_NUMBERS_PIN = "codeLineNumbersPin";
     public final static String CODE_FONT_SIZE = "codeFontSize";
+    public final static String CODE_SYMBOLS = "codeSymbols";
+    public final static String CODE_SYMBOLS_DEFAULT = "Tab { } ( ) [ ] ; = \" ' < > / \\ | & ! _ - + * : #";
+
+    public static String getCodeSymbols(){
+        return getDefaultSp(AppApplication.get()).getString(CODE_SYMBOLS, CODE_SYMBOLS_DEFAULT);
+    }
 
     public static boolean isCodeLineNumbers(){
         return getDefaultSp(AppApplication.get()).getBoolean(CODE_LINE_NUMBERS, true);
