@@ -51,6 +51,15 @@ public final class CodeHighlighter {
 
     private CodeHighlighter() {}
 
+    private static void applyStyle(CodeEditor editor) {
+        editor.setLineSpacing(0f, PrefUtils.getCodeLineSpacing());
+        editor.setTextLetterSpacing(PrefUtils.getCodeLetterSpacing());
+        android.graphics.Typeface tf = PrefUtils.isCodeMonospace()
+                ? android.graphics.Typeface.MONOSPACE : android.graphics.Typeface.DEFAULT;
+        editor.setTypefaceText(tf);
+        editor.setTypefaceLineNumber(tf);
+    }
+
     private static synchronized void init(Context context) {
         if (inited) return;
         try {
@@ -80,6 +89,7 @@ public final class CodeHighlighter {
 
     /** Ставит тему и язык по имени файла. Без грамматики остаётся обычный текст в цветах темы. */
     public static void apply(CodeEditor editor, String fileName, boolean night) {
+        applyStyle(editor);
         init(editor.getContext());
         if (!inited) return;
         try {
