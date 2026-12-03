@@ -245,6 +245,30 @@ public class PrefUtils {
     public final static String CODE_SYMBOLS = "codeSymbols";
     public final static String CODE_SYMBOLS_DEFAULT = "Tab { } ( ) [ ] ; = \" ' < > / \\ | & ! _ - + * : #";
 
+    public final static String CODE_MONOSPACE = "codeMonospace";
+    public final static String CODE_LINE_SPACING = "codeLineSpacing";
+    public final static String CODE_LETTER_SPACING = "codeLetterSpacing";
+
+    public static boolean isCodeMonospace(){
+        return getDefaultSp(AppApplication.get()).getBoolean(CODE_MONOSPACE, true);
+    }
+
+    public static float getCodeLineSpacing(){
+        try {
+            return Float.parseFloat(getDefaultSp(AppApplication.get()).getString(CODE_LINE_SPACING, "1.25"));
+        } catch (Exception e) {
+            return 1.25f;
+        }
+    }
+
+    public static float getCodeLetterSpacing(){
+        try {
+            return Float.parseFloat(getDefaultSp(AppApplication.get()).getString(CODE_LETTER_SPACING, "0.04"));
+        } catch (Exception e) {
+            return 0.04f;
+        }
+    }
+
     public static String getCodeSymbols(){
         return getDefaultSp(AppApplication.get()).getString(CODE_SYMBOLS, CODE_SYMBOLS_DEFAULT);
     }
