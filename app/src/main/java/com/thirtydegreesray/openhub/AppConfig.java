@@ -26,7 +26,6 @@ public class AppConfig {
      * If you want to get trending repositories, you may stand up your own instance.
      * https://github.com/thedillonb/GitHub-Trending
      */
-    public final static String OPENHUB_BASE_URL = "http://openhub.raysus.win:3000/";
 
     public final static int HTTP_TIME_OUT = 32 * 1000;
 
