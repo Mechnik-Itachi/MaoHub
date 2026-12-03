@@ -52,6 +52,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     @BindView(R.id.search_input) android.widget.EditText searchInput;
     @BindView(R.id.replace_input) android.widget.EditText replaceInput;
     @BindView(R.id.search_case) android.widget.CheckBox searchCase;
+    @BindView(R.id.symbol_bar) android.widget.LinearLayout symbolBar;
 
     @AutoAccess String text;
     @AutoAccess @StringRes int title;
@@ -100,6 +101,43 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                 codeEdit.getSearcher().replaceCurrentMatch(replaceInput.getText().toString()));
         findViewById(R.id.replace_all).setOnClickListener(v ->
                 codeEdit.getSearcher().replaceAll(replaceInput.getText().toString()));
+        buildSymbolBar();
+    }
+
+    private void buildSymbolBar() {
+        symbolBar.removeAllViews();
+        String saved = PrefUtils.getCodeSymbols().trim();
+        if (saved.isEmpty()) saved = PrefUtils.CODE_SYMBOLS_DEFAULT;
+        for (String s : saved.split("\\s+")) {
+            android.widget.Button b = new android.widget.Button(this, null, android.R.attr.borderlessButtonStyle);
+            b.setText(s);
+            b.setAllCaps(false);
+            b.setMinWidth(0);
+            b.setMinimumWidth(0);
+            b.setOnClickListener(v -> {
+                boolean tab = "Tab".equals(s);
+                codeEdit.insertText(tab ? "\t" : s, tab ? 1 : s.length());
+            });
+            symbolBar.addView(b);
+        }
+    }
+
+    private void showSymbolsDialog() {
+        new com.afollestad.materialdialogs.MaterialDialog.Builder(this)
+                .title("Symbols")
+                .content("Через пробел. Tab = табуляция.")
+                .input("", PrefUtils.getCodeSymbols(), false, (dialog, input) -> {
+                    PrefUtils.set(PrefUtils.CODE_SYMBOLS, input.toString().trim());
+                    buildSymbolBar();
+                })
+                .positiveText(android.R.string.ok)
+                .negativeText(android.R.string.cancel)
+                .neutralText("Reset")
+                .onNeutral((dialog, which) -> {
+                    PrefUtils.set(PrefUtils.CODE_SYMBOLS, PrefUtils.CODE_SYMBOLS_DEFAULT);
+                    buildSymbolBar();
+                })
+                .show();
     }
 
     private void runSearch() {
@@ -147,6 +185,18 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             } else {
                 codeEdit.getSearcher().stopSearch();
             }
+            return true;
+        }
+        if (item.getItemId() == R.id.action_undo) {
+            if (codeEdit.canUndo()) codeEdit.undo();
+            return true;
+        }
+        if (item.getItemId() == R.id.action_redo) {
+            if (codeEdit.canRedo()) codeEdit.redo();
+            return true;
+        }
+        if (item.getItemId() == R.id.action_symbols) {
+            showSymbolsDialog();
             return true;
         }
         return super.onOptionsItemSelected(item);
