@@ -36,6 +36,13 @@ jobs:
       - name: Make gradlew executable
         run: chmod +x gradlew
 
+      - name: Write OAuth secrets
+        env:
+          CLIENT_ID: ${{ secrets.OPENHUB_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.OPENHUB_CLIENT_SECRET }}
+        run: |
+          printf 'openhub_client_id="%s"\nopenhub_client_secret="%s"\n' "$CLIENT_ID" "$CLIENT_SECRET" >> local.properties
+
       - name: Build debug APK
         run: ./gradlew assembleNormalDebug --stacktrace
 
