@@ -20,6 +20,7 @@ import com.thirtydegreesray.openhub.mvp.model.BasicToken;
 import com.thirtydegreesray.openhub.mvp.model.OauthToken;
 import com.thirtydegreesray.openhub.mvp.model.User;
 import com.thirtydegreesray.openhub.mvp.presenter.base.BasePresenter;
+import com.thirtydegreesray.openhub.util.PrefUtils;
 import com.thirtydegreesray.openhub.util.StringUtils;
 
 import java.util.Date;
@@ -79,6 +80,7 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
     @Override
     public String getOAuth2Url() {
         String randomState = UUID.randomUUID().toString();
+        PrefUtils.set(PrefUtils.OAUTH_STATE, randomState);
         return AppConfig.OAUTH2_URL +
                 "?client_id=" + AppConfig.OPENHUB_CLIENT_ID +
                 "&scope=" + AppConfig.OAUTH2_SCOPE +
@@ -122,6 +124,11 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
         if (uri != null) {
             String code = uri.getQueryParameter("code");
             String state = uri.getQueryParameter("state");
+            if (code == null || state == null || !state.equals(PrefUtils.getOauthState())) {
+                mView.onGetTokenError("OAuth state mismatch, try again");
+                return;
+            }
+            PrefUtils.set(PrefUtils.OAUTH_STATE, "-");
             getToken(code, state);
         }
     }
