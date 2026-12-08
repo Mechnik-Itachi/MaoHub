@@ -245,6 +245,12 @@ public class PrefUtils {
     public final static String CODE_SYMBOLS = "codeSymbols";
     public final static String CODE_SYMBOLS_DEFAULT = "Tab { } ( ) [ ] ; = \" ' < > / \\ | & ! _ - + * : #";
 
+    public final static String OAUTH_STATE = "oauthState";
+
+    public static String getOauthState(){
+        return getDefaultSp().getString(OAUTH_STATE, null);
+    }
+
     public final static String CODE_MONOSPACE = "codeMonospace";
     public final static String CODE_LINE_SPACING = "codeLineSpacing";
     public final static String CODE_LETTER_SPACING = "codeLetterSpacing";
