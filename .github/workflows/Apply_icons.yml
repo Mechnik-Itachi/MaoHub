@@ -3,7 +3,7 @@ name: Apply icons
 on:
   push:
     paths:
-      - 'gitten-icons.zip'
+      - 'maohub-icons.zip'
 
 permissions:
   contents: write
@@ -16,12 +16,13 @@ jobs:
 
       - name: Unpack icons and commit
         run: |
-          [ -f gitten-icons.zip ] || { echo "No archive, nothing to do"; exit 0; }
-          unzip -q -o gitten-icons.zip -d /tmp/icons
+          [ -f maohub-icons.zip ] || { echo "No archive, nothing to do"; exit 0; }
+          unzip -q -o maohub-icons.zip -d /tmp/icons
           cp -r /tmp/icons/res/. app/src/main/res/
-          git rm -q gitten-icons.zip
+          git rm -q maohub-icons.zip
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add app/src/main/res
           git commit -m "Update app icons"
           git push
+          
