@@ -1,0 +1,125 @@
+name: Android CI
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  actions: write
+
+concurrency:
+  group: maohub-release
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-22.04
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v5
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+          cache: gradle
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v4
+        with:
+          packages: ''
+
+      - name: Install SDK packages
+        run: sdkmanager "platform-tools" "platforms;android-29" "platforms;android-34" "build-tools;34.0.0"
+
+      - name: Make gradlew executable
+        run: chmod +x gradlew
+
+      - name: Write OAuth secrets
+        env:
+          CLIENT_ID: ${{ secrets.OPENHUB_CLIENT_ID }}
+          CLIENT_SECRET: ${{ secrets.OPENHUB_CLIENT_SECRET }}
+        run: |
+          printf 'openhub_client_id="%s"\nopenhub_client_secret="%s"\n' "$CLIENT_ID" "$CLIENT_SECRET" >> local.properties
+
+      - name: Restore signing key
+        env:
+          KEYSTORE_BASE64: ${{ secrets.KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+        run: |
+          test -n "$KEYSTORE_BASE64" || { echo "KEYSTORE_BASE64 is not configured"; exit 1; }
+          echo "$KEYSTORE_BASE64" | base64 -d > "$RUNNER_TEMP/release.jks"
+          {
+            echo "sign_path=$RUNNER_TEMP/release.jks"
+            echo "store_password=$KEYSTORE_PASSWORD"
+            echo "key_alias=$KEY_ALIAS"
+            echo "key_password=$KEY_PASSWORD"
+          } >> local.properties
+
+      - name: Build debug APK
+        run: ./gradlew assembleNormalDebug --stacktrace
+
+      - name: Build release APK
+        run: ./gradlew assembleNormalRelease --stacktrace
+
+      - name: Prepare release name and notes
+        id: release_info
+        run: |
+          BUILD_DATE="$(date '+%d.%m.%Y')"
+          BUILD_TIME="$(date '+%H:%M')"
+          APK_NAME="MaoHub.${BUILD_TIME}.${BUILD_DATE:0:2}-${BUILD_DATE:3:2}-${BUILD_DATE:8:2}.apk"
+          mkdir -p release
+          cp app/build/outputs/apk/normal/release/*.apk "release/$APK_NAME"
+          {
+            echo "date=$BUILD_DATE"
+            echo "time=$BUILD_TIME"
+            echo "apk_name=$APK_NAME"
+            echo "body<<EOF"
+            echo "MaoHub"
+            echo "Дата: $BUILD_DATE"
+            echo "Время сборки: $BUILD_TIME"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: MaoHub-debug
+          path: app/build/outputs/apk/normal/debug/*.apk
+          if-no-files-found: error
+
+      - name: Upload release APK artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: MaoHub-release
+          path: release/*.apk
+          if-no-files-found: error
+
+      - name: Remove previous release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          RELEASE_ID="$(gh api "repos/$GH_REPO/releases/tags/maohub-latest" --jq '.id' 2>/dev/null || true)"
+          if [ -n "$RELEASE_ID" ]; then
+            gh api "repos/$GH_REPO/releases/$RELEASE_ID" --jq '.assets[].id' | while read -r ASSET_ID; do
+              [ -n "$ASSET_ID" ] && gh api --method DELETE "repos/$GH_REPO/releases/assets/$ASSET_ID"
+            done
+          fi
+
+      - name: Publish MaoHub release
+        uses: softprops/action-gh-release@v3
+        with:
+          tag_name: maohub-latest
+          target_commitish: ${{ github.sha }}
+          name: MaoHub
+          body: ${{ steps.release_info.outputs.body }}
+          files: release/*.apk
+          fail_on_unmatched_files: true
+          overwrite_files: true
+          make_latest: true
+          
