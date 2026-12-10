@@ -107,23 +107,6 @@ public class AboutActivity extends MaterialAboutActivity {
                     }
                 })
                 .build());
-        appBuilder.addItem(new MaterialAboutActionItem.Builder()
-                .text(R.string.email)
-                .subText(R.string.auth_email_address)
-                .icon(R.drawable.ic_mail)
-                .setOnClickAction(new MaterialAboutItemOnClickAction() {
-                    @Override
-                    public void onClick() {
-                        AppOpener.launchEmail(context, getString(R.string.auth_email_address));
-                    }
-                })
-                .setOnLongClickAction(new MaterialAboutItemOnClickAction() {
-                    @Override
-                    public void onClick() {
-                        AppUtils.copyToClipboard(context, getString(R.string.auth_email_address));
-                    }
-                })
-                .build());
     }
 
     private void buildShare(MaterialAboutCard.Builder appBuilder, final Context context) {
@@ -135,16 +118,6 @@ public class AboutActivity extends MaterialAboutActivity {
                     @Override
                     public void onClick() {
                         AppOpener.shareText(AboutActivity.this, getString(R.string.cookapk_download_url));
-                    }
-                })
-                .build());
-        appBuilder.addItem(new MaterialAboutActionItem.Builder()
-                .text(R.string.rate_in_market)
-                .icon(R.drawable.ic_menu_star)
-                .setOnClickAction(new MaterialAboutItemOnClickAction() {
-                    @Override
-                    public void onClick() {
-                        AppOpener.openInMarket(context);
                     }
                 })
                 .build());
