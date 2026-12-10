@@ -71,7 +71,7 @@ jobs:
         run: |
           BUILD_DATE="$(date '+%d.%m.%Y')"
           BUILD_TIME="$(date '+%H:%M')"
-          APK_NAME="MaoHub.${BUILD_TIME}.${BUILD_DATE:0:2}-${BUILD_DATE:3:2}-${BUILD_DATE:8:2}.apk"
+          APK_NAME="MaoHub.${BUILD_TIME//:/-}.${BUILD_DATE:0:2}-${BUILD_DATE:3:2}-${BUILD_DATE:8:2}.apk"
           mkdir -p release
           cp app/build/outputs/apk/normal/release/*.apk "release/$APK_NAME"
           {
