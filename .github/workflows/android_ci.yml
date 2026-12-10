@@ -3,10 +3,6 @@ name: Android CI
 on:
   workflow_dispatch:
 
-permissions:
-  contents: write
-  actions: write
-
 concurrency:
   group: maohub-release
   cancel-in-progress: false
