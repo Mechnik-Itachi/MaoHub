@@ -1,0 +1,40 @@
+name: Cosmetic MaoHub
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  cosmetic:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cosmetic rename
+        run: |
+          J=app/src/main/java/com/maohub
+
+          # OPENHUB_* -> MAOHUB_* (имена BuildConfig/AppConfig; ключи openhub_client_id в local.properties не трогаем)
+          grep -rlE "OPENHUB_" app --include=*.java --include=build.gradle | xargs sed -i 's/OPENHUB_/MAOHUB_/g'
+
+          # имя БД, лог-тег
+          sed -i 's/"OpenHub.db"/"MaoHub.db"/' $J/AppConfig.java
+          sed -i 's/OpenHub_Logger/MaoHub_Logger/' $J/AppApplication.java
+
+          # ссылки на автора/репо
+          sed -i 's|GITHUB_BASE_URL + "ThirtyDegreesRay"|GITHUB_BASE_URL + "Mechnik-Itachi"|; s|AUTH_HOME + "/OpenHub"|AUTH_HOME + "/MaoHub"|; s|ThirtyDegreesRay/OpenHub/CallBack|Mechnik-Itachi/MaoHub/CallBack|' $J/AppConfig.java
+          sed -i '/author_login_id/s/ThirtyDegreesRay/Mechnik-Itachi/' app/src/main/res/values*/strings.xml
+
+          # StarWishesDialog: репо брать из app_github_name, а не из app_name
+          sed -i 's/String openHub = getString(R.string.app_name)/String openHub = getString(R.string.app_github_name)/' $J/ui/widget/StarWishesDialog.java
+
+      - name: Commit to branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b maohub-cosmetic
+          git add -A
+          git commit -m "Cosmetic: MaoHub names and links"
+          git push -u origin maohub-cosmetic
