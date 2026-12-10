@@ -87,7 +87,7 @@ public class StarWishesDialog {
 
     private void starRepo() {
         String author = getString(R.string.author_login_id);
-        String openHub = getString(R.string.app_name);
+        String openHub = getString(R.string.app_github_name);
         getRepoService().starRepo(author, openHub)
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())

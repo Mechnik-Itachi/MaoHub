@@ -49,8 +49,8 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
     @Override
     public void getToken(String code, String state) {
         Observable<Response<OauthToken>> observable =
-                getLoginService().getAccessToken(AppConfig.OPENHUB_CLIENT_ID,
-                        AppConfig.OPENHUB_CLIENT_SECRET, code, state);
+                getLoginService().getAccessToken(AppConfig.MAOHUB_CLIENT_ID,
+                        AppConfig.MAOHUB_CLIENT_SECRET, code, state);
 
         HttpSubscriber<OauthToken> subscriber =
                 new HttpSubscriber<>(
@@ -82,7 +82,7 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
         String randomState = UUID.randomUUID().toString();
         PrefUtils.set(PrefUtils.OAUTH_STATE, randomState);
         return AppConfig.OAUTH2_URL +
-                "?client_id=" + AppConfig.OPENHUB_CLIENT_ID +
+                "?client_id=" + AppConfig.MAOHUB_CLIENT_ID +
                 "&scope=" + AppConfig.OAUTH2_SCOPE +
                 "&state=" + randomState;
     }
