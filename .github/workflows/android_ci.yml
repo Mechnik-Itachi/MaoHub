@@ -68,8 +68,8 @@ jobs:
       - name: Prepare release name and notes
         id: release_info
         run: |
-          BUILD_DATE="$(TZ=Asia/Dushanbe date '+%d.%m.%Y')"
-          BUILD_TIME="$(TZ=Asia/Dushanbe date '+%H:%M')"
+          BUILD_DATE="$(date -u -d '+5 hours' '+%d.%m.%Y')"
+          BUILD_TIME="$(date -u -d '+5 hours' '+%H:%M')"
           APK_NAME="MaoHub.${BUILD_TIME//:/-}.${BUILD_DATE:0:2}-${BUILD_DATE:3:2}-${BUILD_DATE:8:2}.apk"
           mkdir -p release
           cp app/build/outputs/apk/normal/release/*.apk "release/$APK_NAME"
