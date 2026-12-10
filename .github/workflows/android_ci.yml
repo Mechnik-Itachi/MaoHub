@@ -3,6 +3,9 @@ name: Android CI
 on:
   workflow_dispatch:
 
+permissions:
+  contents: write
+
 concurrency:
   group: maohub-release
   cancel-in-progress: false
@@ -94,18 +97,6 @@ jobs:
           name: MaoHub-release
           path: release/*.apk
           if-no-files-found: error
-
-      - name: Remove previous release assets
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
-        run: |
-          RELEASE_ID="$(gh api "repos/$GH_REPO/releases/tags/maohub-latest" --jq '.id' 2>/dev/null || true)"
-          if [ -n "$RELEASE_ID" ]; then
-            gh api "repos/$GH_REPO/releases/$RELEASE_ID" --jq '.assets[].id' | while read -r ASSET_ID; do
-              [ -n "$ASSET_ID" ] && gh api --method DELETE "repos/$GH_REPO/releases/assets/$ASSET_ID"
-            done
-          fi
 
       - name: Publish MaoHub release
         uses: softprops/action-gh-release@v3
