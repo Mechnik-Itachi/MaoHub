@@ -165,9 +165,9 @@
     <string name="developing">В разработке</string>
     <string name="version">Версия</string>
     <string name="source_code">Исходный код</string>
-    <string name="source_code_wishes">Добавь в изьранное чтобы поддержать меня</string>
+    <string name="source_code_wishes">Добавить в избранное</string>
     <string name="rate_in_market">Оценить или оставить отзыв в магазине</string>
-    <string name="author">Создатель</string>
+    <string name="author">Разработчик</string>
     <string name="follow_on_github">Подписаться на GitHub</string>
     <string name="email">Почтовый адрес</string>
     <string name="auth_email_address" translatable="false">rays.yuz@gmail.com</string>
@@ -272,7 +272,7 @@
 
     <string name="unread">Непрочитанные</string>
     <string name="no_notifications_tip">Новых уведомлений нет.</string>
-    <string name="feedback_and_share">Поделиться &#038; и оставить отзыв</string>
+    <string name="feedback_and_share">Поделиться и оставить отзыв</string>
     <string name="share_to_friends">Поделиться с друзьями</string>
     <string name="feedback">Отзывы</string>
 
