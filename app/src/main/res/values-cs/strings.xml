@@ -34,7 +34,7 @@
     <string name="tap_to_retry">Pro aktualizaci stiskněte</string>
     <string name="no_data">Nejsou data</string>
 
-    <string name="title_activity_repository">OpenHub</string>
+    <string name="title_activity_repository">MaoHub</string>
     <string name="title_activity_settings">Nastavení</string>
 
     <!-- Strings related to Settings -->
@@ -273,7 +273,7 @@
 
     <string name="openhub_wishes">Blahopřejeme!</string>
     <string name="star_wishes" formatted="false">
-        Dobrý den %s, dnes jste na OpenHubu %d. den. Děkujeme Vám za poskytnutou důvěru.
+        Dobrý den %s, dnes jste na MaoHubu %d. den. Děkujeme Vám za poskytnutou důvěru.
         Vynasnažíme se, aby jsme splinili vaše náročné představy a přání.
         \n\nBudeme rádi, pokud aplikaci ohodnotíte.
     </string>

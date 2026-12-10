@@ -9,7 +9,7 @@ import org.greenrobot.greendao.generator.Schema;
 public class AppDaoGenerator {
 
     public static void main(String...args){
-        Schema rootSchema = new Schema(6, "com.thirtydegreesray.openhub.dao");
+        Schema rootSchema = new Schema(6, "com.maohub.dao");
         addAuthUser(rootSchema);
         addTraceUser(rootSchema);
         addTraceRepo(rootSchema);

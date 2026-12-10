@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_github_name" translatable="false">OpenHub</string>
+    <string name="app_github_name" translatable="false">MaoHub</string>
     <string name="navigation_drawer_open" translatable="false">navigation_drawer_open</string>
     <string name="navigation_drawer_close" translatable="false">navigation_drawer_close</string>
 
@@ -58,7 +58,7 @@
     <string name="tap_to_retry">Tap to retry</string>
     <string name="no_data">No data</string>
 
-    <string name="title_activity_repository">OpenHub</string>
+    <string name="title_activity_repository">MaoHub</string>
     <string name="title_activity_settings">Settings</string>
 
     <!-- Strings related to Settings -->
@@ -301,12 +301,12 @@
     <string name="no_notifications_tip">No new notifications.</string>
     <string name="feedback_and_share">Share &#038; Feedback</string>
     <string name="share_to_friends">Share to your friends</string>
-    <string name="cookapk_download_url" translatable="false">https://www.coolapk.com/apk/com.thirtydegreesray.openhub</string>
+    <string name="cookapk_download_url" translatable="false">https://www.coolapk.com/apk/com.maohub</string>
     <string name="feedback">Feedback</string>
 
-    <string name="openhub_wishes">Wishes From OpenHub</string>
+    <string name="openhub_wishes">Wishes From MaoHub</string>
     <string name="star_wishes" formatted="false">
-        Hi %s, today is your %dth day at OpenHub,
+        Hi %s, today is your %dth day at MaoHub,
         thanks for your using, I will strive to become a more convenient GitHub app for you.
         \n\nIf you can star to support me, it would be awesome!
     </string>
@@ -466,11 +466,11 @@
     <string name="toggle_issue_warning">Confirm to %s this issue?</string>
 
     <string name="new_year_wishes" formatted="false" translatable="false">
-        Hi %s！今天是您在OpenHub的第%d天，我会成为更适合您的GitHub app。
+        Hi %s！今天是您在MaoHub的第%d天，我会成为更适合您的GitHub app。
         \n\n祝新年快乐，阖家欢乐，工作顺利！
     </string>
     <string name="new_year_wishes_with_star" formatted="false" translatable="false">
-        Hi %s！今天是您在OpenHub的第%d天，我会成为更适合您的GitHub app。
+        Hi %s！今天是您在MaoHub的第%d天，我会成为更适合您的GitHub app。
         \n\n祝新年快乐，阖家欢乐，工作顺利！
         \n\n最后还有一点小期望，如果可以星标来支持我，那就更棒了！
     </string>

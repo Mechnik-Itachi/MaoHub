@@ -20,7 +20,7 @@
     <string name="settings">设置</string>
     <string name="about">关于</string>
     <string name="no_cache_and_network">网络和缓存不可用。</string>
-    <string name="title_activity_repository">OpenHub</string>
+    <string name="title_activity_repository">MaoHub</string>
     <string name="title_activity_settings">设置</string>
     <string name="choose_theme">选择主题</string>
     <string name="cache_controller">缓存控制</string>
@@ -229,9 +229,9 @@
     <string name="feedback_and_share">分享 &#038; 反馈</string>
     <string name="share_to_friends">分享给您的朋友</string>
     <string name="feedback">反馈</string>
-    <string name="openhub_wishes">来自OpenHub的祝福</string>
+    <string name="openhub_wishes">来自MaoHub的祝福</string>
     <string name="star_wishes" formatted="false">
-        您好%s，今天是您在OpenHub的第%d天，谢谢您的使用，我会努力成为更适合您的GitHub app。
+        您好%s，今天是您在MaoHub的第%d天，谢谢您的使用，我会努力成为更适合您的GitHub app。
         \n\n如果您可以星标来支持我，那就太棒了！
     </string>
     <string name="star_thanks">谢谢您的支持！</string>

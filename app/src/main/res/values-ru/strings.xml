@@ -36,7 +36,7 @@
     <string name="tap_to_retry">Нажмите для повторной попытки</string>
     <string name="no_data">Данные отсутствуют</string>
 
-    <string name="title_activity_repository">OpenHub</string>
+    <string name="title_activity_repository">MaoHub</string>
     <string name="title_activity_settings">Настройки</string>
 
     <!-- Strings related to Settings -->
@@ -276,9 +276,9 @@
     <string name="share_to_friends">Поделиться с друзьями</string>
     <string name="feedback">Отзывы</string>
 
-    <string name="openhub_wishes">Пожелания от OpenHub</string>
+    <string name="openhub_wishes">Пожелания от MaoHub</string>
     <string name="star_wishes" formatted="false">
-        Привет %s, сегодня ваш %dй день на OpenHub,
+        Привет %s, сегодня ваш %dй день на MaoHub,
         thanks спасибо за использование, я стараюсь постоянно улучшать данный клиент.
         \n\nIf вы можете добавить репозиторий приложения в избранное, это было бы классно!
     </string>

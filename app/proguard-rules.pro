@@ -37,8 +37,8 @@
 -dontwarn javax.annotation.**
 -dontwarn javax.inject.**
 
--keep class com.thirtydegreesray.openhub.http.model.** { *; }
--keep class com.thirtydegreesray.openhub.mvp.model.** { *; }
+-keep class com.maohub.http.model.** { *; }
+-keep class com.maohub.mvp.model.** { *; }
 
 # DataAutoAccess
 -keep class com.thirtydegreesray.dataautoaccess.** { *; }
@@ -102,8 +102,8 @@ public static java.lang.String TABLENAME;
 # Gson
 -keep class com.google.gson.stream.** { *; }
 -keepattributes EnclosingMethod
--keep class com.thirtydegreesray.openhub.mvp.model.**{*;}
--keep class com.thirtydegreesray.openhub.dao.**{*;}
+-keep class com.maohub.mvp.model.**{*;}
+-keep class com.maohub.dao.**{*;}
 # SimpleXml
 -keep class org.simpleframework.xml.core.**{ *; }
 

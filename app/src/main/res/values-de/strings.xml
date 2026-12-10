@@ -1,5 +1,5 @@
 <resources>
-    <string name="app_github_name" translatable="false">OpenHub</string>
+    <string name="app_github_name" translatable="false">MaoHub</string>
     <string name="navigation_drawer_open" translatable="false">navigation_drawer_open</string>
     <string name="navigation_drawer_close" translatable="false">navigation_drawer_close</string>
 
@@ -58,7 +58,7 @@
     <string name="tap_to_retry">Tippen, um es erneut zu versuchen</string>
     <string name="no_data">Keine Daten</string>
 
-    <string name="title_activity_repository">OpenHub</string>
+    <string name="title_activity_repository">MaoHub</string>
     <string name="title_activity_settings">Einstellungen</string>
 
     <!-- Strings related to Settings -->
@@ -302,9 +302,9 @@
 
     <string name="feedback">Rückmeldung</string>
 
-    <string name="openhub_wishes">Wünsche von OpenHub</string>
+    <string name="openhub_wishes">Wünsche von MaoHub</string>
     <string name="star_wishes" formatted="false">
-    Hallo %s, heute ist Dein %dth Tag bei OpenHub,
+    Hallo %s, heute ist Dein %dth Tag bei MaoHub,
     danke für Deine Nutzung. Ich werde mich bemühen, eine noch bessere GitHub App für Dich zu entwickeln. 
     \n\n Wenn Du mich unterstützen könntest, wäre es großartig!
     </string>
@@ -464,11 +464,11 @@
     <string name="toggle_issue_warning">Bestätigen Sie dieses Problem mit %s?</string>
 
     <string name="new_year_wishes" formatted="false" translatable="false">
-        Hi %s！今天是您在OpenHub的第%d天，我会成为更适合您的GitHub app。
+        Hi %s！今天是您在MaoHub的第%d天，我会成为更适合您的GitHub app。
         \n\n祝新年快乐，阖家欢乐，工作顺利！
     </string>
     <string name="new_year_wishes_with_star" formatted="false" translatable="false">
-        Hi %s！今天是您在OpenHub的第%d天，我会成为更适合您的GitHub app。
+        Hi %s！今天是您在MaoHub的第%d天，我会成为更适合您的GitHub app。
         \n\n祝新年快乐，阖家欢乐，工作顺利！
         \n\n最后还有一点小期望，如果可以星标来支持我，那就更棒了！
     </string>

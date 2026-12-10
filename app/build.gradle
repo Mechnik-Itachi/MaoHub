@@ -21,10 +21,10 @@ def prop = { String key ->
 }
 
 android {
-    namespace 'com.thirtydegreesray.openhub' 
+    namespace 'com.maohub' 
     compileSdkVersion COMPILE_SDK_VERSION as int
     defaultConfig {
-        applicationId "com.thirtydegreesray.openhub"
+        applicationId "com.maohub"
         minSdkVersion MIN_SDK_VERSION as int
         targetSdkVersion TARGET_SDK_VERSION as int
         versionCode VERSION_CODE as int
@@ -87,12 +87,12 @@ android {
         normal {
             dimension "default"
             // add app_name int string.xml
-            resValue "string", "app_name", "OpenHub"
+            resValue "string", "app_name", "MaoHub"
         }
         fullName {
             dimension "default"
             // add app_name int string.xml
-            resValue "string", "app_name", "OpenHub for GitHub"
+            resValue "string", "app_name", "MaoHub for GitHub"
         }
     }
 
