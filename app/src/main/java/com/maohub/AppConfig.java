@@ -35,28 +35,28 @@ public class AppConfig {
 
     public final static int CACHE_MAX_AGE = 4 * 7 * 24 * 60 * 60;
 
-    public final static String DB_NAME = "OpenHub.db";
+    public final static String DB_NAME = "MaoHub.db";
 
 
 
-    public final static String OPENHUB_CLIENT_ID = BuildConfig.OPENHUB_CLIENT_ID;
+    public final static String MAOHUB_CLIENT_ID = BuildConfig.MAOHUB_CLIENT_ID;
 
-    public final static String OPENHUB_CLIENT_SECRET = BuildConfig.OPENHUB_CLIENT_SECRET;
+    public final static String MAOHUB_CLIENT_SECRET = BuildConfig.MAOHUB_CLIENT_SECRET;
 
     public final static String OAUTH2_SCOPE = "user,repo,gist,notifications";
 
 
     public final static String OAUTH2_URL = GITHUB_BASE_URL + "login/oauth/authorize";
 
-    public final static String AUTH_HOME = GITHUB_BASE_URL + "ThirtyDegreesRay";
+    public final static String AUTH_HOME = GITHUB_BASE_URL + "Mechnik-Itachi";
 
-    public final static String OPENHUB_HOME = AUTH_HOME + "/OpenHub";
+    public final static String MAOHUB_HOME = AUTH_HOME + "/MaoHub";
 
-    public final static String REDIRECT_URL = "https://github.com/ThirtyDegreesRay/OpenHub/CallBack";
+    public final static String REDIRECT_URL = "https://github.com/Mechnik-Itachi/MaoHub/CallBack";
 
     public final static String BUGLY_APPID = BuildConfig.DEBUG ? BuildConfig.DEBUG_BUGLY_ID : BuildConfig.BUGLY_ID;
 
-    public final static String OPENHUB_RELEASE_SIGN_MD5 = "C0:99:37:D9:6A:36:FB:B7:AB:4C:5E:3D:42:96:FA:AF";
+    public final static String MAOHUB_RELEASE_SIGN_MD5 = "C0:99:37:D9:6A:36:FB:B7:AB:4C:5E:3D:42:96:FA:AF";
 
     public final static List<String> COMMON_PAGE_URL_LIST = Arrays.asList(
             "https://github.com/trending"

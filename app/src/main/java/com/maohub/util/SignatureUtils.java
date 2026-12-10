@@ -21,7 +21,7 @@ public class SignatureUtils {
     private final static String TAG = SignatureUtils.class.getSimpleName();
 
     public static boolean isReleaseSign(@NonNull Context context){
-        return AppConfig.OPENHUB_RELEASE_SIGN_MD5.equals(getSignMd5(context));
+        return AppConfig.MAOHUB_RELEASE_SIGN_MD5.equals(getSignMd5(context));
     }
 
     /**
