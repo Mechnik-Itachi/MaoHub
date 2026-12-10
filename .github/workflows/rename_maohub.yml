@@ -20,7 +20,7 @@ jobs:
           NEW_DIR=${NEW//.//}
 
           # пакет везде: java, xml, gradle, pro, md
-          grep -rIl "$OLD" . --exclude-dir=.git | xargs sed -i "s/$OLD/$NEW/g"
+          grep -rIl "$OLD" . --exclude-dir=.git --exclude-dir=.github | xargs sed -i "s/$OLD/$NEW/g"
 
           # папки исходников
           for s in main test androidTest; do
