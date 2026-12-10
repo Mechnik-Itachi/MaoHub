@@ -194,7 +194,7 @@
     <string name="author_location" translatable="false"></string>
     <string name="author_login_id" translatable="false">Mechnik-Itachi</string>
     <string name="author_avatar_url" translatable="false">https://github.com/Mechnik-Itachi.png</string>
-    <string name="app_copyright" translatable="false">© 2017 ThirtyDegreesRay</string>
+    <string name="app_copyright" translatable="false">© 2017 ThirtyDegreesRay — OpenHub\n© 2026 Mechnik-Itachi — %1$s (fork)\nGPLv3</string>
     <string name="follow_on_github" >Follow on GitHub</string>
     <string name="email" >Email</string>
     <string name="auth_email_address" translatable="false">rays.yuz@gmail.com</string>
