@@ -61,13 +61,9 @@ public class AboutActivity extends MaterialAboutActivity {
     private void buildApp(MaterialAboutCard.Builder appBuilder, final Context context){
         appBuilder.addItem(new MaterialAboutTitleItem.Builder()
                 .text(getString(R.string.app_github_name))
-                .desc(getString(R.string.app_copyright))
+                .desc(getString(R.string.version) + ": " + BuildConfig.VERSION_NAME
+                        + "\n\n" + getString(R.string.app_copyright, getString(R.string.app_name)))
                 .icon(R.mipmap.logo)
-                .build());
-        appBuilder.addItem(new MaterialAboutActionItem.Builder()
-                .text(R.string.version)
-                .subText(BuildConfig.VERSION_NAME)
-                .icon(R.drawable.ic_menu_about)
                 .build());
         appBuilder.addItem(new MaterialAboutActionItem.Builder()
                 .text(R.string.source_code)
@@ -88,17 +84,6 @@ public class AboutActivity extends MaterialAboutActivity {
                 .text(R.string.author_name)
                 .subText(R.string.author_location)
                 .icon(R.drawable.ic_menu_person)
-                .setOnClickAction(new MaterialAboutItemOnClickAction() {
-                    @Override
-                    public void onClick() {
-                        ProfileActivity.show(AboutActivity.this, getString(R.string.author_login_id),
-                                getString(R.string.author_avatar_url));
-                    }
-                })
-                .build());
-        appBuilder.addItem(new MaterialAboutActionItem.Builder()
-                .text(R.string.follow_on_github)
-                .icon(R.drawable.ic_github)
                 .setOnClickAction(new MaterialAboutItemOnClickAction() {
                     @Override
                     public void onClick() {
