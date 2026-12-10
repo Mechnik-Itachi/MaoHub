@@ -68,8 +68,8 @@ jobs:
       - name: Prepare release name and notes
         id: release_info
         run: |
-          BUILD_DATE="$(date '+%d.%m.%Y')"
-          BUILD_TIME="$(date '+%H:%M')"
+          BUILD_DATE="$(TZ=Asia/Dushanbe date '+%d.%m.%Y')"
+          BUILD_TIME="$(TZ=Asia/Dushanbe date '+%H:%M')"
           APK_NAME="MaoHub.${BUILD_TIME//:/-}.${BUILD_DATE:0:2}-${BUILD_DATE:3:2}-${BUILD_DATE:8:2}.apk"
           mkdir -p release
           cp app/build/outputs/apk/normal/release/*.apk "release/$APK_NAME"
@@ -80,7 +80,7 @@ jobs:
             echo "body<<EOF"
             echo "MaoHub"
             echo "Дата: $BUILD_DATE"
-            echo "Время сборки: $BUILD_TIME"
+            echo "Время сборки: $BUILD_TIME (UTC+5)"
             echo "EOF"
           } >> "$GITHUB_OUTPUT"
 
@@ -97,6 +97,17 @@ jobs:
           name: MaoHub-release
           path: release/*.apk
           if-no-files-found: error
+
+      - name: Remove previous release assets
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          ASSET_IDS="$(gh api "repos/$GH_REPO/releases/tags/maohub-latest" --jq '.assets[].id' 2>/dev/null || true)"
+
+          for ASSET_ID in $ASSET_IDS; do
+            gh api --method DELETE "repos/$GH_REPO/releases/assets/$ASSET_ID"
+          done
 
       - name: Publish MaoHub release
         uses: softprops/action-gh-release@v3
