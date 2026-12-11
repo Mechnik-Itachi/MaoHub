@@ -1,5 +1,7 @@
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemWikiBinding;
+
 import android.content.Context;
 import androidx.annotation.NonNull;
 import android.view.View;
@@ -13,7 +15,6 @@ import com.maohub.ui.fragment.base.BaseFragment;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/12/6 16:22:59
@@ -46,10 +47,13 @@ public class WikiAdapter extends BaseAdapter<WikiAdapter.ViewHolder, WikiModel> 
     }
 
     class ViewHolder extends BaseViewHolder {
-        @BindView(R.id.wiki_title) TextView wikiTitle;
-        @BindView(R.id.wiki_desc) TextView wikiDesc;
+        TextView wikiTitle;
+        TextView wikiDesc;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemWikiBinding binding = LayoutItemWikiBinding.bind(itemView);
+            wikiTitle = binding.wikiTitle;
+            wikiDesc = binding.wikiDesc;
         }
     }
 

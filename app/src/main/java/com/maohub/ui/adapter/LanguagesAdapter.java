@@ -1,5 +1,7 @@
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemLanguageBinding;
+
 import android.content.Context;
 import android.content.res.ColorStateList;
 import androidx.annotation.NonNull;
@@ -16,7 +18,6 @@ import com.maohub.util.LanguageColorsHelper;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/11/28 18:45:27
@@ -50,11 +51,15 @@ public class LanguagesAdapter extends BaseAdapter<LanguagesAdapter.ViewHolder, T
     }
 
     class ViewHolder extends BaseViewHolder {
-        @BindView(R.id.language_name) TextView languageName;
-        @BindView(R.id.selected_flag) AppCompatImageView selectedFlag;
-        @BindView(R.id.language_color) AppCompatImageView languageColor;
+        TextView languageName;
+        AppCompatImageView selectedFlag;
+        AppCompatImageView languageColor;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemLanguageBinding binding = LayoutItemLanguageBinding.bind(itemView);
+            languageName = binding.languageName;
+            selectedFlag = binding.selectedFlag;
+            languageColor = binding.languageColor;
         }
     }
 

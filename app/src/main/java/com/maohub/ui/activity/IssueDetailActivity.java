@@ -1,5 +1,7 @@
 package com.maohub.ui.activity;
 
+import com.maohub.databinding.ActivityIssueDetailBinding;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
@@ -37,8 +39,6 @@ import com.maohub.util.AppUtils;
 import com.maohub.util.BundleHelper;
 import com.maohub.util.PrefUtils;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/26 19:27:11
@@ -86,14 +86,14 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
                         .put("issueNumber", issueNumber).build());
     }
 
-    @BindView(R.id.user_avatar) ImageView userImageView;
-    @BindView(R.id.issue_title) TextView issueTitle;
-    @BindView(R.id.issue_state_img) ImageView issueStateImg;
-    @BindView(R.id.issue_state_text) TextView issueStateText;
-    @BindView(R.id.comment_bn) ZoomAbleFloatingActionButton commentBn;
-    @BindView(R.id.edit_bn) FloatingActionButton editBn;
-    @BindView(R.id.loader) ProgressBar loader;
-    @BindView(R.id.toolbar_title) TextView toolbarTitle;
+    ImageView userImageView;
+    TextView issueTitle;
+    ImageView issueStateImg;
+    TextView issueStateText;
+    ZoomAbleFloatingActionButton commentBn;
+    FloatingActionButton editBn;
+    ProgressBar loader;
+    TextView toolbarTitle;
 
     private IssueTimelineFragment issueTimelineFragment;
 
@@ -232,12 +232,10 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
                 text, issueTimelineFragment == null ? null : issueTimelineFragment.getIssueUsersExceptMe());
     }
 
-    @OnClick(R.id.comment_bn)
     public void onCommentBnClicked() {
         showAddCommentPage(null);
     }
 
-    @OnClick(R.id.edit_bn)
     public void onEditBnClicked() {
         EditIssueActivity.showForEdit(getActivity(), mPresenter.getIssue(), EDIT_ISSUE_REQUEST_CODE);
     }
@@ -280,7 +278,6 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         loader.setVisibility(View.GONE);
     }
 
-    @OnClick(R.id.user_avatar)
     public void onUserAvatarClick() {
         if (mPresenter.getIssue() != null) {
             Issue issue = mPresenter.getIssue();
@@ -317,4 +314,21 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
                 .show();
     }
 
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        ActivityIssueDetailBinding binding = ActivityIssueDetailBinding.bind(((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0));
+        userImageView = binding.userAvatar;
+        issueTitle = binding.issueTitle;
+        issueStateImg = binding.issueStateImg;
+        issueStateText = binding.issueStateText;
+        commentBn = binding.commentBn;
+        editBn = binding.editBn;
+        loader = binding.loader;
+        toolbarTitle = binding.toolbarTitle;
+        binding.commentBn.setOnClickListener(v -> onCommentBnClicked());
+        binding.editBn.setOnClickListener(v -> onEditBnClicked());
+        binding.userAvatar.setOnClickListener(v -> onUserAvatarClick());
+    }
 }

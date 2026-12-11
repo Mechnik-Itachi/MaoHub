@@ -30,8 +30,6 @@ import com.maohub.util.WindowUtil;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 import de.hdodenhof.circleimageview.CircleImageView;
 
 /**
@@ -116,28 +114,40 @@ public class NotificationsAdapter extends BaseAdapter<BaseViewHolder,
 
     class NotificationViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.type_icon) AppCompatImageView typeIcon;
-        @BindView(R.id.title) TextView title;
-        @BindView(R.id.time) TextView time;
-        @BindView(R.id.status) AppCompatImageView status;
+        AppCompatImageView typeIcon;
+        TextView title;
+        TextView time;
+        AppCompatImageView status;
 
         public NotificationViewHolder(@NonNull View itemView) {
             super(itemView);
+            typeIcon = itemView.findViewById(R.id.type_icon);
+            title = itemView.findViewById(R.id.title);
+            time = itemView.findViewById(R.id.time);
+            status = itemView.findViewById(R.id.status);
         }
 
     }
 
     class RepoViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.user_avatar) CircleImageView userAvatar;
-        @BindView(R.id.repo_name) TextView repoName;
-        @BindView(R.id.mark_as_read_bn) ToastAbleImageButton markAsReadBn;
+        CircleImageView userAvatar;
+        TextView repoName;
+        ToastAbleImageButton markAsReadBn;
 
         public RepoViewHolder(@NonNull View itemView) {
             super(itemView);
+            userAvatar = itemView.findViewById(R.id.user_avatar);
+            repoName = itemView.findViewById(R.id.repo_name);
+            markAsReadBn = itemView.findViewById(R.id.mark_as_read_bn);
+            android.view.View click1 = itemView.findViewById(R.id.user_avatar);
+            if (click1 != null) click1.setOnClickListener(clicked -> onUserClicked());
+            android.view.View click2 = itemView.findViewById(R.id.repo_name);
+            if (click2 != null) click2.setOnClickListener(clicked -> onRepoClicked());
+            android.view.View click3 = itemView.findViewById(R.id.mark_as_read_bn);
+            if (click3 != null) click3.setOnClickListener(clicked -> onMarkAsReadClicked());
         }
 
-        @OnClick(R.id.user_avatar)
         public void onUserClicked() {
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
                 ProfileActivity.show((Activity) context, userAvatar,
@@ -145,7 +155,6 @@ public class NotificationsAdapter extends BaseAdapter<BaseViewHolder,
             }
         }
 
-        @OnClick(R.id.repo_name)
         public void onRepoClicked() {
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
                 RepositoryActivity.show(context, getRepository().getOwner().getLogin(),
@@ -153,7 +162,6 @@ public class NotificationsAdapter extends BaseAdapter<BaseViewHolder,
             }
         }
 
-        @OnClick(R.id.mark_as_read_bn)
         public void onMarkAsReadClicked() {
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
                 listener.onRepoMarkAsReadClicked(data.get(getAdapterPosition()).getM1());

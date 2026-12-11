@@ -20,8 +20,6 @@ import com.maohub.util.StringUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/20 14:58:40
@@ -71,18 +69,27 @@ public class IssuesAdapter extends BaseAdapter<IssuesAdapter.ViewHolder, Issue> 
 
     class ViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.user_avatar) ImageView userAvatar;
-        @BindView(R.id.user_name) TextView userName;
-        @BindView(R.id.time) TextView time;
-        @BindView(R.id.issue_title) TextView issueTitle;
-        @BindView(R.id.comment_num) TextView commentNum;
-        @BindView(R.id.repo_full_name) TextView repoFullName;
+        ImageView userAvatar;
+        TextView userName;
+        TextView time;
+        TextView issueTitle;
+        TextView commentNum;
+        TextView repoFullName;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            userAvatar = itemView.findViewById(R.id.user_avatar);
+            userName = itemView.findViewById(R.id.user_name);
+            time = itemView.findViewById(R.id.time);
+            issueTitle = itemView.findViewById(R.id.issue_title);
+            commentNum = itemView.findViewById(R.id.comment_num);
+            repoFullName = itemView.findViewById(R.id.repo_full_name);
+            android.view.View click1 = itemView.findViewById(R.id.user_avatar);
+            if (click1 != null) click1.setOnClickListener(clicked -> onUserClick());
+            android.view.View click2 = itemView.findViewById(R.id.user_name);
+            if (click2 != null) click2.setOnClickListener(clicked -> onUserClick());
         }
 
-        @OnClick({R.id.user_avatar, R.id.user_name})
         public void onUserClick(){
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
                 Issue issue = data.get(getAdapterPosition());

@@ -24,8 +24,6 @@ import com.maohub.util.ViewUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created on 2017/7/20.
@@ -39,14 +37,14 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
         BaseViewHolder.OnItemLongClickListener,
         SwipeRefreshLayout.OnRefreshListener{
 
-    @BindView(R.id.refresh_layout) protected SwipeRefreshLayout refreshLayout;
-    @BindView(R.id.recycler_view) protected RecyclerView recyclerView;
+    protected SwipeRefreshLayout refreshLayout;
+    protected RecyclerView recyclerView;
     @Inject protected A adapter;
     private RecyclerView.AdapterDataObserver observer;
 
-    @BindView(R.id.lay_tip) LinearLayout layTip;
-    @BindView(R.id.tv_tip) TextView tvTip;
-    @BindView(R.id.error_image) AppCompatImageView errorImage;
+    LinearLayout layTip;
+    TextView tvTip;
+    AppCompatImageView errorImage;
 
     private int curPage = 1;
 
@@ -150,7 +148,6 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
         onReLoadData();
     }
 
-    @OnClick(R.id.retry_bn)
     public void onRetryClick(@NonNull View view) {
         refreshLayout.setVisibility(View.VISIBLE);
         layTip.setVisibility(View.GONE);
@@ -276,4 +273,16 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
         void onScrollDown();
     }
 
+
+    @Override
+    protected void onBindViews(android.view.View root) {
+        super.onBindViews(root);
+        refreshLayout = root.findViewById(R.id.refresh_layout);
+        recyclerView = root.findViewById(R.id.recycler_view);
+        layTip = root.findViewById(R.id.lay_tip);
+        tvTip = root.findViewById(R.id.tv_tip);
+        errorImage = root.findViewById(R.id.error_image);
+        android.view.View click1 = root.findViewById(R.id.retry_bn);
+        if (click1 != null) click1.setOnClickListener(clicked -> onRetryClick(clicked));
+    }
 }

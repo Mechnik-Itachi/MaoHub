@@ -21,7 +21,6 @@ import com.maohub.mvp.presenter.SettingsPresenter;
 import com.maohub.ui.activity.base.SingleFragmentActivity;
 import com.maohub.ui.fragment.SettingsFragment;
 
-import butterknife.BindView;
 
 /**
  * Created on 2017/8/1.
@@ -38,7 +37,7 @@ public class SettingsActivity extends SingleFragmentActivity<SettingsPresenter, 
         activity.startActivityForResult(intent, requestCode);
     }
 
-    @BindView(R.id.root_layout) View rootLayout;
+    View rootLayout;
     @AutoAccess boolean recreated = false;
 
     @Override
@@ -120,5 +119,12 @@ public class SettingsActivity extends SingleFragmentActivity<SettingsPresenter, 
         } else {
             finish();
         }
+    }
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        android.view.View root = getWindow().getDecorView();
+        rootLayout = root.findViewById(R.id.root_layout);
     }
 }

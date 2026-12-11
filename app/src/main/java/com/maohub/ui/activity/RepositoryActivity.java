@@ -2,6 +2,8 @@
 
 package com.maohub.ui.activity;
 
+import com.maohub.databinding.ActivityRepositoryBinding;
+
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -47,7 +49,6 @@ import com.maohub.util.StringUtils;
 import java.util.ArrayList;
 import java.util.Locale;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/9 21:39:20
@@ -77,11 +78,11 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
                         .build());
     }
 
-    @BindView(R.id.user_avatar_bg) ImageView userImageViewBg;
-    @BindView(R.id.loader) ProgressBar loader;
-    @BindView(R.id.desc) TextView desc;
-    @BindView(R.id.info) TextView info;
-    @BindView(R.id.toolbar_title) TextView toolbarTitle;
+    ImageView userImageViewBg;
+    ProgressBar loader;
+    TextView desc;
+    TextView info;
+    TextView toolbarTitle;
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
@@ -336,5 +337,16 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             return 4;
         }else
             return -1;
+    }
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        ActivityRepositoryBinding binding = ActivityRepositoryBinding.bind(((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0));
+        userImageViewBg = binding.userAvatarBg;
+        loader = binding.loader;
+        desc = binding.desc;
+        info = binding.info;
+        toolbarTitle = binding.toolbarTitle;
     }
 }

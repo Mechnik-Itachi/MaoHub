@@ -15,7 +15,6 @@ import com.maohub.ui.adapter.base.BaseViewHolder;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created on 2017/8/1.
@@ -28,7 +27,7 @@ public abstract class ListActivity <P extends IBaseContract.Presenter, A extends
         BaseViewHolder.OnItemClickListener,
         BaseViewHolder.OnItemLongClickListener {
 
-    @BindView(R.id.recycler_view) protected RecyclerView recyclerView;
+    protected RecyclerView recyclerView;
     @Inject protected A adapter;
 
     @Override
@@ -50,4 +49,11 @@ public abstract class ListActivity <P extends IBaseContract.Presenter, A extends
         return false;
     }
 
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        android.view.View root = getWindow().getDecorView();
+        recyclerView = root.findViewById(R.id.recycler_view);
+    }
 }

@@ -26,7 +26,6 @@ import com.maohub.util.AppOpener;
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
 
 public class DraftsFragment extends BaseFragment<IBaseContract.Presenter> {
 
@@ -34,8 +33,8 @@ public class DraftsFragment extends BaseFragment<IBaseContract.Presenter> {
         return new DraftsFragment();
     }
 
-    @BindView(R.id.list_view) ListView listView;
-    @BindView(R.id.empty_text) TextView emptyText;
+    ListView listView;
+    TextView emptyText;
 
     private DaoSession daoSession;
     private final List<EditDraft> drafts = new ArrayList<>();
@@ -124,5 +123,12 @@ public class DraftsFragment extends BaseFragment<IBaseContract.Presenter> {
         f.setHtmlUrl("https://github.com/" + d.getOwner() + "/" + d.getRepo() + "/blob/"
                 + (branch == null ? "HEAD" : branch) + "/" + d.getPath());
         return f;
+    }
+
+    @Override
+    protected void onBindViews(android.view.View root) {
+        super.onBindViews(root);
+        listView = root.findViewById(R.id.list_view);
+        emptyText = root.findViewById(R.id.empty_text);
     }
 }

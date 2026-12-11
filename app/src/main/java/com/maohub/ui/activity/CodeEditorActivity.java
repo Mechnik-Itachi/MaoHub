@@ -1,5 +1,7 @@
 package com.maohub.ui.activity;
 
+import com.maohub.databinding.ActivityCodeEditorBinding;
+
 import android.content.Context;
 import android.content.Intent;
 import android.os.Bundle;
@@ -29,7 +31,6 @@ import io.github.rosemoe.sora.widget.schemes.EditorColorScheme;
 
 import java.util.Date;
 
-import butterknife.BindView;
 
 public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         implements IBaseContract.View {
@@ -50,17 +51,17 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         return intent;
     }
 
-    @BindView(R.id.code_edit) CodeEditor codeEdit;
-    @BindView(R.id.search_bar) android.view.View searchBar;
-    @BindView(R.id.search_input) android.widget.EditText searchInput;
-    @BindView(R.id.replace_input) android.widget.EditText replaceInput;
-    @BindView(R.id.search_case) android.widget.CheckBox searchCase;
-    @BindView(R.id.symbol_bar) android.widget.LinearLayout symbolBar;
-    @BindView(R.id.symbol_container) android.view.View symbolContainer;
-    @BindView(R.id.symbol_divider) android.view.View symbolDivider;
-    @BindView(R.id.file_info_bar) android.view.View fileInfoBar;
-    @BindView(R.id.file_name) android.widget.TextView fileNameView;
-    @BindView(R.id.cursor_info) android.widget.TextView cursorInfoView;
+    CodeEditor codeEdit;
+    android.view.View searchBar;
+    android.widget.EditText searchInput;
+    android.widget.EditText replaceInput;
+    android.widget.CheckBox searchCase;
+    android.widget.LinearLayout symbolBar;
+    android.view.View symbolContainer;
+    android.view.View symbolDivider;
+    android.view.View fileInfoBar;
+    android.widget.TextView fileNameView;
+    android.widget.TextView cursorInfoView;
 
     @AutoAccess String text;
     @AutoAccess @StringRes int title;
@@ -277,5 +278,22 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     protected void onDestroy() {
         codeEdit.release();
         super.onDestroy();
+    }
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        ActivityCodeEditorBinding binding = ActivityCodeEditorBinding.bind(((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0));
+        codeEdit = binding.codeEdit;
+        searchBar = binding.searchBar;
+        searchInput = binding.searchInput;
+        replaceInput = binding.replaceInput;
+        searchCase = binding.searchCase;
+        symbolBar = binding.symbolBar;
+        symbolContainer = binding.symbolContainer;
+        symbolDivider = binding.symbolDivider;
+        fileInfoBar = binding.fileInfoBar;
+        fileNameView = binding.fileName;
+        cursorInfoView = binding.cursorInfo;
     }
 }

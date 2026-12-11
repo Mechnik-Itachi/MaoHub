@@ -30,8 +30,6 @@ import com.maohub.util.AppUtils;
 
 import javax.inject.Inject;
 
-import butterknife.ButterKnife;
-import butterknife.Unbinder;
 import es.dmoral.toasty.Toasty;
 
 /**
@@ -48,7 +46,6 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
     @Inject
     protected P mPresenter;
     private ProgressDialog mProgressDialog;
-    Unbinder unbinder;
 
     /**
      * fragment for viewpager
@@ -63,6 +60,8 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
     @LayoutRes
     protected abstract int getLayoutId();
 
+    protected void onBindViews(View root){}
+
     protected abstract void setupFragmentComponent(AppComponent appComponent);
 
     protected abstract void initFragment(Bundle savedInstanceState);
@@ -74,7 +73,7 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
         //some page contain WebView will make default language changed
         AppUtils.updateAppLanguage(getActivity());
         View fragmentView = inflater.inflate(getLayoutId(), container, false);
-        unbinder = ButterKnife.bind(this, fragmentView);
+        onBindViews(fragmentView);
         initFragment(savedInstanceState);
         if (mPresenter != null) mPresenter.onViewInitialized();
         return fragmentView;
@@ -121,7 +120,7 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
     @Override
     public void onDestroyView() {
         super.onDestroyView();
-        unbinder.unbind();
+        
         if (mPresenter != null) mPresenter.detachView();
     }
 

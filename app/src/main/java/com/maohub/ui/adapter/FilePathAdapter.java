@@ -2,6 +2,8 @@
 
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemFilePathBinding;
+
 import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageView;
@@ -15,7 +17,6 @@ import com.maohub.ui.adapter.base.BaseViewHolder;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/27 12:05:09
@@ -52,11 +53,14 @@ public class FilePathAdapter extends BaseAdapter<FilePathAdapter.ViewHolder, Fil
     }
 
     class ViewHolder extends BaseViewHolder {
-        @BindView(R.id.arrow) AppCompatImageView arrow;
-        @BindView(R.id.path) TextView path;
+        AppCompatImageView arrow;
+        TextView path;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemFilePathBinding binding = LayoutItemFilePathBinding.bind(itemView);
+            arrow = binding.arrow;
+            path = binding.path;
         }
     }
 

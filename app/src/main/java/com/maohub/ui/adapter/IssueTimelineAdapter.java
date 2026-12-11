@@ -30,8 +30,6 @@ import java.util.ArrayList;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 import de.hdodenhof.circleimageview.CircleImageView;
 
 /**
@@ -105,9 +103,10 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
     }
 
     class HeadCommentViewHolder extends CommentViewHolder{
-        @BindView(R.id.issue_labels) TextView issueLabels;
+        TextView issueLabels;
         public HeadCommentViewHolder(@NonNull View itemView) {
             super(itemView);
+            issueLabels = itemView.findViewById(R.id.issue_labels);
         }
 
         @Override
@@ -126,16 +125,23 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
 
     class CommentViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.user_avatar) CircleImageView userAvatar;
-        @BindView(R.id.user_name) TextView userName;
-        @BindView(R.id.time) TextView time;
-        @BindView(R.id.comment_desc) TextView commentDesc;
+        CircleImageView userAvatar;
+        TextView userName;
+        TextView time;
+        TextView commentDesc;
 
         public CommentViewHolder(@NonNull View itemView) {
             super(itemView);
+            userAvatar = itemView.findViewById(R.id.user_avatar);
+            userName = itemView.findViewById(R.id.user_name);
+            time = itemView.findViewById(R.id.time);
+            commentDesc = itemView.findViewById(R.id.comment_desc);
+            android.view.View click1 = itemView.findViewById(R.id.user_avatar);
+            if (click1 != null) click1.setOnClickListener(clicked -> onUserClicked());
+            android.view.View click2 = itemView.findViewById(R.id.user_name);
+            if (click2 != null) click2.setOnClickListener(clicked -> onUserClicked());
         }
 
-        @OnClick({R.id.user_avatar, R.id.user_name})
         public void onUserClicked() {
             if (getAdapterPosition() != RecyclerView.NO_POSITION) {
                 ProfileActivity.show((Activity) context, userAvatar, data.get(getAdapterPosition()).getUser().getLogin(),
@@ -164,16 +170,21 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
     }
 
     class EventViewHolder extends BaseViewHolder{
-        @BindView(R.id.root_lay) LinearLayout rootLay;
-        @BindView(R.id.event_icon) CircleBackgroundImageView eventIcon;
-        @BindView(R.id.user_avatar) CircleImageView userAvatar;
-        @BindView(R.id.desc) TextView desc;
+        LinearLayout rootLay;
+        CircleBackgroundImageView eventIcon;
+        CircleImageView userAvatar;
+        TextView desc;
 
         public EventViewHolder(@NonNull View itemView) {
             super(itemView);
+            rootLay = itemView.findViewById(R.id.root_lay);
+            eventIcon = itemView.findViewById(R.id.event_icon);
+            userAvatar = itemView.findViewById(R.id.user_avatar);
+            desc = itemView.findViewById(R.id.desc);
+            android.view.View click1 = itemView.findViewById(R.id.user_avatar);
+            if (click1 != null) click1.setOnClickListener(clicked -> onUserClicked());
         }
 
-        @OnClick({R.id.user_avatar})
         public void onUserClicked() {
             if (getAdapterPosition() != RecyclerView.NO_POSITION) {
                 ProfileActivity.show((Activity) context, userAvatar, data.get(getAdapterPosition()).getActor().getLogin(),

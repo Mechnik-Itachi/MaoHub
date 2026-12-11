@@ -2,6 +2,8 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.databinding.FragmentRepoFilesBinding;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.database.Cursor;
@@ -43,7 +45,6 @@ import java.util.ArrayList;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/14 16:13:20
@@ -59,10 +60,10 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         return fragment;
     }
 
-    @BindView(R.id.path_recycler_view) RecyclerView pathRecyclerView;
+    RecyclerView pathRecyclerView;
     @Inject FilePathAdapter filePathAdapter;
     
-    @BindView(R.id.new_file_button) View newFileButton;
+    View newFileButton;
     private boolean canWrite;
     private static final int NEW_FILE_REQUEST_CODE = 102;
     private static final int UPLOAD_REQUEST_CODE = 103;
@@ -292,4 +293,12 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
             newFileButton.setVisibility(canWrite ? View.VISIBLE : View.GONE);
         }
     }   
+
+    @Override
+    protected void onBindViews(android.view.View root) {
+        super.onBindViews(root);
+        FragmentRepoFilesBinding binding = FragmentRepoFilesBinding.bind(root);
+        pathRecyclerView = binding.pathRecyclerView;
+        newFileButton = binding.newFileButton;
+    }
 }

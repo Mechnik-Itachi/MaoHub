@@ -21,8 +21,6 @@ import com.maohub.util.StringUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 import de.hdodenhof.circleimageview.CircleImageView;
 
 /**
@@ -69,18 +67,27 @@ public class CommitAdapter extends BaseAdapter<CommitAdapter.ViewHolder, RepoCom
 
     class ViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.user_avatar) CircleImageView userAvatar;
-        @BindView(R.id.user_name) TextView userName;
-        @BindView(R.id.time) TextView time;
-        @BindView(R.id.commit_message) TextView commitMessage;
-        @BindView(R.id.commit_brief_sha) TextView commitBriefSha;
-        @BindView(R.id.comment_num) TextView commentNum;
+        CircleImageView userAvatar;
+        TextView userName;
+        TextView time;
+        TextView commitMessage;
+        TextView commitBriefSha;
+        TextView commentNum;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            userAvatar = itemView.findViewById(R.id.user_avatar);
+            userName = itemView.findViewById(R.id.user_name);
+            time = itemView.findViewById(R.id.time);
+            commitMessage = itemView.findViewById(R.id.commit_message);
+            commitBriefSha = itemView.findViewById(R.id.commit_brief_sha);
+            commentNum = itemView.findViewById(R.id.comment_num);
+            android.view.View click1 = itemView.findViewById(R.id.user_avatar);
+            if (click1 != null) click1.setOnClickListener(clicked -> onUserClick());
+            android.view.View click2 = itemView.findViewById(R.id.user_name);
+            if (click2 != null) click2.setOnClickListener(clicked -> onUserClick());
         }
 
-        @OnClick({R.id.user_avatar, R.id.user_name})
         void onUserClick() {
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
                 RepoCommit commit = data.get(getAdapterPosition());

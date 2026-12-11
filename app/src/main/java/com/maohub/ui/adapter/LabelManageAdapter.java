@@ -1,5 +1,7 @@
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemLabelBinding;
+
 import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageView;
@@ -16,7 +18,6 @@ import com.maohub.util.ViewUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2018/1/11 10:54:08
@@ -57,11 +58,15 @@ public class LabelManageAdapter extends BaseAdapter<LabelManageAdapter.ViewHolde
     }
 
     class ViewHolder extends BaseViewHolder {
-        @BindView(R.id.color) AppCompatImageView color;
-        @BindView(R.id.name) TextView name;
-        @BindView(R.id.label_bg) LinearLayout labelBg;
+        AppCompatImageView color;
+        TextView name;
+        LinearLayout labelBg;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemLabelBinding binding = LayoutItemLabelBinding.bind(itemView);
+            color = binding.color;
+            name = binding.name;
+            labelBg = binding.labelBg;
         }
     }
 

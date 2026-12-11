@@ -21,7 +21,6 @@ import java.util.ArrayList;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/14 17:51:00
@@ -34,8 +33,8 @@ public abstract class PagerActivity<P extends BasePresenter> extends BaseDrawerA
 
     @Inject protected FragmentViewPagerAdapter pagerAdapter;
 
-    @BindView(R.id.view_pager) protected ViewPager viewPager;
-    @BindView(R.id.tab_layout) protected TabLayout tabLayout;
+    protected ViewPager viewPager;
+    protected TabLayout tabLayout;
 
     private ArrayList<Fragment> fragments ;
 
@@ -170,4 +169,12 @@ public abstract class PagerActivity<P extends BasePresenter> extends BaseDrawerA
     protected abstract int getFragmentPosition(Fragment fragment);
 
 
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        android.view.View root = getWindow().getDecorView();
+        viewPager = root.findViewById(R.id.view_pager);
+        tabLayout = root.findViewById(R.id.tab_layout);
+    }
 }
