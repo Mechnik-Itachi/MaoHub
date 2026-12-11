@@ -106,12 +106,20 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             public void afterTextChanged(android.text.Editable s) { runSearch(); }
         });
         searchCase.setOnCheckedChangeListener((b, checked) -> runSearch());
-        findViewById(R.id.search_next).setOnClickListener(v -> codeEdit.getSearcher().gotoNext());
-        findViewById(R.id.search_prev).setOnClickListener(v -> codeEdit.getSearcher().gotoPrevious());
-        findViewById(R.id.replace_one).setOnClickListener(v ->
-                codeEdit.getSearcher().replaceCurrentMatch(replaceInput.getText().toString()));
-        findViewById(R.id.replace_all).setOnClickListener(v ->
-                codeEdit.getSearcher().replaceAll(replaceInput.getText().toString()));
+        findViewById(R.id.search_next).setOnClickListener(v -> {
+            if (searchInput.length() > 0) codeEdit.getSearcher().gotoNext();
+        });
+        findViewById(R.id.search_prev).setOnClickListener(v -> {
+            if (searchInput.length() > 0) codeEdit.getSearcher().gotoPrevious();
+        });
+        findViewById(R.id.replace_one).setOnClickListener(v -> {
+            if (searchInput.length() > 0)
+                codeEdit.getSearcher().replaceCurrentMatch(replaceInput.getText().toString());
+        });
+        findViewById(R.id.replace_all).setOnClickListener(v -> {
+            if (searchInput.length() > 0)
+                codeEdit.getSearcher().replaceAll(replaceInput.getText().toString());
+        });
         buildSymbolBar();
 
         String path = draftPath == null ? "" : draftPath;
@@ -231,6 +239,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             searchBar.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
             if (show) {
                 searchInput.requestFocus();
+                    runSearch();
             } else {
                 codeEdit.getSearcher().stopSearch();
             }
