@@ -2,6 +2,8 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.databinding.FragmentRepoInfoBinding;
+
 import android.content.Context;
 import android.os.Bundle;
 import androidx.core.widget.NestedScrollView;
@@ -35,8 +37,6 @@ import com.maohub.util.BundleHelper;
 import com.maohub.util.StringUtils;
 import com.maohub.util.ViewUtils;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/11 11:35:39
@@ -53,20 +53,19 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         return fragment;
     }
 
-    @BindView(R.id.scroll_view) NestedScrollView nestedScrollView;
-    @BindView(R.id.repo_title_text) TextView repoTitleText;
-    @BindView(R.id.fork_info_text) TextView forkInfoText;
-//    @BindView(R.id.repo_desc_text) TextView repoDescText;
-    @BindView(R.id.repo_created_info_text) TextView repoCreatedInfoText;
-    @BindView(R.id.issues_num_text) TextView issuesNumText;
-    @BindView(R.id.issues_lay) View issueLay;
-    @BindView(R.id.stargazers_num_text) TextView stargazersNumText;
-    @BindView(R.id.forks_num_text) TextView forksNumText;
-    @BindView(R.id.watchers_num_text) TextView watchersNumText;
+    NestedScrollView nestedScrollView;
+    TextView repoTitleText;
+    TextView forkInfoText;
+    TextView repoCreatedInfoText;
+    TextView issuesNumText;
+    View issueLay;
+    TextView stargazersNumText;
+    TextView forksNumText;
+    TextView watchersNumText;
 
-    @BindView(R.id.readme_title) TextView readmeTitle;
-    @BindView(R.id.readme_loader) ProgressBar readmeLoader;
-    @BindView(R.id.web_view) CodeWebView webView;
+    TextView readmeTitle;
+    ProgressBar readmeLoader;
+    CodeWebView webView;
 
     private boolean isReadmeSetted = false;
 
@@ -174,8 +173,6 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         readmeLoader.setVisibility(View.GONE);
     }
 
-    @OnClick({R.id.issues_lay, R.id.stargazers_lay, R.id.froks_lay, R.id.watchers_lay,
-            R.id.fork_info_text})
     public void onViewClicked(View view) {
         switch (view.getId()) {
             case R.id.issues_lay:
@@ -261,5 +258,28 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     public void scrollToTop() {
         super.scrollToTop();
         nestedScrollView.scrollTo(0, 0);
+    }
+
+    @Override
+    protected void onBindViews(android.view.View root) {
+        super.onBindViews(root);
+        FragmentRepoInfoBinding binding = FragmentRepoInfoBinding.bind(root);
+        nestedScrollView = binding.scrollView;
+        repoTitleText = binding.repoTitleText;
+        forkInfoText = binding.forkInfoText;
+        repoCreatedInfoText = binding.repoCreatedInfoText;
+        issuesNumText = binding.issuesNumText;
+        issueLay = binding.issuesLay;
+        stargazersNumText = binding.stargazersNumText;
+        forksNumText = binding.forksNumText;
+        watchersNumText = binding.watchersNumText;
+        readmeTitle = binding.readmeTitle;
+        readmeLoader = binding.readmeLoader;
+        webView = binding.webView;
+        binding.issuesLay.setOnClickListener(v -> onViewClicked(v));
+        binding.stargazersLay.setOnClickListener(v -> onViewClicked(v));
+        binding.froksLay.setOnClickListener(v -> onViewClicked(v));
+        binding.watchersLay.setOnClickListener(v -> onViewClicked(v));
+        binding.forkInfoText.setOnClickListener(v -> onViewClicked(v));
     }
 }

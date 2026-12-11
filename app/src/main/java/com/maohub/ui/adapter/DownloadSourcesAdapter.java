@@ -14,8 +14,6 @@ import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.util.AppOpener;
 import com.maohub.util.StringUtils;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/16 15:53:46
@@ -58,15 +56,19 @@ public class DownloadSourcesAdapter extends BaseAdapter<DownloadSourcesAdapter.V
 
     class ViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.icon) AppCompatImageView icon;
-        @BindView(R.id.name) TextView name;
-        @BindView(R.id.size) TextView size;
+        AppCompatImageView icon;
+        TextView name;
+        TextView size;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            icon = itemView.findViewById(R.id.icon);
+            name = itemView.findViewById(R.id.name);
+            size = itemView.findViewById(R.id.size);
+            android.view.View click1 = itemView.findViewById(R.id.download_bn);
+            if (click1 != null) click1.setOnClickListener(clicked -> onDownloadClick());
         }
 
-        @OnClick(R.id.download_bn)
         public void onDownloadClick(){
             DownloadSource source = data.get(getAdapterPosition());
             String fileName = repoName.concat("-").concat(tagName)

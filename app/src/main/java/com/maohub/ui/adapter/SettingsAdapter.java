@@ -2,6 +2,8 @@
 
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemRowBinding;
+
 import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageView;
@@ -18,7 +20,6 @@ import com.maohub.util.StringUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created on 2017/8/2.
@@ -77,13 +78,18 @@ public class SettingsAdapter extends BaseAdapter<SettingsAdapter.ViewHolder, Set
 
     public class ViewHolder extends BaseViewHolder{
 
-        @BindView(R.id.icon_image) AppCompatImageView iconImage;
-        @BindView(R.id.title_text) TextView titleText;
-        @BindView(R.id.desc_text) TextView descText;
-        @BindView(R.id.switch_bn) Switch switchBn;
+        AppCompatImageView iconImage;
+        TextView titleText;
+        TextView descText;
+        Switch switchBn;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemRowBinding binding = LayoutItemRowBinding.bind(itemView);
+            iconImage = binding.iconImage;
+            titleText = binding.titleText;
+            descText = binding.descText;
+            switchBn = binding.switchBn;
         }
     }
 

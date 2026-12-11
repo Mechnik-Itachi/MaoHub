@@ -22,7 +22,6 @@ import java.util.Locale;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/10/18 15:09:19
@@ -100,20 +99,25 @@ public class CommitFilesAdapter extends BaseAdapter<BaseViewHolder,
     }
 
     class PathViewHolder extends BaseViewHolder {
-        @BindView(R.id.path) TextView path;
+        TextView path;
         public PathViewHolder(@NonNull View itemView) {
             super(itemView);
+            path = itemView.findViewById(R.id.path);
         }
     }
 
     class FileViewHolder extends BaseViewHolder {
-        @BindView(R.id.status_type) AppCompatImageView statusType;
-        @BindView(R.id.file_name) TextView fileName;
-        @BindView(R.id.additions_count) TextView additionsCount;
-        @BindView(R.id.deletions_count) TextView deletionsCount;
+        AppCompatImageView statusType;
+        TextView fileName;
+        TextView additionsCount;
+        TextView deletionsCount;
 
         public FileViewHolder(@NonNull View itemView) {
             super(itemView);
+            statusType = itemView.findViewById(R.id.status_type);
+            fileName = itemView.findViewById(R.id.file_name);
+            additionsCount = itemView.findViewById(R.id.additions_count);
+            deletionsCount = itemView.findViewById(R.id.deletions_count);
         }
     }
 

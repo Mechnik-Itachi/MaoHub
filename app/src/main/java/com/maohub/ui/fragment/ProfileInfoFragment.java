@@ -2,6 +2,8 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.databinding.FragmentProfileInfoBinding;
+
 import android.app.Activity;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
@@ -35,8 +37,6 @@ import java.util.ArrayList;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/23 14:39:19
@@ -46,23 +46,23 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         implements IProfileInfoContract.View,
         BaseViewHolder.OnItemClickListener{
 
-    @BindView(R.id.name) TextView name;
-    @BindView(R.id.bio) TextView bio;
-    @BindView(R.id.company) TextView company;
-    @BindView(R.id.email) TextView email;
-    @BindView(R.id.link) TextView link;
+    TextView name;
+    TextView bio;
+    TextView company;
+    TextView email;
+    TextView link;
 
-    @BindView(R.id.members_lay) LinearLayout membersLay;
-    @BindView(R.id.followers_lay) LinearLayout followersLay;
-    @BindView(R.id.following_lay) LinearLayout followingLay;
-    @BindView(R.id.gists_lay) LinearLayout gistsLay;
-    @BindView(R.id.followers_num_text) TextView followersNumText;
-    @BindView(R.id.following_num_text) TextView followingNumText;
-    @BindView(R.id.repos_num_text) TextView reposNumText;
-    @BindView(R.id.gists_num_text) TextView gistsNumText;
+    LinearLayout membersLay;
+    LinearLayout followersLay;
+    LinearLayout followingLay;
+    LinearLayout gistsLay;
+    TextView followersNumText;
+    TextView followingNumText;
+    TextView reposNumText;
+    TextView gistsNumText;
 
-    @BindView(R.id.orgs_lay) CardView orgsLay;
-    @BindView(R.id.orgs_recycler_view) RecyclerView orgsRecyclerView;
+    CardView orgsLay;
+    RecyclerView orgsRecyclerView;
 
     @Inject UsersAdapter orgsAdapter;
 
@@ -93,8 +93,6 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         orgsLay.setVisibility(View.GONE);
     }
 
-    @OnClick({R.id.followers_lay, R.id.following_lay, R.id.repos_lay, R.id.gists_lay,
-                R.id.email, R.id.link, R.id.members_lay})
     public void onViewClicked(View view) {
         switch (view.getId()) {
             case R.id.followers_lay:
@@ -190,4 +188,32 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         showProfileInfo(user);
     }
 
+
+    @Override
+    protected void onBindViews(android.view.View root) {
+        super.onBindViews(root);
+        FragmentProfileInfoBinding binding = FragmentProfileInfoBinding.bind(root);
+        name = binding.name;
+        bio = binding.bio;
+        company = binding.company;
+        email = binding.email;
+        link = binding.link;
+        membersLay = binding.membersLay;
+        followersLay = binding.followersLay;
+        followingLay = binding.followingLay;
+        gistsLay = binding.gistsLay;
+        followersNumText = binding.followersNumText;
+        followingNumText = binding.followingNumText;
+        reposNumText = binding.reposNumText;
+        gistsNumText = binding.gistsNumText;
+        orgsLay = binding.orgsLay;
+        orgsRecyclerView = binding.orgsRecyclerView;
+        binding.followersLay.setOnClickListener(v -> onViewClicked(v));
+        binding.followingLay.setOnClickListener(v -> onViewClicked(v));
+        binding.reposLay.setOnClickListener(v -> onViewClicked(v));
+        binding.gistsLay.setOnClickListener(v -> onViewClicked(v));
+        binding.email.setOnClickListener(v -> onViewClicked(v));
+        binding.link.setOnClickListener(v -> onViewClicked(v));
+        binding.membersLay.setOnClickListener(v -> onViewClicked(v));
+    }
 }

@@ -6,7 +6,6 @@ import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 import android.view.View;
 
-import butterknife.ButterKnife;
 
 /**
  * BasicViewHolder
@@ -23,7 +22,6 @@ public class BaseViewHolder extends RecyclerView.ViewHolder
 
     public BaseViewHolder(@NonNull View itemView) {
         super(itemView);
-        ButterKnife.bind(this, itemView);
     }
 
     public void setOnItemClickListener(OnItemClickListener onItemClickListener) {

@@ -34,8 +34,6 @@ import java.util.regex.Matcher;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/24 11:33:08
@@ -74,17 +72,25 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
 
     class ViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.user_avatar) ImageView userAvatar;
-        @BindView(R.id.user_name) TextView userName;
-        @BindView(R.id.time) TextView time;
-        @BindView(R.id.action) TextView action;
-        @BindView(R.id.desc) TextView desc;
+        ImageView userAvatar;
+        TextView userName;
+        TextView time;
+        TextView action;
+        TextView desc;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            userAvatar = itemView.findViewById(R.id.user_avatar);
+            userName = itemView.findViewById(R.id.user_name);
+            time = itemView.findViewById(R.id.time);
+            action = itemView.findViewById(R.id.action);
+            desc = itemView.findViewById(R.id.desc);
+            android.view.View click1 = itemView.findViewById(R.id.user_avatar);
+            if (click1 != null) click1.setOnClickListener(clicked -> onUserClick());
+            android.view.View click2 = itemView.findViewById(R.id.user_name);
+            if (click2 != null) click2.setOnClickListener(clicked -> onUserClick());
         }
 
-        @OnClick({R.id.user_avatar, R.id.user_name})
         void onUserClick() {
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
                 String loginId = data.get(getAdapterPosition()).getActor().getLogin();

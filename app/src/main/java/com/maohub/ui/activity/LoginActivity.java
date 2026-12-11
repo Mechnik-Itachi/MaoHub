@@ -2,6 +2,8 @@
 
 package com.maohub.ui.activity;
 
+import com.maohub.databinding.ActivityLoginNewBinding;
+
 import android.content.Intent;
 import android.os.Bundle;
 import android.os.Handler;
@@ -24,8 +26,6 @@ import com.maohub.util.StringUtils;
 import com.maohub.util.ViewUtils;
 import com.unstoppable.submitbuttonview.SubmitButton;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 import es.dmoral.toasty.Toasty;
 
 /**
@@ -39,11 +39,7 @@ public class LoginActivity extends BaseActivity<LoginPresenter>
 
     private final String TAG = LoginActivity.class.getSimpleName();
 
-//    @BindView(R.id.user_name_et) TextInputEditText userNameEt;
-//    @BindView(R.id.user_name_layout) TextInputLayout userNameLayout;
-//    @BindView(R.id.password_et) TextInputEditText passwordEt;
-//    @BindView(R.id.password_layout) TextInputLayout passwordLayout;
-    @BindView(R.id.login_bn) SubmitButton loginBn;
+    SubmitButton loginBn;
 
 //    private String userName;
 //    private String password;
@@ -137,12 +133,10 @@ public class LoginActivity extends BaseActivity<LoginPresenter>
     }
 
 
-    @OnClick(R.id.login_bn)
     public void onOauthLoginClick(){
         AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getOAuth2Url());
     }
 
-//    @OnClick(R.id.login_bn)
 //    public void onLoginClick(){
 //        if(loginCheck()){
 //            loginBn.setEnabled(false);
@@ -170,4 +164,12 @@ public class LoginActivity extends BaseActivity<LoginPresenter>
 //        }
 //        return valid;
 //    }
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        ActivityLoginNewBinding binding = ActivityLoginNewBinding.bind(((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0));
+        loginBn = binding.loginBn;
+        binding.loginBn.setOnClickListener(v -> onOauthLoginClick());
+    }
 }

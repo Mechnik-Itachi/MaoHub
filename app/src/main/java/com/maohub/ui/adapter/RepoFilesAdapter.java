@@ -2,6 +2,8 @@
 
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemFileBinding;
+
 import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageView;
@@ -16,7 +18,6 @@ import com.maohub.util.StringUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/14 15:53:21
@@ -56,12 +57,16 @@ public class RepoFilesAdapter extends BaseAdapter<RepoFilesAdapter.ViewHolder, F
 
     class ViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.file_type) AppCompatImageView fileType;
-        @BindView(R.id.file_name) TextView fileName;
-        @BindView(R.id.file_size) TextView fileSize;
+        AppCompatImageView fileType;
+        TextView fileName;
+        TextView fileSize;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemFileBinding binding = LayoutItemFileBinding.bind(itemView);
+            fileType = binding.fileType;
+            fileName = binding.fileName;
+            fileSize = binding.fileSize;
         }
 
     }

@@ -2,6 +2,8 @@
 
 package com.maohub.ui.activity;
 
+import com.maohub.databinding.ActivityEditIssueBinding;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
@@ -32,8 +34,6 @@ import com.maohub.util.ViewUtils;
 
 import java.util.ArrayList;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/10/13 17:37:35
@@ -42,12 +42,12 @@ import butterknife.OnClick;
 public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
         implements IEditIssueContract.View, ChooseLabelsDialog.ChooseLabelsListener {
 
-    @BindView(R.id.title_edit) TextInputEditText titleEdit;
-    @BindView(R.id.title_layout) TextInputLayout titleLayout;
-    @BindView(R.id.comment_edit) TextInputEditText commentEdit;
-    @BindView(R.id.comment_layout) TextInputLayout commentLayout;
-    @BindView(R.id.labels_text) TextView labelsText;
-    @BindView(R.id.edit_labels) LinearLayout editLabelsLay;
+    TextInputEditText titleEdit;
+    TextInputLayout titleLayout;
+    TextInputEditText commentEdit;
+    TextInputLayout commentLayout;
+    TextView labelsText;
+    LinearLayout editLabelsLay;
 
     public static void showForAdd(@NonNull Activity activity, @NonNull String userId,
                                   @NonNull String repoName, int requestCode) {
@@ -132,7 +132,6 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
         new ChooseLabelsDialog(getActivity(), labels, this).show();
     }
 
-    @OnClick({R.id.markdown_editor_bn, R.id.edit_labels})
     public void onViewClicked(View view) {
         switch (view.getId()) {
             case R.id.markdown_editor_bn:
@@ -189,5 +188,19 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
     public void onShowManageLabels() {
         LabelManageActivity.show(getActivity(), mPresenter.getRepoOwner(), mPresenter.getRepoName());
         mPresenter.clearAllLabelsData();
+    }
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        ActivityEditIssueBinding binding = ActivityEditIssueBinding.bind(((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0));
+        titleEdit = binding.titleEdit;
+        titleLayout = binding.titleLayout;
+        commentEdit = binding.commentEdit;
+        commentLayout = binding.commentLayout;
+        labelsText = binding.labelsText;
+        editLabelsLay = binding.editLabels;
+        binding.markdownEditorBn.setOnClickListener(v -> onViewClicked(v));
+        binding.editLabels.setOnClickListener(v -> onViewClicked(v));
     }
 }

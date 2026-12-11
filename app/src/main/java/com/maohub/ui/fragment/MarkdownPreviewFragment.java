@@ -1,5 +1,7 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.databinding.FragmentMarkdownPreviewBinding;
+
 import android.os.Bundle;
 import android.widget.TextView;
 
@@ -10,7 +12,6 @@ import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.util.StringUtils;
 import com.zzhoujay.richtext.RichText;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/29 11:52:42
@@ -23,7 +24,7 @@ public class MarkdownPreviewFragment extends BaseFragment{
         return fragment;
     }
 
-    @BindView(R.id.preview_text) TextView previewText;
+    TextView previewText;
 
     @Override
     protected int getLayoutId() {
@@ -56,4 +57,11 @@ public class MarkdownPreviewFragment extends BaseFragment{
         }
     }
 
+
+    @Override
+    protected void onBindViews(android.view.View root) {
+        super.onBindViews(root);
+        FragmentMarkdownPreviewBinding binding = FragmentMarkdownPreviewBinding.bind(root);
+        previewText = binding.previewText;
+    }
 }

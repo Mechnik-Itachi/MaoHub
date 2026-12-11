@@ -1,5 +1,7 @@
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemReleaseBinding;
+
 import android.content.Context;
 import androidx.annotation.NonNull;
 import android.text.Html;
@@ -15,7 +17,6 @@ import com.maohub.util.StringUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/16 12:14:02
@@ -55,12 +56,16 @@ public class ReleasesAdapter extends BaseAdapter<ReleasesAdapter.ViewHolder, Rel
 
     class ViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.release_name) TextView releaseName;
-        @BindView(R.id.time) TextView time;
-        @BindView(R.id.body) TextView body;
+        TextView releaseName;
+        TextView time;
+        TextView body;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemReleaseBinding binding = LayoutItemReleaseBinding.bind(itemView);
+            releaseName = binding.releaseName;
+            time = binding.time;
+            body = binding.body;
         }
     }
 

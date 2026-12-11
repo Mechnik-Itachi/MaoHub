@@ -1,5 +1,3 @@
-
-
 package com.maohub.ui.fragment;
 
 import android.os.Bundle;
@@ -100,6 +98,10 @@ public class NotificationsFragment extends ListFragment<NotificationsPresenter, 
             RepositoryActivity.show(getActivity(), repository.getOwner().getLogin(), repository.getName());
         }else{
             String url = notification.getSubject().getUrl();
+            if (notification.getSubject().getType() == null) {
+                showInfoToast(getString(R.string.developing));
+                return;
+            }
             switch (notification.getSubject().getType()){
                 case Issue:
                     IssueDetailActivity.show(getActivity(), url);

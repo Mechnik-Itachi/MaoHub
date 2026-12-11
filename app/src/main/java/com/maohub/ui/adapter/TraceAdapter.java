@@ -30,8 +30,6 @@ import java.util.Date;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/11/23 10:35:13
@@ -141,37 +139,50 @@ public class TraceAdapter extends BaseAdapter<BaseViewHolder, TraceExt>
     }
 
     class HeadViewHolder extends BaseViewHolder{
-        @BindView(R.id.head_text) TextView headText;
+        TextView headText;
         public HeadViewHolder(@NonNull View itemView) {
             super(itemView);
+            headText = itemView.findViewById(R.id.head_text);
         }
     }
 
     class UserViewHolder extends BaseViewHolder {
-        @BindView(R.id.avatar) ImageView avatar;
-        @BindView(R.id.name) TextView name;
+        ImageView avatar;
+        TextView name;
         public UserViewHolder(@NonNull View itemView) {
             super(itemView);
+            avatar = itemView.findViewById(R.id.avatar);
+            name = itemView.findViewById(R.id.name);
         }
     }
 
     public class RepoViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.iv_user_avatar) ImageView ivUserAvatar;
-        @BindView(R.id.language_color) ImageView languageColor;
-        @BindView(R.id.tv_repo_name) TextView tvRepoName;
-        @BindView(R.id.tv_language) TextView tvLanguage;
-        @BindView(R.id.tv_repo_description) TextView tvRepoDescription;
-        @BindView(R.id.tv_star_num) TextView tvStarNum;
-        @BindView(R.id.tv_fork_num) TextView tvForkNum;
-        @BindView(R.id.tv_owner_name) TextView tvOwnerName;
-        @BindView(R.id.fork_mark) View forkMark;
+        ImageView ivUserAvatar;
+        ImageView languageColor;
+        TextView tvRepoName;
+        TextView tvLanguage;
+        TextView tvRepoDescription;
+        TextView tvStarNum;
+        TextView tvForkNum;
+        TextView tvOwnerName;
+        View forkMark;
 
         public RepoViewHolder(@NonNull View itemView) {
             super(itemView);
+            ivUserAvatar = itemView.findViewById(R.id.iv_user_avatar);
+            languageColor = itemView.findViewById(R.id.language_color);
+            tvRepoName = itemView.findViewById(R.id.tv_repo_name);
+            tvLanguage = itemView.findViewById(R.id.tv_language);
+            tvRepoDescription = itemView.findViewById(R.id.tv_repo_description);
+            tvStarNum = itemView.findViewById(R.id.tv_star_num);
+            tvForkNum = itemView.findViewById(R.id.tv_fork_num);
+            tvOwnerName = itemView.findViewById(R.id.tv_owner_name);
+            forkMark = itemView.findViewById(R.id.fork_mark);
+            android.view.View click1 = itemView.findViewById(R.id.iv_user_avatar);
+            if (click1 != null) click1.setOnClickListener(clicked -> onUserClick());
         }
 
-        @OnClick(R.id.iv_user_avatar)
         public void onUserClick(){
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
                 ProfileActivity.show((Activity) context, ivUserAvatar,

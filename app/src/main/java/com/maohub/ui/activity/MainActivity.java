@@ -47,14 +47,13 @@ import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
-import butterknife.BindView;
 
 public class MainActivity extends BaseDrawerActivity<MainPresenter>
         implements IMainContract.View {
 
-    @BindView(R.id.toolbar) Toolbar toolbar;
-    @BindView(R.id.tab_layout) TabLayout tabLayout;
-    @BindView(R.id.frame_layout_content) FrameLayout frameLayoutContent;
+    Toolbar toolbar;
+    TabLayout tabLayout;
+    FrameLayout frameLayoutContent;
 
     private AppCompatImageView toggleAccountBn;
 
@@ -477,4 +476,13 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                 .show();
     }
 
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        android.view.View root = getWindow().getDecorView();
+        toolbar = root.findViewById(R.id.toolbar);
+        tabLayout = root.findViewById(R.id.tab_layout);
+        frameLayoutContent = root.findViewById(R.id.frame_layout_content);
+    }
 }

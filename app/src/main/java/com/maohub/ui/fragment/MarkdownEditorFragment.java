@@ -20,9 +20,6 @@ import com.maohub.util.StringUtils;
 
 import java.util.ArrayList;
 
-import butterknife.BindView;
-import butterknife.OnClick;
-import butterknife.OnTextChanged;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/29 11:52:17
@@ -37,8 +34,8 @@ public class MarkdownEditorFragment extends BaseFragment
         return fragment;
     }
 
-    @BindView(R.id.markdown_edit) EditText markdownEdit;
-    @BindView(R.id.add_mention) ToastAbleImageButton addMention;
+    EditText markdownEdit;
+    ToastAbleImageButton addMention;
     @AutoAccess boolean isTextChanged = false;
     @AutoAccess String text;
     @AutoAccess ArrayList<String> mentionUsers;
@@ -64,11 +61,9 @@ public class MarkdownEditorFragment extends BaseFragment
         }
     }
 
-    @OnTextChanged(R.id.markdown_edit)
     public void onTextChanged(CharSequence s, int start, int before, int count) {
         isTextChanged = true;
     }
-    @OnTextChanged(value = R.id.markdown_edit, callback = OnTextChanged.Callback.AFTER_TEXT_CHANGED)
     public void afterTextChanged(Editable s){
         int cursorIndex = markdownEdit.getSelectionStart();
         String curContent = markdownEdit.getText().toString();
@@ -91,9 +86,6 @@ public class MarkdownEditorFragment extends BaseFragment
         return !isTextChanged;
     }
 
-    @OnClick({R.id.add_large_head, R.id.add_medium_head, R.id.add_small_head, R.id.add_bold,
-            R.id.add_italic, R.id.add_quote, R.id.insert_code, R.id.add_link, R.id.add_bulleted_list,
-            R.id.add_mention})
     public void onViewClicked(View view) {
         switch (view.getId()) {
             case R.id.add_large_head:
@@ -177,4 +169,40 @@ public class MarkdownEditorFragment extends BaseFragment
         }
     }
 
+
+    @Override
+    protected void onBindViews(android.view.View root) {
+        super.onBindViews(root);
+        markdownEdit = root.findViewById(R.id.markdown_edit);
+        addMention = root.findViewById(R.id.add_mention);
+        android.view.View click1 = root.findViewById(R.id.add_large_head);
+        if (click1 != null) click1.setOnClickListener(clicked -> onViewClicked(clicked));
+        android.view.View click2 = root.findViewById(R.id.add_medium_head);
+        if (click2 != null) click2.setOnClickListener(clicked -> onViewClicked(clicked));
+        android.view.View click3 = root.findViewById(R.id.add_small_head);
+        if (click3 != null) click3.setOnClickListener(clicked -> onViewClicked(clicked));
+        android.view.View click4 = root.findViewById(R.id.add_bold);
+        if (click4 != null) click4.setOnClickListener(clicked -> onViewClicked(clicked));
+        android.view.View click5 = root.findViewById(R.id.add_italic);
+        if (click5 != null) click5.setOnClickListener(clicked -> onViewClicked(clicked));
+        android.view.View click6 = root.findViewById(R.id.add_quote);
+        if (click6 != null) click6.setOnClickListener(clicked -> onViewClicked(clicked));
+        android.view.View click7 = root.findViewById(R.id.insert_code);
+        if (click7 != null) click7.setOnClickListener(clicked -> onViewClicked(clicked));
+        android.view.View click8 = root.findViewById(R.id.add_link);
+        if (click8 != null) click8.setOnClickListener(clicked -> onViewClicked(clicked));
+        android.view.View click9 = root.findViewById(R.id.add_bulleted_list);
+        if (click9 != null) click9.setOnClickListener(clicked -> onViewClicked(clicked));
+        android.view.View click10 = root.findViewById(R.id.add_mention);
+        if (click10 != null) click10.setOnClickListener(clicked -> onViewClicked(clicked));
+        markdownEdit.addTextChangedListener(new android.text.TextWatcher() {
+            @Override public void beforeTextChanged(CharSequence s, int start, int count, int after) {}
+            @Override public void onTextChanged(CharSequence s, int start, int before, int count) {
+                MarkdownEditorFragment.this.onTextChanged(s, start, before, count);
+            }
+            @Override public void afterTextChanged(android.text.Editable s) {
+                MarkdownEditorFragment.this.afterTextChanged(s);
+            }
+        });
+    }
 }

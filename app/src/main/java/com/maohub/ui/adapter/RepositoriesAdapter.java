@@ -26,8 +26,6 @@ import com.maohub.util.ViewUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created on 2017/7/18.
@@ -56,24 +54,37 @@ public class RepositoriesAdapter extends BaseAdapter<RepositoriesAdapter.ViewHol
 
     public class ViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.iv_user_avatar) ImageView ivUserAvatar;
-        @BindView(R.id.language_color) ImageView languageColor;
-        @BindView(R.id.tv_repo_name) TextView tvRepoName;
-        @BindView(R.id.tv_language) TextView tvLanguage;
-        @BindView(R.id.tv_repo_description) TextView tvRepoDescription;
-        @BindView(R.id.tv_star_num) TextView tvStarNum;
-        @BindView(R.id.tv_fork_num) TextView tvForkNum;
-        @BindView(R.id.tv_owner_name) TextView tvOwnerName;
-        @BindView(R.id.tv_since_star_num) TextView tvSinceStarNum;
-        @BindView(R.id.since_star_lay) LinearLayout sinceStarLay;
-        @BindView(R.id.owner_lay) LinearLayout ownerLay;
-        @BindView(R.id.fork_mark) View forkMark;
+        ImageView ivUserAvatar;
+        ImageView languageColor;
+        TextView tvRepoName;
+        TextView tvLanguage;
+        TextView tvRepoDescription;
+        TextView tvStarNum;
+        TextView tvForkNum;
+        TextView tvOwnerName;
+        TextView tvSinceStarNum;
+        LinearLayout sinceStarLay;
+        LinearLayout ownerLay;
+        View forkMark;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            ivUserAvatar = itemView.findViewById(R.id.iv_user_avatar);
+            languageColor = itemView.findViewById(R.id.language_color);
+            tvRepoName = itemView.findViewById(R.id.tv_repo_name);
+            tvLanguage = itemView.findViewById(R.id.tv_language);
+            tvRepoDescription = itemView.findViewById(R.id.tv_repo_description);
+            tvStarNum = itemView.findViewById(R.id.tv_star_num);
+            tvForkNum = itemView.findViewById(R.id.tv_fork_num);
+            tvOwnerName = itemView.findViewById(R.id.tv_owner_name);
+            tvSinceStarNum = itemView.findViewById(R.id.tv_since_star_num);
+            sinceStarLay = itemView.findViewById(R.id.since_star_lay);
+            ownerLay = itemView.findViewById(R.id.owner_lay);
+            forkMark = itemView.findViewById(R.id.fork_mark);
+            android.view.View click1 = itemView.findViewById(R.id.iv_user_avatar);
+            if (click1 != null) click1.setOnClickListener(clicked -> onUserClick());
         }
 
-        @OnClick(R.id.iv_user_avatar)
         public void onUserClick(){
             if(getAdapterPosition() != RecyclerView.NO_POSITION){
                 ProfileActivity.show((Activity) context, ivUserAvatar, data.get(getAdapterPosition()).getOwner().getLogin(),

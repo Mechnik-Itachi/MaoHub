@@ -18,7 +18,6 @@ import com.maohub.util.PrefUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/16 17:12:05
@@ -58,10 +57,12 @@ public class UsersAdapter extends BaseAdapter<UsersAdapter.ViewHolder, User> {
     }
 
     class ViewHolder extends BaseViewHolder {
-        @BindView(R.id.avatar) ImageView avatar;
-        @BindView(R.id.name) TextView name;
+        ImageView avatar;
+        TextView name;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            avatar = itemView.findViewById(R.id.avatar);
+            name = itemView.findViewById(R.id.name);
         }
     }
 

@@ -2,6 +2,8 @@
 
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemBranchBinding;
+
 import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageView;
@@ -15,7 +17,6 @@ import com.maohub.ui.adapter.base.BaseAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.util.ViewUtils;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/15 22:50:29
@@ -55,12 +56,16 @@ public class BranchesAdapter extends BaseAdapter<BranchesAdapter.ViewHolder, Bra
 
     class ViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.root_layout) LinearLayout rootLayout;
-        @BindView(R.id.icon) AppCompatImageView icon;
-        @BindView(R.id.name) TextView name;
+        LinearLayout rootLayout;
+        AppCompatImageView icon;
+        TextView name;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemBranchBinding binding = LayoutItemBranchBinding.bind(itemView);
+            rootLayout = binding.rootLayout;
+            icon = binding.icon;
+            name = binding.name;
         }
     }
 

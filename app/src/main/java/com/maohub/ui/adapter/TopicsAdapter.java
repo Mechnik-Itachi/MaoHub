@@ -1,5 +1,7 @@
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemTopicBinding;
+
 import android.content.Context;
 import android.content.res.ColorStateList;
 import androidx.annotation.NonNull;
@@ -20,7 +22,6 @@ import com.maohub.util.WindowUtil;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/12/29 11:11:24
@@ -69,11 +70,15 @@ public class TopicsAdapter extends BaseAdapter<TopicsAdapter.ViewHolder, Topic> 
     }
 
     class ViewHolder extends BaseViewHolder {
-        @BindView(R.id.image) AppCompatImageView image;
-        @BindView(R.id.name) TextView name;
-        @BindView(R.id.desc) TextView desc;
+        AppCompatImageView image;
+        TextView name;
+        TextView desc;
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemTopicBinding binding = LayoutItemTopicBinding.bind(itemView);
+            image = binding.image;
+            name = binding.name;
+            desc = binding.desc;
         }
     }
 

@@ -1,5 +1,7 @@
 package com.maohub.ui.adapter;
 
+import com.maohub.databinding.LayoutItemWorkflowRunBinding;
+
 import android.content.Context;
 import androidx.annotation.NonNull;
 import androidx.appcompat.widget.AppCompatImageView;
@@ -15,7 +17,6 @@ import com.maohub.util.StringUtils;
 
 import javax.inject.Inject;
 
-import butterknife.BindView;
 
 public class WorkflowRunAdapter extends BaseAdapter<WorkflowRunAdapter.ViewHolder, WorkflowRun> {
 
@@ -109,14 +110,20 @@ public class WorkflowRunAdapter extends BaseAdapter<WorkflowRunAdapter.ViewHolde
 
     class ViewHolder extends BaseViewHolder {
 
-        @BindView(R.id.status_icon) AppCompatImageView statusIcon;
-        @BindView(R.id.run_title) TextView title;
-        @BindView(R.id.run_info) TextView info;
-        @BindView(R.id.run_branch) TextView branch;
-        @BindView(R.id.run_status) TextView statusText;
+        AppCompatImageView statusIcon;
+        TextView title;
+        TextView info;
+        TextView branch;
+        TextView statusText;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
+            LayoutItemWorkflowRunBinding binding = LayoutItemWorkflowRunBinding.bind(itemView);
+            statusIcon = binding.statusIcon;
+            title = binding.runTitle;
+            info = binding.runInfo;
+            branch = binding.runBranch;
+            statusText = binding.runStatus;
         }
     }
 

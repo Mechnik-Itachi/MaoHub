@@ -1,6 +1,8 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.databinding.FragmentViewerBinding;
+
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -36,7 +38,6 @@ import com.maohub.util.CodeHighlighter;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
-import butterknife.BindView;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/19 15:59:55
@@ -46,9 +47,9 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         implements IViewerContract.View,
         CodeWebView.ContentChangedListener{
 
-    @BindView(R.id.web_view) CodeWebView webView;
-    @BindView(R.id.code_view) CodeEditor codeView;
-    @BindView(R.id.loader) ProgressBar loader;
+    CodeWebView webView;
+    CodeEditor codeView;
+    ProgressBar loader;
 
     @AutoAccess boolean wrap = false;
     //store scroll y percent, recover position when needed
@@ -425,5 +426,14 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     public void onDestroyView() {
         if (codeView != null) codeView.release();
         super.onDestroyView();
+    }
+
+    @Override
+    protected void onBindViews(android.view.View root) {
+        super.onBindViews(root);
+        FragmentViewerBinding binding = FragmentViewerBinding.bind(root);
+        webView = binding.webView;
+        codeView = binding.codeView;
+        loader = binding.loader;
     }
 }

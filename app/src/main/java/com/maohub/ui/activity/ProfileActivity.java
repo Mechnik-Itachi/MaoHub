@@ -2,6 +2,8 @@
 
 package com.maohub.ui.activity;
 
+import com.maohub.databinding.ActivityProfileBinding;
+
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
@@ -35,8 +37,6 @@ import com.maohub.util.BundleHelper;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/23 11:39:13
@@ -91,11 +91,11 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
                 .inject(this);
     }
 
-    @BindView(R.id.user_avatar_bg) ImageView userImageViewBg;
-    @BindView(R.id.user_avatar) ImageView userImageView;
-    @BindView(R.id.loader) ProgressBar loader;
-    @BindView(R.id.joined_time) TextView joinedTime;
-    @BindView(R.id.location) TextView location;
+    ImageView userImageViewBg;
+    ImageView userImageView;
+    ProgressBar loader;
+    TextView joinedTime;
+    TextView location;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -242,7 +242,6 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
             return -1;
     }
 
-    @OnClick(R.id.user_avatar)
     public void onUserAvatarClick() {
         if (!StringUtils.isBlank(mPresenter.getUserAvatar())) {
             ViewerActivity.showImage(getActivity(), mPresenter.getLoginId(),
@@ -250,4 +249,16 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         }
     }
 
+
+    @Override
+    protected void onBindViews() {
+        super.onBindViews();
+        ActivityProfileBinding binding = ActivityProfileBinding.bind(((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0));
+        userImageViewBg = binding.userAvatarBg;
+        userImageView = binding.userAvatar;
+        loader = binding.loader;
+        joinedTime = binding.joinedTime;
+        location = binding.location;
+        binding.userAvatar.setOnClickListener(v -> onUserAvatarClick());
+    }
 }
