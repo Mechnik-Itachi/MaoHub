@@ -63,6 +63,10 @@ public class Downloader {
                 Toasty.error(mContext, mContext.getString(R.string.download_failed), Toast.LENGTH_SHORT).show();
                 return;
             }
+            if (android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.Q) {
+                start();
+                return;
+            }
             new RxPermissions(BaseActivity.getCurActivity())
                     .request(Manifest.permission.WRITE_EXTERNAL_STORAGE)
                     .subscribe(granted -> {
@@ -100,8 +104,9 @@ public class Downloader {
         downloadManager = (DownloadManager) mContext.getSystemService(Context.DOWNLOAD_SERVICE);
         downloadId = downloadManager.enqueue(request);
 
-        mContext.registerReceiver(receiver,
-                new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE));
+        androidx.core.content.ContextCompat.registerReceiver(mContext, receiver,
+                new IntentFilter(DownloadManager.ACTION_DOWNLOAD_COMPLETE),
+                androidx.core.content.ContextCompat.RECEIVER_EXPORTED);
 
         Toasty.success(mContext, mContext.getString(R.string.download_start)).show();
     }
