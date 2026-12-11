@@ -1,0 +1,23 @@
+name: Cleanup
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-22.04
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Apply patch to branch cleanup
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -b cleanup
+          git apply --index cleanup.patch
+          git rm -q cleanup.patch
+          git commit -qm "Remove password login, star popups, Bugly leftovers"
+          git push origin cleanup
