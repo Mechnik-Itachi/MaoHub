@@ -5,6 +5,7 @@ import androidx.annotation.NonNull;
 import android.view.View;
 
 import com.maohub.R;
+import com.maohub.ui.activity.RunActivity;
 import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
@@ -83,8 +84,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
         WorkflowRun run = adapter.getData().get(position);
-        if (run.getHtmlUrl() != null) {
-            AppOpener.openInCustomTabsOrBrowser(getActivity(), run.getHtmlUrl());
-        }
+        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(),
+                run.getId(), run.getRunNumber());
     }
 }

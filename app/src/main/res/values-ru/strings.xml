@@ -432,6 +432,7 @@
     <string name="add_account">Добавить аккаунт</string>
     <string name="delete_label_warning">Подтвердить удаление данной этикетки?</string>
     <string name="actions">Действия</string>
+    <string name="no_jobs">Нет задач</string>
     <string name="no_workflow_runs">Нет запусков</string>
     <string name="workflow_status_success">Успешно</string>
     <string name="workflow_status_failure">Ошибка</string>

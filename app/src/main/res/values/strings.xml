@@ -462,6 +462,7 @@
     <string name="delete_label_warning">Confirm to delete this label?</string>
 
     <string name="actions">Actions</string>
+    <string name="no_jobs">No jobs</string>
     <string name="no_workflow_runs">No workflow runs</string>
     <string name="workflow_status_success">Success</string>
     <string name="workflow_status_failure">Failed</string>
