@@ -55,4 +55,12 @@ public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
             }
         }, httpObserver, false);
     }
+
+    public String getUser() {
+        return user;
+    }
+
+    public String getRepo() {
+        return repo;
+    }
 }
