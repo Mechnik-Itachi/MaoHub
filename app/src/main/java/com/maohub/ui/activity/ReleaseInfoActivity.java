@@ -32,8 +32,7 @@ import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 import com.maohub.util.ViewUtils;
 
-import butterknife.BindView;
-import butterknife.OnClick;
+import com.maohub.databinding.ActivityReleaseInfoBinding;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/16 13:13:46
@@ -65,12 +64,12 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
                         .put("repoName", repoName).build());
     }
 
-    @BindView(R.id.scroll_view) NestedScrollView scrollView;
-    @BindView(R.id.web_view) CodeWebView webView;
-    @BindView(R.id.user_avatar) ImageView userAvatar;
-    @BindView(R.id.user_name) TextView userName;
-    @BindView(R.id.download_bn) FloatingActionButton downloadBn;
-    @BindView(R.id.loader) ProgressBar loader;
+    NestedScrollView scrollView;
+    CodeWebView webView;
+    ImageView userAvatar;
+    TextView userName;
+    FloatingActionButton downloadBn;
+    ProgressBar loader;
 
     @Override
     public void showReleaseInfo(Release release) {
@@ -120,6 +119,17 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+        ActivityReleaseInfoBinding binding = ActivityReleaseInfoBinding.bind(
+                  ((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0));
+        scrollView = binding.scrollView;
+        webView = binding.webView;
+        userAvatar = binding.userAvatar;
+        userName = binding.userName;
+        downloadBn = binding.downloadBn;
+        loader = binding.loader;
+        downloadBn.setOnClickListener(v -> showDownloadDialog());
+        userName.setOnClickListener(v -> onUserClick());
+        userAvatar.setOnClickListener(v -> onUserClick());
         setToolbarBackEnable();
         setToolbarTitle(mPresenter.getTagName(),
                 mPresenter.getOwner().concat("/").concat(mPresenter.getRepoName()));
@@ -132,13 +142,11 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
         return super.onCreateOptionsMenu(menu);
     }
 
-    @OnClick(R.id.download_bn)
     public void showDownloadDialog() {
         DownloadSourceDialog.show(getActivity(), mPresenter.getRepoName(),
                 mPresenter.getRelease().getTagName(), mPresenter.getRelease());
     }
 
-    @OnClick({R.id.user_name, R.id.user_avatar})
     public void onUserClick() {
         ProfileActivity.show(getActivity(), userAvatar, mPresenter.getRelease().getAuthor().getLogin(),
                 mPresenter.getRelease().getAuthor().getAvatarUrl());

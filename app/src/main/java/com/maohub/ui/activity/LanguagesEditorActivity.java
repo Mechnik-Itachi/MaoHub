@@ -14,13 +14,11 @@ import com.maohub.mvp.model.TrendingLanguage;
 import com.maohub.ui.activity.base.SingleFragmentActivity;
 import com.maohub.ui.fragment.LanguagesEditorFragment;
 import com.maohub.ui.fragment.base.ListFragment;
-import com.maohub.ui.widget.ZoomAbleFloatingActionButton;
 import com.maohub.util.BundleHelper;
 
-import java.util.ArrayList;
+import com.maohub.databinding.ActivitySingleFragmentBinding;
 
-import butterknife.BindView;
-import butterknife.OnClick;
+import java.util.ArrayList;
 
 /**
  * Created by ThirtyDegreesRay on 2017/11/28 18:55:27
@@ -45,17 +43,17 @@ public class LanguagesEditorActivity extends
         activity.startActivityForResult(intent, requestCode);
     }
 
-    @BindView(R.id.float_action_bn) ZoomAbleFloatingActionButton floatingActionButton;
+    private ActivitySingleFragmentBinding binding;
     private final int ADD_LANGUAGE_REQUEST_CODE = 100;
 
     @Override
     public void onScrollUp() {
-        floatingActionButton.zoomIn();
+        binding.floatActionBn.zoomIn();
     }
 
     @Override
     public void onScrollDown() {
-        floatingActionButton.zoomOut();
+        binding.floatActionBn.zoomOut();
     }
 
     public enum LanguageEditorMode {
@@ -79,9 +77,11 @@ public class LanguagesEditorActivity extends
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+            binding = ActivitySingleFragmentBinding.bind(findViewById(R.id.root_layout));
         if (LanguageEditorMode.Sort.equals(mode)) {
-            floatingActionButton.setVisibility(View.VISIBLE);
-            floatingActionButton.setImageResource(R.drawable.ic_add);
+            binding.floatActionBn.setVisibility(View.VISIBLE);
+            binding.floatActionBn.setImageResource(R.drawable.ic_add);
+            binding.floatActionBn.setOnClickListener(v -> onAddClick());
             setToolbarTitle(getString(R.string.my_languages));
         } else {
             setToolbarTitle(getString(R.string.choose_languages));
@@ -89,7 +89,6 @@ public class LanguagesEditorActivity extends
         setToolbarScrollAble(true);
     }
 
-    @OnClick(R.id.float_action_bn)
     public void onAddClick() {
         LanguagesEditorActivity.showForChoose(getActivity(), LanguageEditorMode.Choose,
                 getFragment().getSelectedLanguages(), ADD_LANGUAGE_REQUEST_CODE);

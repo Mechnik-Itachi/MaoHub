@@ -32,8 +32,8 @@ import com.maohub.util.BundleHelper;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
-import butterknife.BindView;
-import butterknife.OnClick;
+import com.maohub.databinding.ActivityCommitDetailBinding;
+
 import de.hdodenhof.circleimageview.CircleImageView;
 
 /**
@@ -84,15 +84,15 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
 
     }
 
-    @BindView(R.id.user_avatar) CircleImageView userAvatar;
-    @BindView(R.id.commit_message) TextView commitMessage;
-    @BindView(R.id.changed_files_count) TextView changedFileCount;
-    @BindView(R.id.additions_count) TextView addtionsCount;
-    @BindView(R.id.deletions_count) TextView deletionsCount;
-    @BindView(R.id.toolbar_title) TextView toolbarTitle;
+    CircleImageView userAvatar;
+    TextView commitMessage;
+    TextView changedFileCount;
+    TextView addtionsCount;
+    TextView deletionsCount;
+    TextView toolbarTitle;
 
-    @BindView(R.id.loader) ProgressBar loader;
-    @BindView(R.id.comment_bn) FloatingActionButton commentBn;
+    ProgressBar loader;
+    FloatingActionButton commentBn;
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
@@ -106,6 +106,18 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+        ActivityCommitDetailBinding binding =
+                ActivityCommitDetailBinding.bind(findViewById(R.id.root_layout));
+        userAvatar = binding.userAvatar;
+        commitMessage = binding.commitMessage;
+        changedFileCount = binding.changedFilesCount;
+        addtionsCount = binding.additionsCount;
+        deletionsCount = binding.deletionsCount;
+        toolbarTitle = binding.toolbarTitle;
+        loader = binding.loader;
+        commentBn = binding.commentBn;
+        commitMessage.setOnClickListener(v -> onCommitMessageClick());
+        userAvatar.setOnClickListener(v -> onUserAvatarClick());
         setToolbarBackEnable();
         getSupportActionBar().setDisplayShowTitleEnabled(false);
         setToolbarTitle(getString(R.string.commit));
@@ -174,11 +186,6 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
                 .into(userAvatar);
     }
 
-    @OnClick(R.id.comment_bn)
-    public void onViewClicked() {
-
-    }
-
     @Override
     public void finishActivity() {
         supportFinishAfterTransition();
@@ -219,12 +226,10 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
         return true;
     }
 
-    @OnClick(R.id.commit_message)
     public void onCommitMessageClick() {
         commitMessage.setMaxLines(commitMessage.getMaxLines() == 6 ? 20 : 6);
     }
 
-    @OnClick(R.id.user_avatar)
     public void onUserAvatarClick() {
         if (mPresenter.getCommit() != null && mPresenter.getCommit().getAuthor() != null) {
             RepoCommit commit = mPresenter.getCommit();
