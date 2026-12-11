@@ -23,15 +23,14 @@ import com.maohub.ui.activity.base.PagerActivity;
 import com.maohub.ui.adapter.base.FragmentPagerModel;
 import com.maohub.ui.fragment.IssuesFragment;
 import com.maohub.ui.fragment.base.ListFragment;
-import com.maohub.ui.widget.ZoomAbleFloatingActionButton;
 import com.maohub.util.BundleHelper;
 import com.maohub.util.ViewUtils;
+
+import com.maohub.databinding.ActivityViewPagerWithDrawerBinding;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/20 14:42:31
@@ -67,7 +66,7 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
     @AutoAccess String userId;
     @AutoAccess String repoName;
     @AutoAccess IssuesFilter.Type issuesType;
-    @BindView(R.id.add_issue_bn) ZoomAbleFloatingActionButton addBn;
+    private ActivityViewPagerWithDrawerBinding binding;
 
     private ArrayList<IssuesListListener> listeners;
 
@@ -95,6 +94,8 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+            binding = ActivityViewPagerWithDrawerBinding.bind(findViewById(R.id.drawer_layout));
+            binding.addIssueBn.setOnClickListener(v -> onAddIssueClick());
         updateEndDrawerContent(R.menu.drawer_menu_issues);
         setToolbarScrollAble(true);
         setToolbarBackEnable();
@@ -103,7 +104,7 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
         } else {
             setToolbarTitle(getString(R.string.issues));
         }
-        addBn.setVisibility(IssuesFilter.Type.Repo.equals(issuesType) ? View.VISIBLE : View.GONE);
+        binding.addIssueBn.setVisibility(IssuesFilter.Type.Repo.equals(issuesType) ? View.VISIBLE : View.GONE);
 
         if (IssuesFilter.Type.User.equals(issuesType)) {
             pagerAdapter.setPagerList(FragmentPagerModel
@@ -164,7 +165,6 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
         return true;
     }
 
-    @OnClick(R.id.add_issue_bn)
     public void onAddIssueClick() {
         EditIssueActivity.showForAdd(getActivity(), userId, repoName, ADD_ISSUE_REQUEST_CODE);
     }
@@ -234,12 +234,12 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
 
     @Override
     public void onScrollUp() {
-        addBn.zoomIn();
+        binding.addIssueBn.zoomIn();
     }
 
     @Override
     public void onScrollDown() {
-        addBn.zoomOut();
+        binding.addIssueBn.zoomOut();
     }
 
     public interface IssuesListListener {
@@ -253,9 +253,9 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
         super.onPageSelected(position);
         if(IssuesFilter.Type.Repo.equals(issuesType)){
             if(position == 0){
-                addBn.zoomOut();
+                binding.addIssueBn.zoomOut();
             } else {
-                addBn.zoomIn();
+                binding.addIssueBn.zoomIn();
             }
         }
     }
