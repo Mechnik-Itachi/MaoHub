@@ -7,17 +7,19 @@ permissions:
   contents: write
 
 jobs:
-  convert:
+  apply:
     runs-on: ubuntu-22.04
     steps:
       - uses: actions/checkout@v5
 
-      - name: Convert and push to branch viewbinding
+      - name: Unpack changes.zip and push to branch viewbinding
         run: |
           git config user.name "github-actions"
           git config user.email "github-actions@users.noreply.github.com"
           git checkout -b viewbinding
-          python3 convert.py
-          git rm -q convert.py
-          git commit -qam "ButterKnife to ViewBinding (automatic)"
+          unzip -o changes.zip
+          rm changes.zip
+          git rm -q --ignore-unmatch convert.py cleanup.patch
+          git add -A
+          git commit -qm "Remove ButterKnife"
           git push origin viewbinding
