@@ -3,7 +3,6 @@ buildscript {
     repositories {
         google()
         mavenCentral()
-        jcenter()
     }
     dependencies {
         classpath 'com.android.tools.build:gradle:8.5.2'
@@ -19,7 +18,6 @@ allprojects {
         maven { url "https://maven.aliyun.com/repository/jcenter" }
         maven { url "https://maven.aliyun.com/repository/public" }
         maven { url "https://repo.huaweicloud.com/repository/maven/" }
-        jcenter()
     }
 }
 
