@@ -71,9 +71,6 @@ public static java.lang.String TABLENAME;
   public *;
 }
 
-#Bugly
--dontwarn com.tencent.bugly.**
--keep public class com.tencent.bugly.**{*;}
 -keep class androidx.**{*;}
 
 # OkHttp3

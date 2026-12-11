@@ -238,15 +238,7 @@
     <string name="feedback_and_share">공유 &#038; 피드백</string>
     <string name="share_to_friends">친구들에게 공유하기</string>
     <string name="feedback">피드백</string>
-    <string name="openhub_wishes">MaoHub의 부탁</string>
-    <string name="star_wishes" formatted="false">
-        안녕하세요 %s님, MaoHub을 %d일 간 사용하셨고,
-        사용해주셔서 감사드리며, 더욱 편리한 GitHub 앱이 될 수 있도록 노력하겠습니다.
-        \n\n저에게 star를 주신다면, 정말 감사하겠습니다!
-    </string>
     <string name="star_thanks">지원해주셔서 감사합니다!</string>
-    <string name="star_me">스타 주기</string>
-    <string name="star_next_time">계속 이동</string>
     <string name="owner_repo">소유</string>
     <string name="public_repo">공개</string>
     <string name="private_repo">비공개</string>

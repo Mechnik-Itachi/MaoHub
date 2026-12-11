@@ -275,15 +275,8 @@
     <string name="share_to_friends">Condividi con i tuoi amici </string>
     <string name="feedback">Feedback</string>
 
-    <string name="openhub_wishes">Desideri di MaoHub</string>
-    <string name="star_wishes" formatted="false">Ciao %s, oggi è il tuo %d° giorno su MaoHub,
-        grazie per il tuo supporto, mi impegnerò per diventare un app GitHub migliore per te. 
-        \n\nSe potessi assegnarmi tra i preferiti per supportarmi, sarebbe magnifico!
-    </string>
     
     <string name="star_thanks">Grazie per il tuo supporto</string>
-    <string name="star_me">Indicami come preferito</string>
-    <string name="star_next_time">Continua</string>
    
     <string name="owner_repo">Proprietario</string>
     <string name="public_repo">Pubblico</string>

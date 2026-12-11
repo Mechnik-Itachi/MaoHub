@@ -39,7 +39,6 @@ import com.maohub.ui.fragment.RepositoriesFragment;
 import com.maohub.ui.fragment.TopicsFragment;
 import com.maohub.ui.fragment.TraceFragment;
 import com.maohub.ui.fragment.base.BaseFragment;
-import com.maohub.ui.widget.NewYearWishesDialog;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
@@ -93,7 +92,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
     }
 
-    private NewYearWishesDialog newYearWishesDialog;
 
     /**
      * 依赖注入的入口
@@ -116,8 +114,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
 
         setStartDrawerEnable(true);
         setEndDrawerEnable(true);
-        newYearWishesDialog = new NewYearWishesDialog(getActivity());
-        newYearWishesDialog.checkStarWishes();
     }
 
     /**
@@ -424,9 +420,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        if(newYearWishesDialog != null){
-            newYearWishesDialog.cancel();
-        }
     }
 
     private boolean isManageAccount = false;

@@ -100,16 +100,4 @@ public class AppApplication extends Application {
         return mAppComponent;
     }
 
-    private String getAppChannel(){
-        String channel = "normal";
-        try {
-            ApplicationInfo applicationInfo = getPackageManager()
-                    .getApplicationInfo(getPackageName(), PackageManager.GET_META_DATA);
-            channel = applicationInfo.metaData.getString("BUGLY_APP_CHANNEL", "normal");
-        } catch (PackageManager.NameNotFoundException e) {
-            e.printStackTrace();
-        }
-        return channel;
-    }
-
 }

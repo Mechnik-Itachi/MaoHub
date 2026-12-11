@@ -230,14 +230,7 @@
     <string name="feedback_and_share">分享 &#038; 回饋</string>
     <string name="share_to_friends">分享給您的朋友</string>
     <string name="feedback">回饋</string>
-    <string name="openhub_wishes">來自MaoHub的祝福</string>
-    <string name="star_wishes" formatted="false">
-        您好%s，您已經使用MaoHub第%d天了，感謝您的使用，我們會繼續努力將此專案做得更好，成為您最愛的GitHub 應用程式。
-        \n\n如果您可以至Google Play商店評分支持我們，那就太棒了！
-    </string>
     <string name="star_thanks">感謝您的支持！</string>
-    <string name="star_me">評分</string>
-    <string name="star_next_time">下次評分</string>
     <string name="owner_repo">自己的</string>
     <string name="public_repo">公開的</string>
     <string name="private_repo">私人的</string>

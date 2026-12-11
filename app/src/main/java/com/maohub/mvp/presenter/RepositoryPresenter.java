@@ -19,7 +19,6 @@ import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.presenter.base.BasePresenter;
 import com.maohub.ui.activity.RepositoryActivity;
-import com.maohub.util.StarWishesHelper;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -217,7 +216,6 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
                     public void onChecked(boolean status) {
                         starred = status;
                         mView.invalidateOptionsMenu();
-                        starWishes();
                     }
                 }
         );
@@ -284,21 +282,6 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
 
     public String getRepoName() {
         return repository == null ? repoName : repository.getName();
-    }
-
-    private void starWishes(){
-        if(!starred && getString(R.string.author_login_id).equals(owner)
-                && getString(R.string.app_name).equals(repoName)
-                && StarWishesHelper.isStarWishesTipable()){
-            new android.os.Handler().postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if(!starred && mView != null){
-                        mView.showStarWishes();
-                    }
-                }
-            }, 3000);
-        }
     }
 
     @Override

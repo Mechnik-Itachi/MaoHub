@@ -31,7 +31,6 @@ public interface ILoginContract {
 
         String getOAuth2Url();
 
-        void basicLogin(String userName, String password);
 
         void handleOauth(Intent intent);
 

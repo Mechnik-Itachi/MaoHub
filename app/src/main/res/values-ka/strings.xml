@@ -302,15 +302,7 @@
     <string name="cookapk_download_url" translatable="false">https://github.com/Mechnik-Itachi/MaoHub</string>
     <string name="feedback">უკუკავშირი</string>
 
-    <string name="openhub_wishes">კეთილი სურვილებით MaoHub-ისგან</string>
-    <string name="star_wishes" formatted="false">
-        გამარჯობა %s, დღეს შენი %d დღეა MaoHub-ში,
-        გმადლობ რომ იყენებ ამ პროგრამას, მე ვიბრძოლებ რომ საუკეთესო GitHub-ის კლიენტი გავხდე.
-        \n\nთუ ჩემი დახმარება გინდა, გთხოვ დაამატე ამ პროგრამის რეპოზიტორია ფავორიტებში, მადლობა!
-    </string>
     <string name="star_thanks">გმადლობ თვენი დახმარებისთვის!</string>
-    <string name="star_me">დამამატე ფავორიტებში</string>
-    <string name="star_next_time">განაგრძე სვლა</string>
 
     <string name="owner_repo">მფლობელი</string>
     <string name="public_repo">საჯარო</string>
@@ -463,15 +455,6 @@
 
     <string name="toggle_issue_warning">გნებავთ ამ პრობლემის %s?</string>
 
-    <string name="new_year_wishes" formatted="false" translatable="false">
-        Hi %s！今天是您在MaoHub的第%d天，我会成为更适合您的GitHub app。
-        \n\n祝新年快乐，阖家欢乐，工作顺利！
-    </string>
-    <string name="new_year_wishes_with_star" formatted="false" translatable="false">
-        Hi %s！今天是您在MaoHub的第%d天，我会成为更适合您的GitHub app。
-        \n\n祝新年快乐，阖家欢乐，工作顺利！
-        \n\n最后还有一点小期望，如果可以星标来支持我，那就更棒了！
-    </string>
 
     <string name="add_account">ანგარიშის დამატება</string>
     <string name="delete_label_warning">გსურთ ამ იარლიყის წაშლა?</string>
