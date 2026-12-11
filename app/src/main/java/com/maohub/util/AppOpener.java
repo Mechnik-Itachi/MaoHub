@@ -59,11 +59,11 @@ public class AppOpener {
             Intent shareIntent = new Intent(context.getApplicationContext(), ShareBroadcastReceiver.class);
             shareIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             PendingIntent sharePendingIntent = PendingIntent.getBroadcast(
-                    context.getApplicationContext(), 0, shareIntent, 0);
+                    context.getApplicationContext(), 0, shareIntent, PendingIntent.FLAG_MUTABLE);
             Intent copyIntent = new Intent(context.getApplicationContext(), CopyBroadcastReceiver.class);
             copyIntent.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
             PendingIntent copyPendingIntent = PendingIntent.getBroadcast(
-                    context.getApplicationContext(), 0, copyIntent, 0);
+                    context.getApplicationContext(), 0, copyIntent, PendingIntent.FLAG_MUTABLE);
 
             CustomTabsIntent customTabsIntent = new CustomTabsIntent.Builder()
                     .setToolbarColor(ViewUtils.getPrimaryColor(context))
