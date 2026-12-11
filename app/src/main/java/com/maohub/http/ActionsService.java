@@ -3,6 +3,9 @@ package com.maohub.http;
 import androidx.annotation.NonNull;
 
 import com.maohub.mvp.model.WorkflowRunsResponse;
+import com.maohub.mvp.model.WorkflowJobsResponse;
+
+import okhttp3.ResponseBody;
 
 import retrofit2.Response;
 import retrofit2.http.GET;
@@ -23,6 +26,23 @@ public interface ActionsService {
             @Path("repo") String repo,
             @Query("page") int page,
             @Query("per_page") int perPage
+    );
+    
+    @NonNull @GET("repos/{owner}/{repo}/actions/runs/{run_id}/jobs")
+    Observable<Response<WorkflowJobsResponse>> getRunJobs(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("run_id") long runId,
+            @Query("per_page") int perPage
+    );
+
+    @NonNull @GET("repos/{owner}/{repo}/actions/jobs/{job_id}/logs")
+    Observable<Response<ResponseBody>> getJobLogs(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("job_id") long jobId
     );
 
 }
