@@ -1,5 +1,3 @@
-
-
 package com.maohub;
 
 import com.maohub.util.StringUtils;
@@ -43,7 +41,7 @@ public class AppConfig {
 
     public final static String MAOHUB_CLIENT_SECRET = BuildConfig.MAOHUB_CLIENT_SECRET;
 
-    public final static String OAUTH2_SCOPE = "user,repo,gist,notifications";
+    public final static String OAUTH2_SCOPE = "user,repo,gist,notifications,workflow";
 
 
     public final static String OAUTH2_URL = GITHUB_BASE_URL + "login/oauth/authorize";
