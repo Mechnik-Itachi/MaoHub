@@ -302,15 +302,7 @@
     <string name="cookapk_download_url" translatable="false">https://github.com/Mechnik-Itachi/MaoHub</string>
     <string name="feedback">Comentário</string>
 
-    <string name="openhub_wishes">Desejos do MaoHub</string>
-    <string name="star_wishes" formatted="false">
-        Oi %s, hoje é seu %d th dia no MaoHub,
-        obrigado pelo seu uso, vou me esforçar para me tornar um aplicativo GitHub mais conveniente para você.
-        \n\nSe você pode estrelar para me apoiar, seria incrível!
-    </string>
     <string name="star_thanks">Obrigado pelo seu apoio!</string>
-    <string name="star_me">Minha estrela</string>
-    <string name="star_next_time">Continue andando</string>
 
     <string name="owner_repo">Proprietário</string>
     <string name="public_repo">Público</string>
@@ -463,15 +455,6 @@
 
     <string name="toggle_issue_warning">Confirme para %s este problema?</string>
 
-    <string name="new_year_wishes" formatted="false" translatable="false">
-        Oi %s！Hoje é o seu %d dia no MaoHub，vou me tornar um aplicativo GitHub mais adequado para você。
-        \n\nDesejo um feliz ano novo, família feliz e bom trabalho！
-    </string>
-    <string name="new_year_wishes_with_star" formatted="false" translatable="false">
-        Oi %s！Hoje é o seu %d dia no MaoHub, me tornarei um aplicativo GitHub mais adequado para você。
-        \n\nDesejo um feliz ano novo, família feliz e bom trabalho！
-        \n\nFinalmente, há uma pequena esperança, se você puder me apoiar com estrelas, será ainda melhor！
-    </string>
 
     <string name="add_account">Adicionar conta</string>
     <string name="delete_label_warning">Confirme para excluir este rótulo?</string>

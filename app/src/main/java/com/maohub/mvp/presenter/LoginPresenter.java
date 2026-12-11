@@ -14,7 +14,6 @@ import com.maohub.dao.DaoSession;
 import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.http.core.HttpSubscriber;
-import com.maohub.http.model.AuthRequestModel;
 import com.maohub.mvp.contract.ILoginContract;
 import com.maohub.mvp.model.BasicToken;
 import com.maohub.mvp.model.OauthToken;
@@ -85,37 +84,6 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
                 "?client_id=" + AppConfig.MAOHUB_CLIENT_ID +
                 "&scope=" + AppConfig.OAUTH2_SCOPE +
                 "&state=" + randomState;
-    }
-
-    @Override
-    public void basicLogin(String userName, String password) {
-        AuthRequestModel authRequestModel = AuthRequestModel.generate();
-        String token = Credentials.basic(userName, password);
-        Observable<Response<BasicToken>> observable =
-                getLoginService(token).authorizations(authRequestModel);
-        HttpSubscriber<BasicToken> subscriber =
-                new HttpSubscriber<>(
-                        new HttpObserver<BasicToken>() {
-                            @Override
-                            public void onError(@NonNull Throwable error) {
-//                                mView.dismissProgressDialog();
-                                mView.onGetTokenError(getErrorTip(error));
-                            }
-
-                            @Override
-                            public void onSuccess(@NonNull HttpResponse<BasicToken> response) {
-                                BasicToken token = response.body();
-                                if (token != null) {
-                                    mView.onGetTokenSuccess(token);
-                                } else {
-                                    mView.onGetTokenError(response.getOriResponse().message());
-                                }
-
-                            }
-                        }
-                );
-        generalRxHttpExecute(observable, subscriber);
-//        mView.showProgressDialog(getLoadTip());
     }
 
     @Override

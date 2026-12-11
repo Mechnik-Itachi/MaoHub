@@ -2,14 +2,11 @@
 
 package com.maohub.http;
 
-import androidx.annotation.NonNull;
 
-import com.maohub.http.model.AuthRequestModel;
 import com.maohub.mvp.model.BasicToken;
 import com.maohub.mvp.model.OauthToken;
 
 import retrofit2.Response;
-import retrofit2.http.Body;
 import retrofit2.http.Headers;
 import retrofit2.http.POST;
 import retrofit2.http.Query;
@@ -22,12 +19,6 @@ import rx.Observable;
  */
 
 public interface LoginService {
-
-    @POST("authorizations")
-    @Headers("Accept: application/json")
-    Observable<Response<BasicToken>> authorizations(
-            @NonNull @Body AuthRequestModel authRequestModel
-    );
 
     @POST("login/oauth/access_token")
     @Headers("Accept: application/json")

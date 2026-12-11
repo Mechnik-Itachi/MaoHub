@@ -271,15 +271,7 @@
     <string name="share_to_friends">Sdílet s přátely</string>
     <string name="feedback">Zpětná vazba</string>
 
-    <string name="openhub_wishes">Blahopřejeme!</string>
-    <string name="star_wishes" formatted="false">
-        Dobrý den %s, dnes jste na MaoHubu %d. den. Děkujeme Vám za poskytnutou důvěru.
-        Vynasnažíme se, aby jsme splinili vaše náročné představy a přání.
-        \n\nBudeme rádi, pokud aplikaci ohodnotíte.
-    </string>
     <string name="star_thanks">Vážíme si vaší podpory</string>
-    <string name="star_me">Ohodnotit</string>
-    <string name="star_next_time">Někdy příště</string>
 
     <string name="owner_repo">Vlastní</string>
     <string name="public_repo">Veřejné</string>

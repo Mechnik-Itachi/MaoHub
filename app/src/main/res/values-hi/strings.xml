@@ -273,15 +273,7 @@
     <string name="share_to_friends">अपने दोस्तों से साझा करें</string>
     <string name="feedback">फ़ीडबैक</string>
 
-    <string name="openhub_wishes">MaoHub से शुभकामनाएं</string>
-    <string name="star_wishes" formatted="false">
-        नमस्ते %s, MaoHub पर आज तुम्हारा %dth दिन है,
-        आपके उपयोग के लिए धन्यवाद, मैं आपके लिए एक अधिक सुविधाजनक GitHub ऐप बनने का प्रयास करूंगा।
-        \n\nयदि आप मुझे समर्थन करने के लिए तारांकित कर सकते हैं, तो यह शानदार होगा!
-    </string>
     <string name="star_thanks">आपके सहयोग के लिए धन्यवाद!</string>
-    <string name="star_me">मुझे तारांकित करें</string>
-    <string name="star_next_time">चलते रहे</string>
 
     <string name="owner_repo">मालिक</string>
     <string name="public_repo">सार्वजनिक</string>

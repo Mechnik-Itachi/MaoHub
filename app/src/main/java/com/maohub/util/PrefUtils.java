@@ -63,9 +63,6 @@ public class PrefUtils {
     public final static String POP_VERSION_TIME = "popVersionTime";
     public final static String LAST_POP_TIME = "lastPopTime";
 
-    public final static String NEW_YEAR_WISHES_TIP_ENABLE = "newYearWishesTipEnable";
-    public final static String STAR_WISHES_TIP_TIMES = "starWishesTipFlag";
-    public final static String LAST_STAR_WISHES_TIP_TIME = "lastStarWishesTipTime";
 
     public final static String DOUBLE_CLICK_TITLE_TIP_ABLE = "doubleClickTitleTipAble";
     public final static String ACTIVITY_LONG_CLICK_TIP_ABLE = "activityLongClickTipAble";
@@ -179,14 +176,6 @@ public class PrefUtils {
         return getDefaultSp(AppApplication.get()).getLong(LAST_POP_TIME, 0);
     }
 
-    public static int getStarWishesTipTimes(){
-        return getDefaultSp(AppApplication.get()).getInt(STAR_WISHES_TIP_TIMES, 0);
-    }
-
-    public static long getLastStarWishesTipTime(){
-        return getDefaultSp(AppApplication.get()).getLong(LAST_STAR_WISHES_TIP_TIME, 0);
-    }
-
     public static String getDownloader(){
         return getDefaultSp(AppApplication.get()).getString(DOWNLOADER, DOWNLOADER_SYSTEM);
     }
@@ -225,10 +214,6 @@ public class PrefUtils {
 
     public static boolean isLoadImageEnable(){
         return NetHelper.INSTANCE.getNetStatus() == NetHelper.TYPE_WIFI || !PrefUtils.isDisableLoadingImage();
-    }
-
-    public static boolean isnewYearWishesTipEnable(){
-        return getDefaultSp(AppApplication.get()).getBoolean(NEW_YEAR_WISHES_TIP_ENABLE, true);
     }
 
     public static SharedPreferences getDefaultSp(Context context){

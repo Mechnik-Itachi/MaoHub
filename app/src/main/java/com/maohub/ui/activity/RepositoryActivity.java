@@ -42,7 +42,6 @@ import com.maohub.util.AppOpener;
 import com.maohub.util.AppUtils;
 import com.maohub.util.BundleHelper;
 import com.maohub.util.PrefUtils;
-import com.maohub.util.StarWishesHelper;
 import com.maohub.util.StringUtils;
 
 import java.util.ArrayList;
@@ -254,33 +253,6 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             }
         });
 
-    }
-
-    @Override
-    public void showStarWishes() {
-        String message = getString(R.string.star_wishes);
-        String user = AppData.INSTANCE.getLoggedUser().getName();
-        user = StringUtils.isBlank(user) ? AppData.INSTANCE.getLoggedUser().getLogin() : user;
-        message = String.format(message, user, StarWishesHelper.getInstalledDays());
-        new AlertDialog.Builder(getActivity())
-                .setTitle(R.string.openhub_wishes)
-                .setMessage(message)
-                .setNegativeButton(R.string.star_next_time, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        dialog.dismiss();
-                    }
-                })
-                .setPositiveButton(R.string.star_me, new DialogInterface.OnClickListener() {
-                    @Override
-                    public void onClick(DialogInterface dialog, int which) {
-                        starRepo(true);
-                        showSuccessToast(getString(R.string.star_thanks));
-                    }
-                })
-                .setCancelable(false)
-                .show();
-        StarWishesHelper.addStarWishesTipTimes();
     }
 
     private void forkRepo(){

@@ -35,8 +35,6 @@ android {
         
         buildConfigField "String", "MAOHUB_CLIENT_ID", prop('openhub_client_id')
         buildConfigField "String", "MAOHUB_CLIENT_SECRET", prop('openhub_client_secret')
-        buildConfigField "String", "BUGLY_ID", prop('bugly_appid')
-        buildConfigField "String", "DEBUG_BUGLY_ID", prop('debug_bugly_appid')
 
         ndk {
 //            abiFilters 'armeabi-v7a', 'arm64-v8a', 'x86', 'x86_64'
@@ -96,9 +94,6 @@ android {
         }
     }
 
-    productFlavors.all {
-        flavor -> flavor.manifestPlaceholders = [BUGLY_APP_CHANNEL_VALUE: name]
-    }
 
 }
 

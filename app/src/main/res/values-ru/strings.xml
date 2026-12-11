@@ -276,15 +276,7 @@
     <string name="share_to_friends">Поделиться с друзьями</string>
     <string name="feedback">Отзывы</string>
 
-    <string name="openhub_wishes">Пожелания от MaoHub</string>
-    <string name="star_wishes" formatted="false">
-        Привет %s, сегодня ваш %dй день на MaoHub,
-        thanks спасибо за использование, я стараюсь постоянно улучшать данный клиент.
-        \n\nIf вы можете добавить репозиторий приложения в избранное, это было бы классно!
-    </string>
     <string name="star_thanks">Спасибо за вашу поддержку!</string>
-    <string name="star_me">Добавь меня в избранное</string>
-    <string name="star_next_time">Потом</string>
 
     <string name="owner_repo">Владелец</string>
     <string name="public_repo">Публичный</string>
