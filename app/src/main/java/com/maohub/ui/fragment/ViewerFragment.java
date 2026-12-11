@@ -1,5 +1,4 @@
 
-
 package com.maohub.ui.fragment;
 
 import android.os.Bundle;
@@ -125,6 +124,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     @Override
     public void onPrepareOptionsMenu(Menu menu) {
         super.onPrepareOptionsMenu(menu);
+            if (menu.findItem(R.id.action_edit) == null) return;
         MenuItem menuItemEdit = menu.findItem(R.id.action_edit);
             menuItemEdit.setVisible(false);
         MenuItem menuItemDelete = menu.findItem(R.id.action_delete_file);
