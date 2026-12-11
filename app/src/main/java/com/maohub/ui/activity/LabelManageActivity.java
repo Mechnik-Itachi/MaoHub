@@ -4,8 +4,8 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
-import com.google.android.material.floatingactionbutton.FloatingActionButton;
 import android.view.View;
+import com.maohub.databinding.ActivitySingleFragmentBinding;
 
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.maohub.R;
@@ -14,8 +14,6 @@ import com.maohub.ui.activity.base.SingleFragmentActivity;
 import com.maohub.ui.fragment.LabelManageFragment;
 import com.maohub.util.BundleHelper;
 
-import butterknife.BindView;
-import butterknife.OnClick;
 
 /**
  * Created by ThirtyDegreesRay on 2018/1/11 10:50:09
@@ -31,7 +29,6 @@ public class LabelManageActivity extends SingleFragmentActivity<IBaseContract.Pr
 
     @AutoAccess String owner;
     @AutoAccess String repo;
-    @BindView(R.id.float_action_bn) FloatingActionButton floatingActionButton;
 
 
     @Override
@@ -42,13 +39,12 @@ public class LabelManageActivity extends SingleFragmentActivity<IBaseContract.Pr
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+        ActivitySingleFragmentBinding binding =
+                ActivitySingleFragmentBinding.bind(findViewById(R.id.root_layout));
         setToolbarTitle(getString(R.string.labels), owner + "/" + repo);
-        floatingActionButton.setVisibility(View.VISIBLE);
+        binding.floatActionBn.setVisibility(View.VISIBLE);
+        binding.floatActionBn.setOnClickListener(v -> getFragment().onCreateLabelClick());
         setToolbarScrollAble(true);
-    }
-
-    @OnClick(R.id.float_action_bn) public void onCreateLabelClick(){
-        getFragment().onCreateLabelClick();
     }
 
 }
