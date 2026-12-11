@@ -10,7 +10,7 @@ import com.maohub.inject.module.FragmentModule;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.util.BundleHelper;
 import java.util.ArrayList;
-import com.maohub.ui.activity.LogActivity;
+import com.maohub.ui.activity.StepsActivity;
 import com.maohub.mvp.contract.IJobsContract;
 import com.maohub.mvp.model.WorkflowJob;
 import com.maohub.mvp.presenter.JobsPresenter;
@@ -60,7 +60,6 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
         WorkflowJob job = adapter.getData().get(position);
-        LogActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(),
-                job.getId(), job.getName());
+        StepsActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), job);
     }
 }

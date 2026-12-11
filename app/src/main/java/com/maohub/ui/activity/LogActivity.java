@@ -14,31 +14,36 @@ import com.maohub.ui.fragment.LogFragment;
 
 public class LogActivity extends SingleFragmentActivity<IBaseContract.Presenter, LogFragment> {
 
-    public static void show(@NonNull Activity activity, @NonNull String user,
-                            @NonNull String repo, long jobId, @Nullable String jobName) {
+    /** stepIndex = -1: весь лог job. */
+    public static void show(@NonNull Activity activity, @NonNull String user, @NonNull String repo,
+                            long jobId, @Nullable String jobJson, int stepIndex, @Nullable String title) {
         activity.startActivity(new Intent(activity, LogActivity.class)
                 .putExtras(BundleHelper.builder()
                         .put("user", user)
                         .put("repo", repo)
                         .put("jobId", jobId)
-                        .put("jobName", jobName)
+                        .put("jobJson", jobJson)
+                        .put("stepIndex", stepIndex)
+                        .put("title", title)
                         .build()));
     }
 
     @AutoAccess String user;
     @AutoAccess String repo;
     @AutoAccess long jobId;
-    @AutoAccess String jobName;
+    @AutoAccess String jobJson;
+    @AutoAccess int stepIndex;
+    @AutoAccess String title;
 
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
-        setToolbarTitle(jobName, user + "/" + repo);
+        setToolbarTitle(title, user + "/" + repo);
         setToolbarScrollAble(true);
     }
 
     @Override
     protected LogFragment createFragment() {
-        return LogFragment.create(user, repo, jobId);
+        return LogFragment.create(user, repo, jobId, jobJson, stepIndex);
     }
 }

@@ -127,6 +127,7 @@
         <activity android:name=".ui.activity.CommitsListActivity"/>
         <activity android:name=".ui.activity.RunActivity"/>
         <activity android:name=".ui.activity.LogActivity"/>
+        <activity android:name=".ui.activity.StepsActivity"/>
         <activity android:name=".ui.activity.NotificationsActivity"/>
         <activity android:name=".ui.activity.TraceActivity"/>
         <activity android:name=".ui.activity.BookmarksActivity"/>

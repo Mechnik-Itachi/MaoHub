@@ -462,6 +462,7 @@
     <string name="delete_label_warning">Confirm to delete this label?</string>
 
     <string name="actions">Actions</string>
+    <string name="all_log">All log</string>
     <string name="no_log">Log is empty or expired</string>
     <string name="no_jobs">No jobs</string>
     <string name="no_workflow_runs">No workflow runs</string>

@@ -13,21 +13,46 @@ import java.util.ArrayList;
 import com.maohub.mvp.contract.ILogContract;
 import com.maohub.mvp.presenter.LogPresenter;
 import com.maohub.ui.adapter.LogAdapter;
+import com.maohub.mvp.model.LogLine;
 
 public class LogFragment extends ListFragment<LogPresenter, LogAdapter>
         implements ILogContract.View {
 
-    public static LogFragment create(@NonNull String user, @NonNull String repo, long jobId) {
+    private ArrayList<LogLine> tops = new ArrayList<>();
+
+    public static LogFragment create(@NonNull String user, @NonNull String repo, long jobId,
+                                     String jobJson, int stepIndex) {
         LogFragment fragment = new LogFragment();
         fragment.setArguments(BundleHelper.builder()
-                .put("user", user).put("repo", repo).put("jobId", jobId).build());
+                .put("user", user).put("repo", repo).put("jobId", jobId)
+                .put("jobJson", jobJson).put("stepIndex", stepIndex).build());
         return fragment;
     }
 
     @Override
-    public void showLog(ArrayList<String> lines) {
-        adapter.setData(lines);
+    public void showLog(ArrayList<LogLine> lines) {
+        tops = lines;
+        rebuild();
+    }
+
+    private void rebuild() {
+        ArrayList<LogLine> flat = new ArrayList<>();
+        for (LogLine line : tops) {
+            flat.add(line);
+            if (line.isGroup() && !line.isCollapsed()) flat.addAll(line.getChildren());
+        }
+        adapter.setData(flat);
         postNotifyDataSetChanged();
+    }
+
+    @Override
+    public void onItemClick(int position, @NonNull View view) {
+        super.onItemClick(position, view);
+        LogLine line = adapter.getData().get(position);
+        if (line.isGroup()) {
+            line.setCollapsed(!line.isCollapsed());
+            rebuild();
+        }
     }
 
     @Override

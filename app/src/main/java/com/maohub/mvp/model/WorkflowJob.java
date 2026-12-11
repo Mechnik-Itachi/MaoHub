@@ -25,11 +25,22 @@ public class WorkflowJob {
 
     public static class Step {
         private int number;
+        @SerializedName("started_at") private Date startedAt;
+        @SerializedName("completed_at") private Date completedAt;
         private String name;
         private String status;
         private String conclusion;
 
+        public static Step of(String name) {
+            Step step = new Step();
+            step.name = name;
+            step.status = "completed";
+            return step;
+        }
+
         public int getNumber() { return number; }
+        public Date getStartedAt() { return startedAt; }
+        public Date getCompletedAt() { return completedAt; }
         public String getName() { return name; }
         public String getStatus() { return status; }
         public String getConclusion() { return conclusion; }
