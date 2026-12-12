@@ -10,10 +10,12 @@ import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IActionsContract;
+import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.presenter.ActionsPresenter;
 import com.maohub.ui.adapter.WorkflowRunAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
+import com.maohub.ui.widget.WorkflowsSheet;
 import com.maohub.util.AppOpener;
 import com.maohub.util.BundleHelper;
 
@@ -46,7 +48,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
 
     @Override
     protected int getLayoutId() {
-        return R.layout.fragment_list;
+        return R.layout.fragment_actions;
     }
 
     @Override
@@ -85,5 +87,21 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         super.onItemClick(position, view);
         WorkflowRun run = adapter.getData().get(position);
         RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run);
+    }
+
+    @Override
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        view.findViewById(R.id.workflows_fab).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                mPresenter.loadWorkflows();
+            }
+        });
+    }
+
+    @Override
+    public void showWorkflows(ArrayList<Workflow> workflows) {
+        new WorkflowsSheet(getActivity(), workflows).show();
     }
 }
