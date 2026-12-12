@@ -1,21 +1,30 @@
 package com.maohub.ui.adapter;
 
 import android.content.Context;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatImageView;
+import android.text.format.Formatter;;
 import android.view.View;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
+
+import com.maohub.databinding.LayoutItemAnnotationBinding;
+import com.maohub.databinding.LayoutItemArtifactBinding;
+import com.maohub.databinding.LayoutItemJobBinding;
+import com.maohub.databinding.LayoutRunHeaderBinding;
+import com.maohub.databinding.LayoutSectionTitleBinding;
+import com.maohub.mvp.model.Artifact;
+import com.maohub.mvp.model.CheckAnnotation;
+import com.maohub.mvp.model.WorkflowJob;
+import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.R;
 import com.maohub.ui.adapter.base.BaseAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.util.StringUtils;
-import javax.inject.Inject;
-import com.maohub.mvp.model.WorkflowJob;
-import com.maohub.databinding.LayoutRunHeaderBinding;
-import com.maohub.databinding.LayoutItemJobBinding;
-import com.maohub.mvp.model.WorkflowRun;
+
+import java.util.ArrayList;
 import java.util.Date;
+import javax.inject.Inject;
 
 public class JobsAdapter extends BaseAdapter<BaseViewHolder, WorkflowJob> {
 
@@ -28,6 +37,40 @@ public class JobsAdapter extends BaseAdapter<BaseViewHolder, WorkflowJob> {
     private static final int COLOR_NEUTRAL = 0xFF8B949E;
 
     private WorkflowRun run;
+    
+    private static final int TYPE_SECTION = 2;
+    private static final int TYPE_ANNOTATION = 3;
+    private static final int TYPE_ARTIFACT = 4;
+
+    private ArrayList<CheckAnnotation> annotations = new ArrayList<>();
+    private ArrayList<Artifact> artifacts = new ArrayList<>();
+    private OnArtifactClickListener artifactListener;
+
+    public interface OnArtifactClickListener {
+        void onArtifactClick(Artifact artifact);
+    }
+
+    public void setAnnotations(ArrayList<CheckAnnotation> list) {
+        annotations = list == null ? new ArrayList<CheckAnnotation>() : list;
+    }
+
+    public void setArtifacts(ArrayList<Artifact> list) {
+        artifacts = list == null ? new ArrayList<Artifact>() : list;
+    }
+
+    public void setArtifactListener(OnArtifactClickListener listener) {
+        artifactListener = listener;
+    }
+
+    public WorkflowJob getJobAt(int position) {
+        return getItemViewType(position) == TYPE_JOB ? data.get(position - headerCount()) : null;
+    }
+
+    private int headerCount() { return run != null ? 1 : 0; }
+    private int annStart() { return headerCount() + super.getItemCount(); }
+    private int annCount() { return annotations.isEmpty() ? 0 : 1 + annotations.size(); }
+    private int artStart() { return annStart() + annCount(); }
+    private int artCount() { return artifacts.isEmpty() ? 0 : 1 + artifacts.size(); }
 
     @Inject
     public JobsAdapter(Context context, BaseFragment fragment) {
@@ -40,31 +83,57 @@ public class JobsAdapter extends BaseAdapter<BaseViewHolder, WorkflowJob> {
 
     @Override
     public int getItemCount() {
-        return run == null ? super.getItemCount() : super.getItemCount() + 1;
+        return artStart() + artCount();
     }
 
     @Override
     public int getItemViewType(int position) {
-        return run != null && position == 0 ? TYPE_HEADER : TYPE_JOB;
+        if (run != null && position == 0) return TYPE_HEADER;
+        if (position < annStart()) return TYPE_JOB;
+        if (position < artStart()) return position == annStart() ? TYPE_SECTION : TYPE_ANNOTATION;
+        return position == artStart() ? TYPE_SECTION : TYPE_ARTIFACT;
     }
 
     @Override
     protected int getLayoutId(int viewType) {
-        return viewType == TYPE_HEADER ? R.layout.layout_run_header : R.layout.layout_item_job;
+        switch (viewType) {
+            case TYPE_HEADER: return R.layout.layout_run_header;
+            case TYPE_SECTION: return R.layout.layout_section_title;
+            case TYPE_ANNOTATION: return R.layout.layout_item_annotation;
+            case TYPE_ARTIFACT: return R.layout.layout_item_artifact;
+            default: return R.layout.layout_item_job;
+        }
     }
 
     @Override
     protected BaseViewHolder getViewHolder(View itemView, int viewType) {
-        return viewType == TYPE_HEADER ? new HeaderHolder(itemView) : new JobHolder(itemView);
+        switch (viewType) {
+            case TYPE_HEADER: return new HeaderHolder(itemView);
+            case TYPE_SECTION: return new SectionHolder(itemView);
+            case TYPE_ANNOTATION: return new AnnotationHolder(itemView);
+            case TYPE_ARTIFACT: return new ArtifactHolder(itemView);
+            default: return new JobHolder(itemView);
+        }
     }
 
     @Override
     public void onBindViewHolder(@NonNull BaseViewHolder holder, int position) {
         super.onBindViewHolder(holder, position);
-        if (holder instanceof HeaderHolder) {
+        int type = getItemViewType(position);
+        if (type == TYPE_HEADER) {
             bindHeader(((HeaderHolder) holder).binding);
+        } else if (type == TYPE_JOB) {
+            bindJob(((JobHolder) holder).binding, data.get(position - headerCount()));
+        } else if (type == TYPE_SECTION) {
+            boolean isAnnotations = position == annStart() && annCount() > 0;
+            ((SectionHolder) holder).binding.sectionTitle.setText(
+                    isAnnotations ? R.string.annotations_title : R.string.artifacts_title);
+        } else if (type == TYPE_ANNOTATION) {
+            bindAnnotation(((AnnotationHolder) holder).binding,
+                    annotations.get(position - annStart() - 1));
         } else {
-            bindJob(((JobHolder) holder).binding, data.get(run != null ? position - 1 : position));
+            bindArtifact(((ArtifactHolder) holder).binding,
+                    artifacts.get(position - artStart() - 1));
         }
     }
 
@@ -100,6 +169,37 @@ public class JobsAdapter extends BaseAdapter<BaseViewHolder, WorkflowJob> {
         if (!time.isEmpty()) info += " \u00B7 " + time;
         b.jobInfo.setText(info);
         b.jobIcon.setColorFilter(statusColor(job.getStatus(), job.getConclusion()));
+    }
+
+    private void bindAnnotation(LayoutItemAnnotationBinding b, CheckAnnotation a) {
+        String level = a.getLevel();
+        int color = "failure".equals(level) ? COLOR_FAILURE
+                : "warning".equals(level) ? COLOR_PENDING : COLOR_NEUTRAL;
+        b.annotationIcon.setText("failure".equals(level) ? "\u2717"
+                : "warning".equals(level) ? "\u26A0" : "\u2139");
+        b.annotationIcon.setTextColor(color);
+        b.annotationJob.setText(a.getJobName());
+        b.annotationMessage.setText(StringUtils.isBlank(a.getMessage()) ? a.getTitle() : a.getMessage());
+        String path = a.getPath();
+        boolean hasPath = !StringUtils.isBlank(path) && !".github".equals(path);
+        b.annotationPath.setVisibility(hasPath ? View.VISIBLE : View.GONE);
+        if (hasPath) {
+            b.annotationPath.setText(a.getStartLine() > 0 ? path + ":" + a.getStartLine() : path);
+        }
+    }
+
+    private void bindArtifact(LayoutItemArtifactBinding b, final Artifact artifact) {
+        b.artifactName.setText(artifact.getName());
+        String info = Formatter.formatShortFileSize(context, artifact.getSizeInBytes());
+        if (artifact.isExpired()) info += " \u00B7 " + context.getString(R.string.artifact_expired);
+        b.artifactInfo.setText(info);
+        b.artifactDownload.setVisibility(artifact.isExpired() ? View.GONE : View.VISIBLE);
+        b.artifactDownload.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (artifactListener != null) artifactListener.onArtifactClick(artifact);
+            }
+        });
     }
 
     private String jobsSummary() {
@@ -191,6 +291,36 @@ public class JobsAdapter extends BaseAdapter<BaseViewHolder, WorkflowJob> {
         public JobHolder(@NonNull View itemView) {
             super(itemView);
             binding = LayoutItemJobBinding.bind(itemView);
+        }
+    }
+    
+    class SectionHolder extends BaseViewHolder {
+
+        LayoutSectionTitleBinding binding;
+
+        public SectionHolder(@NonNull View itemView) {
+            super(itemView);
+            binding = LayoutSectionTitleBinding.bind(itemView);
+        }
+    }
+
+    class AnnotationHolder extends BaseViewHolder {
+
+        LayoutItemAnnotationBinding binding;
+
+        public AnnotationHolder(@NonNull View itemView) {
+            super(itemView);
+            binding = LayoutItemAnnotationBinding.bind(itemView);
+        }
+    }
+
+    class ArtifactHolder extends BaseViewHolder {
+
+        LayoutItemArtifactBinding binding;
+
+        public ArtifactHolder(@NonNull View itemView) {
+            super(itemView);
+            binding = LayoutItemArtifactBinding.bind(itemView);
         }
     }
 }
