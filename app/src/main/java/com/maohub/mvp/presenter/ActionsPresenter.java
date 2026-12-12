@@ -6,6 +6,7 @@ import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.http.error.HttpPageNoFoundError;
 import com.maohub.mvp.contract.IActionsContract;
+import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowDispatchRequest;
 import com.maohub.mvp.model.WorkflowRun;
@@ -137,5 +138,27 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
                         new WorkflowDispatchRequest(ref));
             }
         }, httpObserver);
+    }
+    
+    @Override
+    public void prepareRun(final Workflow workflow) {
+        HttpObserver<ArrayList<Branch>> httpObserver = new HttpObserver<ArrayList<Branch>>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ArrayList<Branch>> response) {
+                ArrayList<Branch> list = response.body();
+                mView.showRunDialog(workflow, list == null ? new ArrayList<Branch>() : list);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ArrayList<Branch>>() {
+            @Override
+            public Observable<Response<ArrayList<Branch>>> createObservable(boolean forceNetWork) {
+                return getRepoService().getBranches(user, repo);
+            }
+        }, httpObserver, false);
     }
 }
