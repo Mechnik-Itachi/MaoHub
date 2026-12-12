@@ -5,6 +5,9 @@ import com.maohub.dao.DaoSession;
 import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.mvp.contract.IJobsContract;
+import com.maohub.mvp.model.Artifact;
+import com.maohub.mvp.model.ArtifactsResponse;
+import com.maohub.mvp.model.CheckAnnotation;
 import com.maohub.mvp.model.WorkflowJob;
 import com.maohub.mvp.model.WorkflowJobsResponse;
 import com.maohub.mvp.presenter.base.BasePagerPresenter;
@@ -50,7 +53,11 @@ public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
             public void onSuccess(HttpResponse<WorkflowJobsResponse> response) {
                 mView.hideLoading();
                 ArrayList<WorkflowJob> jobs = response.body().getJobs();
-                mView.showJobs(jobs == null ? new ArrayList<WorkflowJob>() : jobs);
+                final ArrayList<WorkflowJob> list =
+                        jobs == null ? new ArrayList<WorkflowJob>() : jobs;
+                mView.showJobs(list);
+                loadArtifacts();
+                loadAnnotations(list, 0, new ArrayList<CheckAnnotation>());
             }
         };
         generalRxHttpExecute(new IObservableCreator<WorkflowJobsResponse>() {
@@ -98,6 +105,84 @@ public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
             @Override
             public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
                 return observable;
+            }
+        }, httpObserver);
+    }
+    
+    private void loadArtifacts() {
+        HttpObserver<ArtifactsResponse> httpObserver = new HttpObserver<ArtifactsResponse>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showArtifacts(new ArrayList<Artifact>());
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ArtifactsResponse> response) {
+                ArrayList<Artifact> list = response.body().getArtifacts();
+                mView.showArtifacts(list == null ? new ArrayList<Artifact>() : list);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ArtifactsResponse>() {
+            @Override
+            public Observable<Response<ArtifactsResponse>> createObservable(boolean forceNetWork) {
+                return getActionsService().getRunArtifacts(forceNetWork, user, repo, runId, 100);
+            }
+        }, httpObserver, false);
+    }
+
+    private void loadAnnotations(final ArrayList<WorkflowJob> jobs, final int index,
+                                 final ArrayList<CheckAnnotation> acc) {
+        if (index >= jobs.size()) {
+            mView.showAnnotations(acc);
+            return;
+        }
+        final WorkflowJob job = jobs.get(index);
+        HttpObserver<ArrayList<CheckAnnotation>> httpObserver =
+                new HttpObserver<ArrayList<CheckAnnotation>>() {
+            @Override
+            public void onError(Throwable error) {
+                loadAnnotations(jobs, index + 1, acc);
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ArrayList<CheckAnnotation>> response) {
+                ArrayList<CheckAnnotation> list = response.body();
+                if (list != null) {
+                    for (CheckAnnotation annotation : list) {
+                        annotation.setJobName(job.getName());
+                        acc.add(annotation);
+                    }
+                }
+                loadAnnotations(jobs, index + 1, acc);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ArrayList<CheckAnnotation>>() {
+            @Override
+            public Observable<Response<ArrayList<CheckAnnotation>>> createObservable(boolean forceNetWork) {
+                return getActionsService().getJobAnnotations(forceNetWork, user, repo, job.getId());
+            }
+        }, httpObserver, false);
+    }
+
+    @Override
+    public void downloadArtifact(final Artifact artifact) {
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                String url = response.getOriResponse().raw().request().url().toString();
+                response.body().close();
+                mView.onArtifactUrl(url, artifact.getName() + ".zip");
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getActionsService().getArtifactZip(user, repo, artifact.getId());
             }
         }, httpObserver);
     }
