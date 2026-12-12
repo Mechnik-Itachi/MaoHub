@@ -1,6 +1,8 @@
 package com.maohub.ui.fragment;
 
+import android.app.Activity;
 import android.content.DialogInterface;
+import android.content.Intent;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.view.View;
@@ -11,8 +13,9 @@ import android.widget.Spinner;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 
+import com.afollestad.materialdialogs.MaterialDialog;
+
 import com.maohub.R;
-import com.maohub.ui.activity.RunActivity;
 import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
@@ -23,6 +26,8 @@ import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.presenter.ActionsPresenter;
+import com.maohub.ui.activity.CodeEditorActivity;
+import com.maohub.ui.activity.RunActivity;
 import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.WorkflowRunAdapter;
@@ -155,6 +160,11 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
                         })
                         .show();
             }
+            
+            @Override
+            public void onNewWorkflow() {
+                askNewWorkflowName();
+            }
         }).show();
     }
 
@@ -196,6 +206,65 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
                 })
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
+    }
+
+    private static final int NEW_WORKFLOW_REQUEST_CODE = 104;
+    private String newWorkflowPath;
+
+    private void askNewWorkflowName() {
+        new MaterialDialog.Builder(getActivity())
+                .title(R.string.workflow_new)
+                .input(getString(R.string.workflow_file_name_hint), "", false,
+                        (dialog, input) -> {
+                            String name = input.toString().trim();
+                            if (name.isEmpty() || name.contains("/")) {
+                                showWarningToast(getString(R.string.workflow_file_name_hint));
+                                return;
+                            }
+                            if (!name.endsWith(".yml") && !name.endsWith(".yaml")) name += ".yml";
+                            newWorkflowPath = ".github/workflows/" + name;
+                            startActivityForResult(CodeEditorActivity.createIntent(getActivity(),
+                                    R.string.new_file, workflowTemplate(name), null),
+                                    NEW_WORKFLOW_REQUEST_CODE);
+                        })
+                .positiveText(android.R.string.ok)
+                .negativeText(android.R.string.cancel)
+                .show();
+    }
+
+    private String workflowTemplate(String fileName) {
+        String title = fileName.substring(0, fileName.lastIndexOf('.'));
+        return "name: " + title + "\n"
+                + "on:\n"
+                + "  workflow_dispatch:\n\n"
+                + "jobs:\n"
+                + "  build:\n"
+                + "    runs-on: ubuntu-latest\n"
+                + "    steps:\n"
+                + "      - uses: actions/checkout@v4\n"
+                + "      - run: echo \"Hello\"\n";
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (requestCode != NEW_WORKFLOW_REQUEST_CODE
+                || resultCode != Activity.RESULT_OK || data == null) return;
+        final String text = data.getStringExtra("text");
+        final String path = newWorkflowPath;
+        new MaterialDialog.Builder(getActivity())
+                .title(R.string.commit_message)
+                .input(getString(R.string.commit_message), "Create " + path, false,
+                        (dialog, input) -> mPresenter.createWorkflowFile(
+                                path, text, input.toString(), branchName))
+                .positiveText(android.R.string.ok)
+                .negativeText(android.R.string.cancel)
+                .show();
+    }
+
+    @Override
+    public void onWorkflowFileCreated() {
+        showSuccessToast(getString(R.string.file_created));
     }
 
     @Override
