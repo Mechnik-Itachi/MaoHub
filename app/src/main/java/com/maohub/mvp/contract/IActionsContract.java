@@ -3,6 +3,7 @@ package com.maohub.mvp.contract;
 import com.maohub.mvp.contract.base.IBaseContract;
 import com.maohub.mvp.contract.base.IBaseListContract;
 import com.maohub.mvp.contract.base.IBasePagerContract;
+import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowRun;
@@ -15,7 +16,8 @@ public interface IActionsContract {
         void showWorkflowRuns(ArrayList<WorkflowRun> runs);
         void showWorkflows(ArrayList<Workflow> workflows);
         void onWorkflowDispatched();
-        void showRunDialog(Workflow workflow, ArrayList<Branch> branches);   // в View
+        void showRunDialog(Workflow workflow, ArrayList<Branch> branches);
+        void showWorkflowFile(FileModel file);
     }
 
     interface Presenter extends IBasePagerContract.Presenter<IActionsContract.View> {
@@ -23,6 +25,7 @@ public interface IActionsContract {
         void loadWorkflows();
         void runWorkflow(long workflowId, String ref);
         void prepareRun(Workflow workflow);
+        void openWorkflowFile(Workflow workflow, String ref);
     }
 
 }
