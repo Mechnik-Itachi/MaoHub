@@ -3,6 +3,9 @@ package com.maohub.ui.fragment;
 import android.content.DialogInterface;
 import android.os.Bundle;
 import android.view.View;
+import android.widget.ArrayAdapter;
+import android.widget.FrameLayout;
+import android.widget.Spinner;
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 
@@ -133,21 +136,42 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void showWorkflows(ArrayList<Workflow> workflows) {
         new WorkflowsSheet(getActivity(), workflows, new WorkflowsSheet.Listener() {
             @Override
-            public void onWorkflowClick(final Workflow workflow) {
-                new AlertDialog.Builder(getActivity())
-                        .setMessage(getString(R.string.workflow_run_confirm,
-                                workflow.getName(), branchName))
-                        .setPositiveButton(R.string.workflow_run,
-                                new DialogInterface.OnClickListener() {
-                                    @Override
-                                    public void onClick(DialogInterface dialog, int which) {
-                                        mPresenter.runWorkflow(workflow.getId(), branchName);
-                                    }
-                                })
-                        .setNegativeButton(android.R.string.cancel, null)
-                        .show();
+            public void onWorkflowClick(Workflow workflow) {
+                mPresenter.prepareRun(workflow);
             }
         }).show();
+    }
+
+    @Override
+    public void showRunDialog(final Workflow workflow, ArrayList<Branch> branches) {
+        ArrayList<String> names = new ArrayList<>();
+        for (Branch branch : branches) names.add(branch.getName());
+        if (branchName != null && !names.contains(branchName)) names.add(0, branchName);
+
+        final Spinner spinner = new Spinner(getActivity());
+        spinner.setAdapter(new ArrayAdapter<>(getActivity(),
+                android.R.layout.simple_spinner_dropdown_item, names));
+        int index = names.indexOf(branchName);
+        if (index >= 0) spinner.setSelection(index);
+
+        int pad = (int) (24 * getResources().getDisplayMetrics().density);
+        FrameLayout container = new FrameLayout(getActivity());
+        container.setPadding(pad, pad / 2, pad, 0);
+        container.addView(spinner);
+
+        new AlertDialog.Builder(getActivity())
+                .setTitle(workflow.getName())
+                .setMessage(R.string.workflow_run_from)
+                .setView(container)
+                .setPositiveButton(R.string.workflow_run, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        String ref = (String) spinner.getSelectedItem();
+                        if (ref != null) mPresenter.runWorkflow(workflow.getId(), ref);
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
     }
 
     @Override
