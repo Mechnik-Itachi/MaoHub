@@ -18,6 +18,16 @@
         android:textColor="?android:textColorPrimary"/>
 
     <TextView
+        android:id="@+id/workflows_new"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="?android:attr/selectableItemBackground"
+        android:padding="@dimen/spacing_normal"
+        android:text="@string/workflow_new"
+        android:textSize="@dimen/text_normal"
+        android:textColor="?colorAccent"/>
+
+    <TextView
         android:id="@+id/workflows_empty"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
