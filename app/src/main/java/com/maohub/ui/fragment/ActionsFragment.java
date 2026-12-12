@@ -48,7 +48,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
 
     @Override
     protected int getLayoutId() {
-        return R.layout.fragment_actions;
+        return R.layout.fragment_list;
     }
 
     @Override
@@ -80,6 +80,16 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void onFragmentShowed() {
         super.onFragmentShowed();
         if (mPresenter != null) mPresenter.prepareLoadData();
+        View fab = getActivity() == null ? null : getActivity().findViewById(R.id.workflows_fab);
+        if (fab != null) {
+            fab.setVisibility(View.VISIBLE);
+            fab.setOnClickListener(new View.OnClickListener() {
+                @Override
+                public void onClick(View v) {
+                    mPresenter.loadWorkflows();
+                }
+            });
+        }
     }
 
     @Override
@@ -90,18 +100,14 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     }
 
     @Override
-    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
-        super.onViewCreated(view, savedInstanceState);
-        view.findViewById(R.id.workflows_fab).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                mPresenter.loadWorkflows();
-            }
-        });
+    public void showWorkflows(ArrayList<Workflow> workflows) {
+        new WorkflowsSheet(getActivity(), workflows).show();
     }
 
     @Override
-    public void showWorkflows(ArrayList<Workflow> workflows) {
-        new WorkflowsSheet(getActivity(), workflows).show();
+    public void onFragmentHided() {
+        super.onFragmentHided();
+        View fab = getActivity() == null ? null : getActivity().findViewById(R.id.workflows_fab);
+        if (fab != null) fab.setVisibility(View.GONE);
     }
 }
