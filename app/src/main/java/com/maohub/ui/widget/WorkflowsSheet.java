@@ -20,6 +20,7 @@ public class WorkflowsSheet extends BottomSheetDialog {
 
     public interface Listener {
         void onWorkflowClick(Workflow workflow);
+        void onNewWorkflow();
     }
     
         public WorkflowsSheet(@NonNull Context context, @NonNull ArrayList<Workflow> workflows,
@@ -36,7 +37,18 @@ public class WorkflowsSheet extends BottomSheetDialog {
                 dismiss();
                 listener.onWorkflowClick(workflow);
             }
+            
+            @Override
+            public void onNewWorkflow() {
+            }
         }));
+        view.findViewById(R.id.workflows_new).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dismiss();
+                listener.onNewWorkflow();
+            }
+        });
         setContentView(view);
         }
 
