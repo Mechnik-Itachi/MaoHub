@@ -521,4 +521,8 @@
     <string name="workflow_edit">Edit file</string>
     <string name="workflow_new">New workflow</string>
     <string name="workflow_file_name_hint">File name, e.g. build.yml</string>
+    <string name="annotations_title">Annotations</string>
+    <string name="artifacts_title">Artifacts</string>
+    <string name="artifact_download">Download</string>
+    <string name="artifact_expired">expired</string>
 </resources>
