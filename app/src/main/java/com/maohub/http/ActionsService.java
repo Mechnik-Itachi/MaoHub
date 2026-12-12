@@ -8,10 +8,13 @@ import com.maohub.mvp.model.WorkflowJobsResponse;
 import okhttp3.ResponseBody;
 
 import retrofit2.Response;
+import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
 import retrofit2.http.Path;
+import retrofit2.http.POST;
 import retrofit2.http.Query;
+
 import rx.Observable;
 
 /**
@@ -43,6 +46,27 @@ public interface ActionsService {
             @Path("owner") String owner,
             @Path("repo") String repo,
             @Path("job_id") long jobId
+    );
+
+        @NonNull @POST("repos/{owner}/{repo}/actions/runs/{run_id}/rerun")
+    Observable<Response<ResponseBody>> rerunRun(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("run_id") long runId
+    );
+
+    @NonNull @POST("repos/{owner}/{repo}/actions/runs/{run_id}/cancel")
+    Observable<Response<ResponseBody>> cancelRun(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("run_id") long runId
+    );
+
+    @NonNull @DELETE("repos/{owner}/{repo}/actions/runs/{run_id}")
+    Observable<Response<ResponseBody>> deleteRun(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("run_id") long runId
     );
 
 }
