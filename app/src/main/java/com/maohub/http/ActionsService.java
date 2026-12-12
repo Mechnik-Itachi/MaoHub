@@ -2,6 +2,7 @@ package com.maohub.http;
 
 import androidx.annotation.NonNull;
 
+import com.maohub.mvp.model.WorkflowDispatchRequest;
 import com.maohub.mvp.model.WorkflowsResponse;
 import com.maohub.mvp.model.WorkflowRunsResponse;
 import com.maohub.mvp.model.WorkflowJobsResponse;
@@ -9,6 +10,7 @@ import com.maohub.mvp.model.WorkflowJobsResponse;
 import okhttp3.ResponseBody;
 
 import retrofit2.Response;
+import retrofit2.http.Body;
 import retrofit2.http.DELETE;
 import retrofit2.http.GET;
 import retrofit2.http.Header;
@@ -76,6 +78,14 @@ public interface ActionsService {
             @Path("owner") String owner,
             @Path("repo") String repo,
             @Query("per_page") int perPage
+    );
+
+    @NonNull @POST("repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches")
+    Observable<Response<ResponseBody>> dispatchWorkflow(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("workflow_id") long workflowId,
+            @Body WorkflowDispatchRequest body
     );
 
 }
