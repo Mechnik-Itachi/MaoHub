@@ -487,4 +487,5 @@
     <string name="workflow_run_confirm">Запустить %1$s на ветке %2$s?</string>
     <string name="workflow_run">Запустить</string>
     <string name="workflow_dispatched">Workflow запущен</string>
+    <string name="workflow_run_from">Запустить с ветки</string>
 </resources>
