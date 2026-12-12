@@ -1,5 +1,7 @@
 package com.maohub.mvp.presenter;
 
+import android.net.Uri;
+
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.maohub.dao.DaoSession;
 import com.maohub.http.core.HttpObserver;
@@ -7,6 +9,7 @@ import com.maohub.http.core.HttpResponse;
 import com.maohub.http.error.HttpPageNoFoundError;
 import com.maohub.mvp.contract.IActionsContract;
 import com.maohub.mvp.model.Branch;
+import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowDispatchRequest;
 import com.maohub.mvp.model.WorkflowRun;
@@ -138,6 +141,28 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
                         new WorkflowDispatchRequest(ref));
             }
         }, httpObserver);
+    }
+    
+    @Override
+    public void openWorkflowFile(final Workflow workflow, final String ref) {
+        HttpObserver<FileModel> httpObserver = new HttpObserver<FileModel>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<FileModel> response) {
+                mView.showWorkflowFile(response.body());
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<FileModel>() {
+            @Override
+            public Observable<Response<FileModel>> createObservable(boolean forceNetWork) {
+                return getActionsService().getWorkflowFile(forceNetWork, user, repo,
+                        Uri.encode(workflow.getPath(), "/"), ref);
+            }
+        }, httpObserver, false);
     }
     
     @Override
