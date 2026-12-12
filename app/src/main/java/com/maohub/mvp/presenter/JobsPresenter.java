@@ -175,7 +175,13 @@ public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
             @Override
             public void onSuccess(HttpResponse<ResponseBody> response) {
                 String url = response.getOriResponse().raw().request().url().toString();
-                response.body().close();
+                final ResponseBody body = response.body();
+                new Thread(new Runnable() {
+                    @Override
+                    public void run() {
+                        body.close();
+                    }
+                }).start();
                 mView.onArtifactUrl(url, artifact.getName() + ".zip");
             }
         };
