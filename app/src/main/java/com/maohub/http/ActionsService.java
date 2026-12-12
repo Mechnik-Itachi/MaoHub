@@ -2,6 +2,7 @@ package com.maohub.http;
 
 import androidx.annotation.NonNull;
 
+import com.maohub.mvp.model.WorkflowsResponse;
 import com.maohub.mvp.model.WorkflowRunsResponse;
 import com.maohub.mvp.model.WorkflowJobsResponse;
 
@@ -67,6 +68,14 @@ public interface ActionsService {
             @Path("owner") String owner,
             @Path("repo") String repo,
             @Path("run_id") long runId
+    );
+
+    @NonNull @GET("repos/{owner}/{repo}/actions/workflows")
+    Observable<Response<WorkflowsResponse>> getWorkflows(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Query("per_page") int perPage
     );
 
 }
