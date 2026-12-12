@@ -519,4 +519,6 @@
     <string name="workflow_dispatched">Workflow started</string>
 	<string name="workflow_run_from">Use workflow from</string>
     <string name="workflow_edit">Edit file</string>
+    <string name="workflow_new">New workflow</string>
+    <string name="workflow_file_name_hint">File name, e.g. build.yml</string>
 </resources>
