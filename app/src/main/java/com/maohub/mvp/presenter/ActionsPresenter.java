@@ -6,8 +6,10 @@ import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.http.error.HttpPageNoFoundError;
 import com.maohub.mvp.contract.IActionsContract;
+import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.model.WorkflowRunsResponse;
+import com.maohub.mvp.model.WorkflowsResponse;
 import com.maohub.mvp.presenter.base.BasePagerPresenter;
 import com.maohub.util.StringUtils;
 
@@ -88,5 +90,27 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
 
     public String getRepo() {
         return repo;
+    }
+
+    @Override
+    public void loadWorkflows() {
+        HttpObserver<WorkflowsResponse> httpObserver = new HttpObserver<WorkflowsResponse>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<WorkflowsResponse> response) {
+                ArrayList<Workflow> list = response.body().getWorkflows();
+                mView.showWorkflows(list == null ? new ArrayList<Workflow>() : list);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<WorkflowsResponse>() {
+            @Override
+            public Observable<Response<WorkflowsResponse>> createObservable(boolean forceNetWork) {
+                return getActionsService().getWorkflows(forceNetWork, user, repo, 100);
+            }
+        }, httpObserver, false);
     }
 }
