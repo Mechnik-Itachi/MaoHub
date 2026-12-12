@@ -7,6 +7,7 @@ import com.maohub.http.core.HttpResponse;
 import com.maohub.http.error.HttpPageNoFoundError;
 import com.maohub.mvp.contract.IActionsContract;
 import com.maohub.mvp.model.Workflow;
+import com.maohub.mvp.model.WorkflowDispatchRequest;
 import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.model.WorkflowRunsResponse;
 import com.maohub.mvp.model.WorkflowsResponse;
@@ -16,6 +17,8 @@ import com.maohub.util.StringUtils;
 import java.util.ArrayList;
 
 import javax.inject.Inject;
+
+import okhttp3.ResponseBody;
 
 import retrofit2.Response;
 import rx.Observable;
@@ -112,5 +115,27 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
                 return getActionsService().getWorkflows(forceNetWork, user, repo, 100);
             }
         }, httpObserver, false);
+    }
+
+    @Override
+    public void runWorkflow(final long workflowId, final String ref) {
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.onWorkflowDispatched();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getActionsService().dispatchWorkflow(user, repo, workflowId,
+                        new WorkflowDispatchRequest(ref));
+            }
+        }, httpObserver);
     }
 }
