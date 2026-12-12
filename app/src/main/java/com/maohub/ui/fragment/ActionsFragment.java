@@ -18,11 +18,13 @@ import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IActionsContract;
 import com.maohub.mvp.model.Branch;
+import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.presenter.ActionsPresenter;
 import com.maohub.ui.activity.RepositoryActivity;
+import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.WorkflowRunAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.ui.widget.WorkflowsSheet;
@@ -138,10 +140,27 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void showWorkflows(ArrayList<Workflow> workflows) {
         new WorkflowsSheet(getActivity(), workflows, new WorkflowsSheet.Listener() {
             @Override
-            public void onWorkflowClick(Workflow workflow) {
-                mPresenter.prepareRun(workflow);
+            public void onWorkflowClick(final Workflow workflow) {
+                new AlertDialog.Builder(getActivity())
+                        .setTitle(workflow.getName())
+                        .setItems(new CharSequence[]{
+                                getString(R.string.workflow_run),
+                                getString(R.string.workflow_edit)
+                        }, new DialogInterface.OnClickListener() {
+                            @Override
+                            public void onClick(DialogInterface dialog, int which) {
+                                if (which == 0) mPresenter.prepareRun(workflow);
+                                else mPresenter.openWorkflowFile(workflow, branchName);
+                            }
+                        })
+                        .show();
             }
         }).show();
+    }
+
+	@Override
+    public void showWorkflowFile(FileModel file) {
+        ViewerActivity.show(getActivity(), file, mPresenter.getRepo());
     }
 
     @Override
