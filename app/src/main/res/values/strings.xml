@@ -504,4 +504,12 @@
     <string name="upload_files">Upload files</string>
     <string name="upload_success">Files uploaded</string>
     <string name="upload_too_large">File is too large (max 5 MB)</string>
+
+    <string name="run_rerun">Re-run</string>
+    <string name="run_cancel">Cancel run</string>
+    <string name="run_delete">Delete run</string>
+    <string name="run_cancel_confirm">Cancel this run?</string>
+    <string name="run_delete_confirm">Delete this run and its logs?</string>
+    <string name="run_rerun_started">Re-run started</string>
+    <string name="run_cancel_requested">Cancel requested</string>
 </resources>
