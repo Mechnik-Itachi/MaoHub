@@ -35,7 +35,8 @@ public class StepsPresenter extends BasePagerPresenter<IStepsContract.View>
     @Override
     public void loadSteps() {
         WorkflowJob job = new Gson().fromJson(jobJson, WorkflowJob.class);
-        mView.showSteps(job == null ? null : job.getSteps());
+            mView.hideLoading();
+            mView.showSteps(job == null ? null : job.getSteps());
     }
 
     public String getUser() { return user; }
