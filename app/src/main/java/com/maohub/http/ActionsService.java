@@ -2,11 +2,15 @@ package com.maohub.http;
 
 import androidx.annotation.NonNull;
 
+import com.maohub.mvp.model.ArtifactsResponse;
+import com.maohub.mvp.model.CheckAnnotation;
 import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.WorkflowDispatchRequest;
 import com.maohub.mvp.model.WorkflowsResponse;
 import com.maohub.mvp.model.WorkflowRunsResponse;
 import com.maohub.mvp.model.WorkflowJobsResponse;
+
+import java.util.ArrayList;
 
 import okhttp3.ResponseBody;
 
@@ -18,6 +22,7 @@ import retrofit2.http.Header;
 import retrofit2.http.Path;
 import retrofit2.http.POST;
 import retrofit2.http.Query;
+import retrofit2.http.Streaming;
 
 import rx.Observable;
 
@@ -96,6 +101,31 @@ public interface ActionsService {
             @Path("repo") String repo,
             @Path(value = "path", encoded = true) String path,
             @Query("ref") String ref
+    );
+
+	@NonNull @GET("repos/{owner}/{repo}/actions/runs/{run_id}/artifacts")
+    Observable<Response<ArtifactsResponse>> getRunArtifacts(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("run_id") long runId,
+            @Query("per_page") int perPage
+    );
+
+    @NonNull @GET("repos/{owner}/{repo}/check-runs/{job_id}/annotations")
+    Observable<Response<ArrayList<CheckAnnotation>>> getJobAnnotations(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("job_id") long jobId
+    );
+
+    @Streaming
+    @NonNull @GET("repos/{owner}/{repo}/actions/artifacts/{artifact_id}/zip")
+    Observable<Response<ResponseBody>> getArtifactZip(
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("artifact_id") long artifactId
     );
 
 }
