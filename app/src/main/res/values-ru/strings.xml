@@ -491,4 +491,8 @@
     <string name="workflow_edit">Редактировать файл</string>
     <string name="workflow_new">Новый workflow</string>
     <string name="workflow_file_name_hint">Имя файла, например build.yml</string>
+    <string name="annotations_title">Аннотации</string>
+    <string name="artifacts_title">Артефакты</string>
+    <string name="artifact_download">Скачать</string>
+    <string name="artifact_expired">истёк срок</string>
 </resources>
