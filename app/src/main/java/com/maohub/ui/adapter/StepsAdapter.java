@@ -1,18 +1,21 @@
 package com.maohub.ui.adapter;
 
-import com.maohub.databinding.LayoutItemWorkflowRunBinding;
 import android.content.Context;
-import androidx.annotation.NonNull;
-import androidx.appcompat.widget.AppCompatImageView;
 import android.view.View;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.appcompat.widget.AppCompatImageView;
+
 import com.maohub.R;
+import com.maohub.mvp.model.WorkflowJob;
 import com.maohub.ui.adapter.base.BaseAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.util.StringUtils;
+
+import com.maohub.databinding.LayoutItemStepBinding;
+
 import javax.inject.Inject;
-import com.maohub.mvp.model.WorkflowJob;
 
 public class StepsAdapter extends BaseAdapter<StepsAdapter.ViewHolder, WorkflowJob.Step> {
 
