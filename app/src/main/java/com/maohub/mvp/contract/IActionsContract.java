@@ -13,11 +13,13 @@ public interface IActionsContract {
     interface View extends IBaseContract.View, IBasePagerContract.View, IBaseListContract.View {
         void showWorkflowRuns(ArrayList<WorkflowRun> runs);
         void showWorkflows(ArrayList<Workflow> workflows);
+        void onWorkflowDispatched();
     }
 
     interface Presenter extends IBasePagerContract.Presenter<IActionsContract.View> {
         void loadWorkflowRuns(boolean isReload, int page);
         void loadWorkflows();
+        void runWorkflow(long workflowId, String ref);
     }
 
 }
