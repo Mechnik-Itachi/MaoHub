@@ -20,6 +20,7 @@ public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
     @AutoAccess String user;
     @AutoAccess String repo;
     @AutoAccess long runId;
+    @AutoAccess String runJson;
 
     @Inject
     public JobsPresenter(DaoSession daoSession) {
@@ -62,5 +63,9 @@ public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
 
     public String getRepo() {
         return repo;
+    }
+
+    public String getRunJson() {
+        return runJson;
     }
 }

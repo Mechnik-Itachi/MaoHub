@@ -10,6 +10,8 @@ import com.maohub.inject.module.FragmentModule;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.util.BundleHelper;
 import java.util.ArrayList;
+import com.google.gson.Gson;
+import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.ui.activity.StepsActivity;
 import com.maohub.mvp.contract.IJobsContract;
 import com.maohub.mvp.model.WorkflowJob;
@@ -19,15 +21,16 @@ import com.maohub.ui.adapter.JobsAdapter;
 public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
         implements IJobsContract.View {
 
-    public static JobsFragment create(@NonNull String user, @NonNull String repo, long runId) {
+    public static JobsFragment create(@NonNull String user, @NonNull String repo, long runId, String runJson) {
         JobsFragment fragment = new JobsFragment();
         fragment.setArguments(BundleHelper.builder()
-                .put("user", user).put("repo", repo).put("runId", runId).build());
+                .put("user", user).put("repo", repo).put("runId", runId).put("runJson", runJson).build());
         return fragment;
     }
 
     @Override
     public void showJobs(ArrayList<WorkflowJob> jobs) {
+        adapter.setRun(new Gson().fromJson(mPresenter.getRunJson(), WorkflowRun.class));
         adapter.setData(jobs);
         postNotifyDataSetChanged();
     }
@@ -59,7 +62,8 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
     @Override
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
-        WorkflowJob job = adapter.getData().get(position);
+        if (position == 0) return;
+        WorkflowJob job = adapter.getData().get(position - 1);
         StepsActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), job);
     }
 }

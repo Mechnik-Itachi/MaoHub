@@ -462,6 +462,11 @@
     <string name="delete_label_warning">Confirm to delete this label?</string>
 
     <string name="actions">Actions</string>
+    <string name="jobs_title">Jobs</string>
+    <string name="jobs_passed">%d passed</string>
+    <string name="jobs_failed">%d failed</string>
+    <string name="run_status">Status</string>
+    <string name="run_duration">Duration</string>
     <string name="all_log">All log</string>
     <string name="no_log">Log is empty or expired</string>
     <string name="no_jobs">No jobs</string>

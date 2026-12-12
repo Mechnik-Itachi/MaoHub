@@ -84,7 +84,6 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
         WorkflowRun run = adapter.getData().get(position);
-        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(),
-                run.getId(), run.getRunNumber());
+        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run);
     }
 }

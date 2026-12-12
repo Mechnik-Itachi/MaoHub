@@ -11,17 +11,20 @@ import com.maohub.mvp.contract.base.IBaseContract;
 import com.maohub.ui.activity.base.SingleFragmentActivity;
 import com.maohub.util.BundleHelper;
 import com.maohub.ui.fragment.JobsFragment;
+import com.maohub.mvp.model.WorkflowRun;
+import com.google.gson.Gson;
 
 public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter, JobsFragment> {
 
     public static void show(@NonNull Activity activity, @NonNull String user,
-                            @NonNull String repo, long runId, int runNumber) {
+                            @NonNull String repo, @NonNull WorkflowRun run) {
         activity.startActivity(new Intent(activity, RunActivity.class)
                 .putExtras(BundleHelper.builder()
                         .put("user", user)
                         .put("repo", repo)
-                        .put("runId", runId)
-                        .put("runNumber", runNumber)
+                        .put("runId", run.getId())
+                        .put("runNumber", run.getRunNumber())
+                        .put("runJson", new Gson().toJson(run))
                         .build()));
     }
 
@@ -29,6 +32,7 @@ public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter,
     @AutoAccess String repo;
     @AutoAccess long runId;
     @AutoAccess int runNumber;
+    @AutoAccess String runJson;
 
     @Override
     protected void initView(Bundle savedInstanceState) {
@@ -39,6 +43,6 @@ public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter,
 
     @Override
     protected JobsFragment createFragment() {
-        return JobsFragment.create(user, repo, runId);
+        return JobsFragment.create(user, repo, runId, runJson);
     }
 }

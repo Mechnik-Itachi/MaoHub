@@ -432,6 +432,11 @@
     <string name="add_account">Добавить аккаунт</string>
     <string name="delete_label_warning">Подтвердить удаление данной этикетки?</string>
     <string name="actions">Действия</string>
+    <string name="jobs_title">Задания</string>
+    <string name="jobs_passed">успешно: %d</string>
+    <string name="jobs_failed">с ошибкой: %d</string>
+    <string name="run_status">Статус</string>
+    <string name="run_duration">Длительность</string>
     <string name="all_log">Весь лог</string>
     <string name="no_log">Лог пуст или удалён</string>
     <string name="no_jobs">Нет задач</string>
