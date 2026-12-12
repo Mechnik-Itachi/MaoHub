@@ -517,4 +517,5 @@
     <string name="workflow_run_confirm">Run %1$s on branch %2$s?</string>
     <string name="workflow_run">Run</string>
     <string name="workflow_dispatched">Workflow started</string>
+	<string name="workflow_run_from">Use workflow from</string>
 </resources>
