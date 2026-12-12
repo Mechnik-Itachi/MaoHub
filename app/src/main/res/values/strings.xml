@@ -518,4 +518,5 @@
     <string name="workflow_run">Run</string>
     <string name="workflow_dispatched">Workflow started</string>
 	<string name="workflow_run_from">Use workflow from</string>
+    <string name="workflow_edit">Edit file</string>
 </resources>
