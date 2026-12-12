@@ -1,22 +1,25 @@
 package com.maohub.ui.fragment;
 
 import android.os.Bundle;
-import androidx.annotation.NonNull;
 import android.view.View;
+import androidx.annotation.NonNull;
+
+import com.google.gson.Gson;
+
 import com.maohub.R;
 import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
-import com.maohub.ui.fragment.base.ListFragment;
-import com.maohub.util.BundleHelper;
-import java.util.ArrayList;
-import com.google.gson.Gson;
 import com.maohub.mvp.model.WorkflowRun;
-import com.maohub.ui.activity.StepsActivity;
 import com.maohub.mvp.contract.IJobsContract;
 import com.maohub.mvp.model.WorkflowJob;
 import com.maohub.mvp.presenter.JobsPresenter;
 import com.maohub.ui.adapter.JobsAdapter;
+import com.maohub.ui.activity.StepsActivity;
+import com.maohub.ui.fragment.base.ListFragment;
+import com.maohub.util.BundleHelper;
+
+import java.util.ArrayList;
 
 public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
         implements IJobsContract.View {
@@ -65,5 +68,20 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
         if (position == 0) return;
         WorkflowJob job = adapter.getData().get(position - 1);
         StepsActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), job);
+    }
+
+    public void runAction(int action) {
+        mPresenter.runAction(action);
+    }
+
+    @Override
+    public void onRunActionDone(int action) {
+        if (action == JobsPresenter.ACTION_DELETE) {
+            getActivity().finish();
+            return;
+        }
+        showInfoToast(getString(action == JobsPresenter.ACTION_RERUN
+                ? R.string.run_rerun_started : R.string.run_cancel_requested));
+        mPresenter.loadJobs();
     }
 }
