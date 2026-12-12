@@ -1,8 +1,10 @@
 package com.maohub.ui.fragment;
 
+import android.content.DialogInterface;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
 import android.view.View;
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
 
 import com.maohub.R;
 import com.maohub.ui.activity.RunActivity;
@@ -10,9 +12,12 @@ import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IActionsContract;
+import com.maohub.mvp.model.Branch;
+import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.presenter.ActionsPresenter;
+import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.adapter.WorkflowRunAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.ui.widget.WorkflowsSheet;
@@ -25,8 +30,33 @@ import java.util.ArrayList;
  * GitHub Actions tab of the repository: list of workflow runs.
  */
 public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunAdapter>
-        implements IActionsContract.View {
+        implements IActionsContract.View, RepositoryActivity.RepositoryListener{
 
+    private String branchName;
+
+    @Override
+    public void onRepositoryInfoUpdated(Repository repository) {
+        if (branchName == null) branchName = repository.getDefaultBranch();
+    }
+
+    @Override
+    public void onBranchChanged(Branch branch) {
+        branchName = branch.getName();
+    }
+
+    @Override
+    public void onWorkflowDispatched() {
+        showInfoToast(getString(R.string.workflow_dispatched));
+        if (getView() != null) {
+            getView().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (mPresenter != null) mPresenter.loadWorkflowRuns(true, 1);
+                }
+            }, 3000);
+        }
+    }
+                
     public static ActionsFragment create(@NonNull String user, @NonNull String repo) {
         ActionsFragment fragment = new ActionsFragment();
         fragment.setArguments(BundleHelper.builder()
@@ -101,7 +131,23 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
 
     @Override
     public void showWorkflows(ArrayList<Workflow> workflows) {
-        new WorkflowsSheet(getActivity(), workflows).show();
+        new WorkflowsSheet(getActivity(), workflows, new WorkflowsSheet.Listener() {
+            @Override
+            public void onWorkflowClick(final Workflow workflow) {
+                new AlertDialog.Builder(getActivity())
+                        .setMessage(getString(R.string.workflow_run_confirm,
+                                workflow.getName(), branchName))
+                        .setPositiveButton(R.string.workflow_run,
+                                new DialogInterface.OnClickListener() {
+                                    @Override
+                                    public void onClick(DialogInterface dialog, int which) {
+                                        mPresenter.runWorkflow(workflow.getId(), branchName);
+                                    }
+                                })
+                        .setNegativeButton(android.R.string.cancel, null)
+                        .show();
+            }
+        }).show();
     }
 
     @Override
