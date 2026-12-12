@@ -488,4 +488,5 @@
     <string name="workflow_run">Запустить</string>
     <string name="workflow_dispatched">Workflow запущен</string>
     <string name="workflow_run_from">Запустить с ветки</string>
+    <string name="workflow_edit">Редактировать файл</string>
 </resources>
