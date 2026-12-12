@@ -4,7 +4,7 @@ import com.maohub.mvp.contract.base.IBaseContract;
 import com.maohub.mvp.contract.base.IBaseListContract;
 import com.maohub.mvp.contract.base.IBasePagerContract;
 import com.maohub.mvp.model.Artifact;
-import com.maohub.mvp.model.CheckAnnotation
+import com.maohub.mvp.model.CheckAnnotation;
 import com.maohub.mvp.model.WorkflowJob;
 
 import java.util.ArrayList;
