@@ -512,4 +512,6 @@
     <string name="run_delete_confirm">Delete this run and its logs?</string>
     <string name="run_rerun_started">Re-run started</string>
     <string name="run_cancel_requested">Cancel requested</string>
+    <string name="workflows_title">Workflows</string>
+    <string name="no_workflows">No workflows</string>
 </resources>
