@@ -6,17 +6,20 @@ import androidx.annotation.NonNull;
 
 import com.google.gson.Gson;
 
-import com.maohub.R;
 import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
-import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.contract.IJobsContract;
+import com.maohub.mvp.model.Artifact;
+import com.maohub.mvp.model.CheckAnnotation;
+import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.model.WorkflowJob;
 import com.maohub.mvp.presenter.JobsPresenter;
-import com.maohub.ui.adapter.JobsAdapter;
+import com.maohub.R;
 import com.maohub.ui.activity.StepsActivity;
+import com.maohub.ui.adapter.JobsAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
+import com.maohub.util.AppOpener;
 import com.maohub.util.BundleHelper;
 
 import java.util.ArrayList;
@@ -34,6 +37,12 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
     @Override
     public void showJobs(ArrayList<WorkflowJob> jobs) {
         adapter.setRun(new Gson().fromJson(mPresenter.getRunJson(), WorkflowRun.class));
+        adapter.setArtifactListener(new JobsAdapter.OnArtifactClickListener() {
+            @Override
+            public void onArtifactClick(Artifact artifact) {
+                mPresenter.downloadArtifact(artifact);
+            }
+        });
         adapter.setData(jobs);
         postNotifyDataSetChanged();
     }
@@ -65,8 +74,8 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
     @Override
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
-        if (position == 0) return;
-        WorkflowJob job = adapter.getData().get(position - 1);
+        WorkflowJob job = adapter.getJobAt(position);
+        if (job == null) return;
         StepsActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), job);
     }
 
@@ -83,5 +92,22 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
         showInfoToast(getString(action == JobsPresenter.ACTION_RERUN
                 ? R.string.run_rerun_started : R.string.run_cancel_requested));
         mPresenter.loadJobs();
+    }
+    
+    @Override
+    public void showArtifacts(ArrayList<Artifact> artifacts) {
+        adapter.setArtifacts(artifacts);
+        postNotifyDataSetChanged();
+    }
+
+    @Override
+    public void showAnnotations(ArrayList<CheckAnnotation> annotations) {
+        adapter.setAnnotations(annotations);
+        postNotifyDataSetChanged();
+    }
+
+    @Override
+    public void onArtifactUrl(String url, String fileName) {
+        AppOpener.startDownload(getActivity(), url, fileName);
     }
 }
