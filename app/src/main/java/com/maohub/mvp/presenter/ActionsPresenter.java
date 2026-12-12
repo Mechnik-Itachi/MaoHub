@@ -7,6 +7,7 @@ import com.maohub.dao.DaoSession;
 import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.http.error.HttpPageNoFoundError;
+import com.maohub.http.model.ContentsRequestModel;
 import com.maohub.mvp.contract.IActionsContract;
 import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.FileModel;
@@ -141,6 +142,30 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
                         new WorkflowDispatchRequest(ref));
             }
         }, httpObserver);
+    }
+    
+    @Override
+    public void createWorkflowFile(final String path, final String text,
+                                   String message, final String ref) {
+        final ContentsRequestModel body = ContentsRequestModel.forCommit(
+                message, text, null, StringUtils.isBlank(ref) ? null : ref);
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.onWorkflowFileCreated();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().commitFile(user, repo, Uri.encode(path, "/"), body);
+            }
+        }, httpObserver, false);
     }
     
     @Override
