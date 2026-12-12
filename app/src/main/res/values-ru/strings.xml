@@ -482,6 +482,9 @@
     <string name="run_delete_confirm">Удалить запуск и его логи?</string>
     <string name="run_rerun_started">Перезапуск начат</string>
     <string name="run_cancel_requested">Отмена запрошена</string>
-    <string name="workflows_title">Workflows</string>
     <string name="no_workflows">Нет workflows</string>
+    <string name="workflows_title">Workflows</string>
+    <string name="workflow_run_confirm">Запустить %1$s на ветке %2$s?</string>
+    <string name="workflow_run">Запустить</string>
+    <string name="workflow_dispatched">Workflow запущен</string>
 </resources>
