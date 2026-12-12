@@ -2,6 +2,7 @@ package com.maohub.http;
 
 import androidx.annotation.NonNull;
 
+import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.WorkflowDispatchRequest;
 import com.maohub.mvp.model.WorkflowsResponse;
 import com.maohub.mvp.model.WorkflowRunsResponse;
@@ -86,6 +87,15 @@ public interface ActionsService {
             @Path("repo") String repo,
             @Path("workflow_id") long workflowId,
             @Body WorkflowDispatchRequest body
+    );
+
+    @NonNull @GET("repos/{owner}/{repo}/contents/{path}")
+    Observable<Response<FileModel>> getWorkflowFile(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path(value = "path", encoded = true) String path,
+            @Query("ref") String ref
     );
 
 }
