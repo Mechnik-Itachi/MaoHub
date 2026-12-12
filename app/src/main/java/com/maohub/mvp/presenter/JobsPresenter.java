@@ -4,15 +4,19 @@ import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
 import com.maohub.dao.DaoSession;
 import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
-import com.maohub.mvp.presenter.base.BasePagerPresenter;
-import com.maohub.util.StringUtils;
-import java.util.ArrayList;
-import javax.inject.Inject;
-import retrofit2.Response;
-import rx.Observable;
 import com.maohub.mvp.contract.IJobsContract;
 import com.maohub.mvp.model.WorkflowJob;
 import com.maohub.mvp.model.WorkflowJobsResponse;
+import com.maohub.mvp.presenter.base.BasePagerPresenter;
+import com.maohub.util.StringUtils;
+
+import java.util.ArrayList;
+import javax.inject.Inject;
+
+import okhttp3.ResponseBody;
+
+import retrofit2.Response;
+import rx.Observable;
 
 public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
         implements IJobsContract.Presenter {
@@ -67,5 +71,34 @@ public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
 
     public String getRunJson() {
         return runJson;
+    }
+
+    public static final int ACTION_RERUN = 0;
+    public static final int ACTION_CANCEL = 1;
+    public static final int ACTION_DELETE = 2;
+
+    @Override
+    public void runAction(final int action) {
+        final Observable<Response<ResponseBody>> observable =
+                action == ACTION_RERUN ? getActionsService().rerunRun(user, repo, runId)
+                : action == ACTION_CANCEL ? getActionsService().cancelRun(user, repo, runId)
+                : getActionsService().deleteRun(user, repo, runId);
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.onRunActionDone(action);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return observable;
+            }
+        }, httpObserver);
     }
 }
