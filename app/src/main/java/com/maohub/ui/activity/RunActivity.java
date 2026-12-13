@@ -103,4 +103,9 @@ public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter,
                 .setNegativeButton(android.R.string.cancel, null)
                 .show();
     }
+    
+    public void onRunUpdated(WorkflowRun run) {
+        runJson = new Gson().toJson(run);
+        invalidateOptionsMenu();
+    }
 }
