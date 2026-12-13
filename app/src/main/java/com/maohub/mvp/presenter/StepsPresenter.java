@@ -29,14 +29,45 @@ public class StepsPresenter extends BasePagerPresenter<IStepsContract.View>
 
     @Override
     protected void loadData() {
-        loadSteps();
+        WorkflowJob job = new Gson().fromJson(jobJson, WorkflowJob.class);
+        mView.hideLoading();
+        mView.showSteps(job == null ? null : job.getSteps());
+        fetchJob(true);
     }
 
     @Override
     public void loadSteps() {
-        WorkflowJob job = new Gson().fromJson(jobJson, WorkflowJob.class);
-            mView.hideLoading();
-            mView.showSteps(job == null ? null : job.getSteps());
+        fetchJob(false);
+    }
+
+    public void refreshSteps() {
+        fetchJob(true);
+    }
+
+    private void fetchJob(final boolean silent) {
+        HttpObserver<WorkflowJob> httpObserver = new HttpObserver<WorkflowJob>() {
+            @Override
+            public void onError(Throwable error) {
+                if (silent) return;
+                mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<WorkflowJob> response) {
+                if (!silent) mView.hideLoading();
+                WorkflowJob job = response.body();
+                if (job == null) return;
+                jobJson = new Gson().toJson(job);
+                mView.showSteps(job.getSteps());
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<WorkflowJob>() {
+            @Override
+            public Observable<Response<WorkflowJob>> createObservable(boolean forceNetWork) {
+                return getActionsService().getJob(forceNetWork, user, repo, jobId);
+            }
+        }, httpObserver, false);
     }
 
     public String getUser() { return user; }
