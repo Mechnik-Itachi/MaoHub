@@ -10,6 +10,7 @@ import com.maohub.mvp.model.ArtifactsResponse;
 import com.maohub.mvp.model.CheckAnnotation;
 import com.maohub.mvp.model.WorkflowJob;
 import com.maohub.mvp.model.WorkflowJobsResponse;
+import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.presenter.base.BasePagerPresenter;
 import com.maohub.util.StringUtils;
 
@@ -39,31 +40,66 @@ public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
         loadJobs();
     }
 
-    @Override
+     @Override
     public void loadJobs() {
-        mView.showLoading();
+        loadJobs(false);
+    }
+
+    public void refreshJobs() {
+        loadJobs(true);
+    }
+
+    private void loadJobs(final boolean silent) {
+        if (!silent) mView.showLoading();
         HttpObserver<WorkflowJobsResponse> httpObserver = new HttpObserver<WorkflowJobsResponse>() {
             @Override
             public void onError(Throwable error) {
+                if (silent) return;
                 mView.hideLoading();
                 mView.showLoadError(getErrorTip(error));
             }
 
             @Override
             public void onSuccess(HttpResponse<WorkflowJobsResponse> response) {
-                mView.hideLoading();
+                if (!silent) mView.hideLoading();
                 ArrayList<WorkflowJob> jobs = response.body().getJobs();
                 final ArrayList<WorkflowJob> list =
                         jobs == null ? new ArrayList<WorkflowJob>() : jobs;
                 mView.showJobs(list);
-                loadArtifacts();
-                loadAnnotations(list, 0, new ArrayList<CheckAnnotation>());
+                loadRun();
+                boolean allDone = !list.isEmpty();
+                for (WorkflowJob job : list) {
+                    if (!"completed".equals(job.getStatus())) allDone = false;
+                }
+                if (allDone) {
+                    loadArtifacts();
+                    loadAnnotations(list, 0, new ArrayList<CheckAnnotation>());
+                }
             }
         };
         generalRxHttpExecute(new IObservableCreator<WorkflowJobsResponse>() {
             @Override
             public Observable<Response<WorkflowJobsResponse>> createObservable(boolean forceNetWork) {
                 return getActionsService().getRunJobs(forceNetWork, user, repo, runId, 100);
+            }
+        }, httpObserver, false);
+    }
+
+    private void loadRun() {
+        HttpObserver<WorkflowRun> httpObserver = new HttpObserver<WorkflowRun>() {
+            @Override
+            public void onError(Throwable error) {
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<WorkflowRun> response) {
+                if (response.body() != null) mView.showRun(response.body());
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<WorkflowRun>() {
+            @Override
+            public Observable<Response<WorkflowRun>> createObservable(boolean forceNetWork) {
+                return getActionsService().getRun(forceNetWork, user, repo, runId);
             }
         }, httpObserver, false);
     }
