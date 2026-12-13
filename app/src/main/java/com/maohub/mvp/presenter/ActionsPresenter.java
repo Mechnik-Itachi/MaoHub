@@ -48,7 +48,7 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
         loadWorkflowRuns(false, 1);
     }
 
-    @Override
+        @Override
     public void loadWorkflowRuns(final boolean isReload, final int page) {
         loadWorkflowRuns(isReload, page, false);
     }
@@ -59,6 +59,7 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
 
     private void loadWorkflowRuns(final boolean isReload, final int page, final boolean silent) {
         if (!silent) mView.showLoading();
+        HttpObserver<WorkflowRunsResponse> httpObserver = new HttpObserver<WorkflowRunsResponse>() {
             @Override
             public void onError(Throwable error) {
                 if (silent) return;
