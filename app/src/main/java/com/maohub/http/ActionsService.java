@@ -6,10 +6,11 @@ import com.maohub.mvp.model.ArtifactsResponse;
 import com.maohub.mvp.model.CheckAnnotation;
 import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.WorkflowDispatchRequest;
+import com.maohub.mvp.model.WorkflowJob;
+import com.maohub.mvp.model.WorkflowJobsResponse;
 import com.maohub.mvp.model.WorkflowsResponse;
 import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.model.WorkflowRunsResponse;
-import com.maohub.mvp.model.WorkflowJobsResponse;
 
 import java.util.ArrayList;
 
@@ -137,4 +138,11 @@ public interface ActionsService {
             @Path("artifact_id") long artifactId
     );
 
+	@NonNull @GET("repos/{owner}/{repo}/actions/jobs/{job_id}")
+    Observable<Response<WorkflowJob>> getJob(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("job_id") long jobId
+    );
 }
