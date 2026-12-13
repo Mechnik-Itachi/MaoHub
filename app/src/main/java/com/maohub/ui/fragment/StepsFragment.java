@@ -1,20 +1,24 @@
 package com.maohub.ui.fragment;
 
 import android.os.Bundle;
-import androidx.annotation.NonNull;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
+import androidx.annotation.NonNull;
+
 import com.maohub.R;
 import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
+import com.maohub.mvp.contract.IStepsContract;
+import com.maohub.mvp.model.WorkflowJob;
+import com.maohub.mvp.presenter.StepsPresenter;
+import com.maohub.ui.activity.LogActivity;
+import com.maohub.ui.adapter.StepsAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.util.BundleHelper;
+
 import java.util.ArrayList;
-import com.maohub.mvp.model.WorkflowJob;
-import com.maohub.mvp.contract.IStepsContract;
-import com.maohub.mvp.presenter.StepsPresenter;
-import com.maohub.ui.adapter.StepsAdapter;
-import com.maohub.ui.activity.LogActivity;
 
 public class StepsFragment extends ListFragment<StepsPresenter, StepsAdapter>
         implements IStepsContract.View {
@@ -67,5 +71,21 @@ public class StepsFragment extends ListFragment<StepsPresenter, StepsAdapter>
     @Override
     protected String getEmptyTip() {
         return getString(R.string.no_jobs);
+    }
+    
+    private final Handler pollHandler = new Handler(Looper.getMainLooper());
+    private int pollCount;
+
+    private final Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (mPresenter != null) mPresenter.refreshSteps();
+        }
+    };
+
+    @Override
+    public void onDestroyView() {
+        pollHandler.removeCallbacks(pollRunnable);
+        super.onDestroyView();
     }
 }
