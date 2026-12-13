@@ -20,37 +20,48 @@ public class WorkflowsSheet extends BottomSheetDialog {
 
     public interface Listener {
         void onWorkflowClick(Workflow workflow);
+
         void onNewWorkflow();
     }
-    
-        public WorkflowsSheet(@NonNull Context context, @NonNull ArrayList<Workflow> workflows,
-                          @NonNull final Listener listener) {
+
+    private final Listener listener;
+    private final View progress;
+    private final View empty;
+    private final RecyclerView list;
+
+    public WorkflowsSheet(@NonNull Context context, @NonNull Listener listener) {
         super(context);
+        this.listener = listener;
         View view = LayoutInflater.from(context).inflate(R.layout.sheet_workflows, null);
-        view.findViewById(R.id.workflows_empty)
-                .setVisibility(workflows.isEmpty() ? View.VISIBLE : View.GONE);
-        RecyclerView list = view.findViewById(R.id.workflows_list);
+        progress = view.findViewById(R.id.workflows_progress);
+        empty = view.findViewById(R.id.workflows_empty);
+        list = view.findViewById(R.id.workflows_list);
         list.setLayoutManager(new LinearLayoutManager(context));
+        view.findViewById(R.id.workflows_new).setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                dismiss();
+                WorkflowsSheet.this.listener.onNewWorkflow();
+            }
+        });
+        setContentView(view);
+    }
+
+    public void setWorkflows(@NonNull ArrayList<Workflow> workflows) {
+        progress.setVisibility(View.GONE);
+        empty.setVisibility(workflows.isEmpty() ? View.VISIBLE : View.GONE);
         list.setAdapter(new Adapter(workflows, new Listener() {
             @Override
             public void onWorkflowClick(Workflow workflow) {
                 dismiss();
                 listener.onWorkflowClick(workflow);
             }
-            
+
             @Override
             public void onNewWorkflow() {
             }
         }));
-        view.findViewById(R.id.workflows_new).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                dismiss();
-                listener.onNewWorkflow();
-            }
-        });
-        setContentView(view);
-        }
+    }
 
     private static class Adapter extends RecyclerView.Adapter<Adapter.Holder> {
 
