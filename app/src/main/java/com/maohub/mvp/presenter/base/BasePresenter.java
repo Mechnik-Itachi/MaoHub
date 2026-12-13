@@ -290,10 +290,7 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
                 } else if(response.getOriResponse().code() == 504){
                     onError(new HttpError(HttpErrorCode.NO_CACHE_AND_NETWORK));
                 } else if(response.getOriResponse().code() == 401){
-                    // TEMP: диагностика, не выходим из аккаунта
-                    mView.showErrorToast("401: "
-                            + response.getOriResponse().raw().request().url());
-                    httpObserver.onError(new Error("401"));
+                    onError(new UnauthorizedError());
                 } else {
                     onError(new Error(response.getOriResponse().message()));
                 }
