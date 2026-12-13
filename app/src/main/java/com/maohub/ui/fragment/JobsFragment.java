@@ -19,6 +19,7 @@ import com.maohub.mvp.model.WorkflowJob;
 import com.maohub.mvp.presenter.JobsPresenter;
 import com.maohub.R;
 import com.maohub.ui.activity.StepsActivity;
+import com.maohub.ui.activity.RunActivity;
 import com.maohub.ui.adapter.JobsAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.util.AppOpener;
@@ -138,6 +139,9 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
     public void showRun(WorkflowRun run) {
         adapter.setRun(run);
         postNotifyDataSetChanged();
+        if (getActivity() instanceof RunActivity) {
+            ((RunActivity) getActivity()).onRunUpdated(run);
+        }
     }
 
     @Override
