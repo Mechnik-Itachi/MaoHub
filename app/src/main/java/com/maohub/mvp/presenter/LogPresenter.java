@@ -45,6 +45,34 @@ public class LogPresenter extends BasePagerPresenter<ILogContract.View>
     @Override
     public void loadLog() {
         mView.showLoading();
+        if (stepIndex < 0 || jobJson == null) {
+            loadLogText();
+            return;
+        }
+        // перед нарезкой по шагам обновляем данные job: у шагов должно быть актуальное время
+        HttpObserver<WorkflowJob> jobObserver = new HttpObserver<WorkflowJob>() {
+            @Override
+            public void onError(Throwable error) {
+                loadLogText();
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<WorkflowJob> response) {
+                if (response.body() != null) {
+                    jobJson = new Gson().toJson(response.body());
+                }
+                loadLogText();
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<WorkflowJob>() {
+            @Override
+            public Observable<Response<WorkflowJob>> createObservable(boolean forceNetWork) {
+                return getActionsService().getJob(forceNetWork, user, repo, jobId);
+            }
+        }, jobObserver, false);
+    }
+
+    private void loadLogText() {
         HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
             @Override
             public void onError(Throwable error) {
