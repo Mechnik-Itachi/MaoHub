@@ -106,6 +106,7 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
             @Override
             public void onError(Throwable error) {
                 mView.showErrorToast(getErrorTip(error));
+                mView.showWorkflows(null);
             }
 
             @Override
