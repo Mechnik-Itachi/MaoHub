@@ -6,6 +6,7 @@ import com.maohub.mvp.contract.base.IBasePagerContract;
 import com.maohub.mvp.model.Artifact;
 import com.maohub.mvp.model.CheckAnnotation;
 import com.maohub.mvp.model.WorkflowJob;
+import com.maohub.mvp.model.WorkflowRun;
 
 import java.util.ArrayList;
 
@@ -17,6 +18,7 @@ public interface IJobsContract {
         void showArtifacts(ArrayList<Artifact> artifacts);
         void showAnnotations(ArrayList<CheckAnnotation> annotations);
         void showJobs(ArrayList<WorkflowJob> jobs);
+    	void showRun(WorkflowRun run);
     }
 
     interface Presenter extends IBasePagerContract.Presenter<IJobsContract.View> {
