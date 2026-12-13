@@ -7,6 +7,7 @@ import com.maohub.mvp.model.CheckAnnotation;
 import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.WorkflowDispatchRequest;
 import com.maohub.mvp.model.WorkflowsResponse;
+import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.model.WorkflowRunsResponse;
 import com.maohub.mvp.model.WorkflowJobsResponse;
 
@@ -30,6 +31,14 @@ import rx.Observable;
  * GitHub Actions API.
  */
 public interface ActionsService {
+    
+    @NonNull @GET("repos/{owner}/{repo}/actions/runs/{run_id}")
+    Observable<Response<WorkflowRun>> getRun(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("run_id") long runId
+    );
 
     @NonNull @GET("repos/{owner}/{repo}/actions/runs")
     Observable<Response<WorkflowRunsResponse>> getWorkflowRuns(
