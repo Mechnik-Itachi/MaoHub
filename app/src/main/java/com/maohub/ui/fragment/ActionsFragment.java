@@ -128,7 +128,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
             fab.setOnClickListener(new View.OnClickListener() {
                 @Override
                 public void onClick(View v) {
-                    mPresenter.loadWorkflows();
+                    openWorkflowsSheet();
                 }
             });
         }
@@ -141,9 +141,10 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run);
     }
 
-    @Override
-    public void showWorkflows(ArrayList<Workflow> workflows) {
-        new WorkflowsSheet(getActivity(), workflows, new WorkflowsSheet.Listener() {
+    private WorkflowsSheet workflowsSheet;
+
+    private void openWorkflowsSheet() {
+        workflowsSheet = new WorkflowsSheet(getActivity(), new WorkflowsSheet.Listener() {
             @Override
             public void onWorkflowClick(final Workflow workflow) {
                 new AlertDialog.Builder(getActivity())
@@ -160,12 +161,21 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
                         })
                         .show();
             }
-            
+
             @Override
             public void onNewWorkflow() {
                 askNewWorkflowName();
             }
-        }).show();
+        });
+        workflowsSheet.show();
+        mPresenter.loadWorkflows();
+    }
+
+    @Override
+    public void showWorkflows(ArrayList<Workflow> workflows) {
+        if (workflowsSheet == null || !workflowsSheet.isShowing()) return;
+        if (workflows == null) workflowsSheet.dismiss();
+        else workflowsSheet.setWorkflows(workflows);
     }
 
 	@Override
