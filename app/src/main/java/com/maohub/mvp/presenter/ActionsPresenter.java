@@ -50,10 +50,18 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
 
     @Override
     public void loadWorkflowRuns(final boolean isReload, final int page) {
-        mView.showLoading();
-        HttpObserver<WorkflowRunsResponse> httpObserver = new HttpObserver<WorkflowRunsResponse>() {
+        loadWorkflowRuns(isReload, page, false);
+    }
+
+    public void refreshWorkflowRuns() {
+        loadWorkflowRuns(true, 1, true);
+    }
+
+    private void loadWorkflowRuns(final boolean isReload, final int page, final boolean silent) {
+        if (!silent) mView.showLoading();
             @Override
             public void onError(Throwable error) {
+                if (silent) return;
                 mView.hideLoading();
                 if (!StringUtils.isBlankList(runs)) {
                     mView.showErrorToast(getErrorTip(error));
@@ -66,7 +74,7 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
 
             @Override
             public void onSuccess(HttpResponse<WorkflowRunsResponse> response) {
-                mView.hideLoading();
+                if (!silent) mView.hideLoading();
                 ArrayList<WorkflowRun> list = response.body().getWorkflowRuns();
                 if (list == null) {
                     list = new ArrayList<>();
