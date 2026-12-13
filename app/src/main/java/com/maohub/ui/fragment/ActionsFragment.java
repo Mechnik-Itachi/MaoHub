@@ -5,6 +5,8 @@ import android.content.DialogInterface;
 import android.content.Intent;
 import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
@@ -86,6 +88,13 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void showWorkflowRuns(ArrayList<WorkflowRun> runs) {
         adapter.setData(runs);
         postNotifyDataSetChanged();
+        pollHandler.removeCallbacks(pollRunnable);
+        for (WorkflowRun run : runs) {
+            if (!"completed".equals(run.getStatus())) {
+                pollHandler.postDelayed(pollRunnable, 7000);
+                break;
+            }
+        }
     }
 
     @Override
@@ -280,7 +289,23 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     @Override
     public void onFragmentHided() {
         super.onFragmentHided();
+        pollHandler.removeCallbacks(pollRunnable);
         View fab = getActivity() == null ? null : getActivity().findViewById(R.id.workflows_fab);
         if (fab != null) fab.setVisibility(View.GONE);
+    }
+    
+    private final Handler pollHandler = new Handler(Looper.getMainLooper());
+
+    private final Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (mPresenter != null) mPresenter.refreshWorkflowRuns();
+        }
+    };
+
+    @Override
+    public void onDestroyView() {
+        pollHandler.removeCallbacks(pollRunnable);
+        super.onDestroyView();
     }
 }
