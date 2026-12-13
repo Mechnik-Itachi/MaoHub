@@ -1,6 +1,8 @@
 package com.maohub.ui.fragment;
 
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.view.View;
 import androidx.annotation.NonNull;
 
@@ -36,7 +38,10 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
 
     @Override
     public void showJobs(ArrayList<WorkflowJob> jobs) {
-        adapter.setRun(new Gson().fromJson(mPresenter.getRunJson(), WorkflowRun.class));
+        if (!runSet) {
+            adapter.setRun(new Gson().fromJson(mPresenter.getRunJson(), WorkflowRun.class));
+            runSet = true;
+        }
         adapter.setArtifactListener(new JobsAdapter.OnArtifactClickListener() {
             @Override
             public void onArtifactClick(Artifact artifact) {
@@ -45,6 +50,12 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
         });
         adapter.setData(jobs);
         postNotifyDataSetChanged();
+        pollHandler.removeCallbacks(pollRunnable);
+        boolean active = jobs.isEmpty();
+        for (WorkflowJob job : jobs) {
+            if (!"completed".equals(job.getStatus())) active = true;
+        }
+        if (active && pollCount++ < 120) pollHandler.postDelayed(pollRunnable, 5000);
     }
 
     @Override
@@ -85,6 +96,7 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
 
     @Override
     public void onRunActionDone(int action) {
+        pollCount = 0;
         if (action == JobsPresenter.ACTION_DELETE) {
             getActivity().finish();
             return;
@@ -109,5 +121,28 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
     @Override
     public void onArtifactUrl(String url, String fileName) {
         AppOpener.startDownload(getActivity(), url, fileName);
+    }
+    
+    private final Handler pollHandler = new Handler(Looper.getMainLooper());
+    private int pollCount;
+    private boolean runSet;
+
+    private final Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (mPresenter != null) mPresenter.refreshJobs();
+        }
+    };
+
+    @Override
+    public void showRun(WorkflowRun run) {
+        adapter.setRun(run);
+        postNotifyDataSetChanged();
+    }
+
+    @Override
+    public void onDestroyView() {
+        pollHandler.removeCallbacks(pollRunnable);
+        super.onDestroyView();
     }
 }
