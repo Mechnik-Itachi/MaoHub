@@ -221,4 +221,36 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
             }
         }, httpObserver, false);
     }
+    
+    @Override
+    public void cancelRun(WorkflowRun run) {
+        executeRunAction(run, true);
+    }
+
+    @Override
+    public void deleteRun(WorkflowRun run) {
+        executeRunAction(run, false);
+    }
+
+    private void executeRunAction(final WorkflowRun run, final boolean cancel) {
+        HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                mView.onRunChanged(cancel);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return cancel
+                        ? getActionsService().cancelRun(user, repo, run.getId())
+                        : getActionsService().deleteRun(user, repo, run.getId());
+            }
+        }, httpObserver);
+    }
 }
