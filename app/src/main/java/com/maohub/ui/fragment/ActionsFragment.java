@@ -82,6 +82,27 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     protected void initFragment(Bundle savedInstanceState) {
         super.initFragment(savedInstanceState);
         setLoadMoreEnable(true);
+        adapter.setMenuListener(new WorkflowRunAdapter.MenuListener() {
+            @Override
+            public void onCancelRun(final WorkflowRun run) {
+                confirmRunAction(R.string.run_cancel_confirm, new Runnable() {
+                    @Override
+                    public void run() {
+                        mPresenter.cancelRun(run);
+                    }
+                });
+            }
+
+            @Override
+            public void onDeleteRun(final WorkflowRun run) {
+                confirmRunAction(R.string.run_delete_confirm, new Runnable() {
+                    @Override
+                    public void run() {
+                        mPresenter.deleteRun(run);
+                    }
+                });
+            }
+        });
     }
 
     @Override
@@ -307,5 +328,32 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void onDestroyView() {
         pollHandler.removeCallbacks(pollRunnable);
         super.onDestroyView();
+    }
+    
+    private void confirmRunAction(int message, final Runnable action) {
+        new AlertDialog.Builder(getActivity())
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, new DialogInterface.OnClickListener() {
+                    @Override
+                    public void onClick(DialogInterface dialog, int which) {
+                        action.run();
+                    }
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    @Override
+    public void onRunChanged(boolean cancelled) {
+        showInfoToast(getString(cancelled
+                ? R.string.run_cancel_requested : R.string.run_deleted));
+        if (getView() != null) {
+            getView().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (mPresenter != null) mPresenter.refreshWorkflowRuns();
+                }
+            }, 1500);
+        }
     }
 }
