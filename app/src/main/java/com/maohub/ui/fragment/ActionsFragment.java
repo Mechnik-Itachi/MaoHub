@@ -3,20 +3,24 @@ package com.maohub.ui.fragment;
 import android.app.Activity;
 import android.content.DialogInterface;
 import android.content.Intent;
-import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.TypedValue;
+import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.ArrayAdapter;
 import android.widget.FrameLayout;
-import android.util.TypedValue;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
 import android.widget.Spinner;
+import android.widget.TextView;
+
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
+import androidx.core.content.ContextCompat;
 
 import com.afollestad.materialdialogs.MaterialDialog;
-
 import com.maohub.R;
 import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
@@ -29,48 +33,51 @@ import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.presenter.ActionsPresenter;
 import com.maohub.ui.activity.CodeEditorActivity;
-import com.maohub.ui.activity.RunActivity;
 import com.maohub.ui.activity.RepositoryActivity;
+import com.maohub.ui.activity.RunActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.WorkflowRunAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
-import com.maohub.ui.widget.WorkflowsSheet;
-import com.maohub.util.AppOpener;
 import com.maohub.util.BundleHelper;
 
 import java.util.ArrayList;
+import java.util.Collections;
+import java.util.Comparator;
 
 /**
- * GitHub Actions tab of the repository: list of workflow runs.
+ * GitHub Actions tab of the repository: top bar (workflow picker, run, sort) and list of runs.
  */
 public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunAdapter>
-        implements IActionsContract.View, RepositoryActivity.RepositoryListener{
+        implements IActionsContract.View, RepositoryActivity.RepositoryListener {
+
+    private static final int NEW_WORKFLOW_REQUEST_CODE = 104;
 
     private String branchName;
+    private String newWorkflowPath;
 
-    @Override
-    public void onRepositoryInfoUpdated(Repository repository) {
-        if (branchName == null) branchName = repository.getDefaultBranch();
-    }
+    private ArrayList<Workflow> workflows = new ArrayList<>();
+    private Workflow selectedWorkflow;
+    private ArrayList<WorkflowRun> loadedRuns = new ArrayList<>();
+    private int sortMode; // 0 - новые, 1 - старые, 2 - сначала ошибки
 
-    @Override
-    public void onBranchChanged(Branch branch) {
-        branchName = branch.getName();
-    }
+    private TextView pillText;
+    private View runButton;
+    private ImageView runIcon;
+    private TextView runText;
+    private View workflowsPanel;
+    private View workflowsScrim;
+    private View panelProgress;
+    private LinearLayout panelRows;
 
-    @Override
-    public void onWorkflowDispatched() {
-        showInfoToast(getString(R.string.workflow_dispatched));
-        if (getView() != null) {
-            getView().postDelayed(new Runnable() {
-                @Override
-                public void run() {
-                    if (mPresenter != null) mPresenter.loadWorkflowRuns(true, 1);
-                }
-            }, 3000);
+    private final Handler pollHandler = new Handler(Looper.getMainLooper());
+
+    private final Runnable pollRunnable = new Runnable() {
+        @Override
+        public void run() {
+            if (mPresenter != null) mPresenter.refreshWorkflowRuns();
         }
-    }
-                
+    };
+
     public static ActionsFragment create(@NonNull String user, @NonNull String repo) {
         ActionsFragment fragment = new ActionsFragment();
         fragment.setArguments(BundleHelper.builder()
@@ -106,9 +113,171 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     }
 
     @Override
-    public void showWorkflowRuns(ArrayList<WorkflowRun> runs) {
-        adapter.setData(runs);
+    public void onViewCreated(@NonNull View view, Bundle savedInstanceState) {
+        super.onViewCreated(view, savedInstanceState);
+        pillText = view.findViewById(R.id.workflows_pill_text);
+        runButton = view.findViewById(R.id.workflows_run);
+        runIcon = view.findViewById(R.id.workflows_run_icon);
+        runText = view.findViewById(R.id.workflows_run_text);
+        workflowsPanel = view.findViewById(R.id.workflows_panel);
+        workflowsScrim = view.findViewById(R.id.workflows_scrim);
+        panelProgress = view.findViewById(R.id.workflows_progress);
+        panelRows = view.findViewById(R.id.workflows_rows);
+
+        view.findViewById(R.id.workflows_pill).setOnClickListener(v -> togglePanel());
+        view.findViewById(R.id.runs_sort).setOnClickListener(v -> showSortDialog());
+        view.findViewById(R.id.workflows_new_row).setOnClickListener(v -> {
+            hidePanel();
+            askNewWorkflowName();
+        });
+        workflowsScrim.setOnClickListener(v -> hidePanel());
+        runButton.setOnClickListener(v -> {
+            if (selectedWorkflow != null) mPresenter.prepareRun(selectedWorkflow);
+        });
+        updateBar();
+    }
+
+    // ---------- верхняя строка и панель workflows ----------
+
+    private int themeColor(int attr) {
+        TypedValue value = new TypedValue();
+        getActivity().getTheme().resolveAttribute(attr, value, true);
+        return value.resourceId != 0
+                ? ContextCompat.getColor(getActivity(), value.resourceId) : value.data;
+    }
+
+    private void updateBar() {
+        if (pillText == null || getActivity() == null) return;
+        boolean selected = selectedWorkflow != null;
+        pillText.setText(selected ? selectedWorkflow.getName() : getString(R.string.workflows_all));
+        pillText.setTextColor(themeColor(selected
+                ? android.R.attr.textColorPrimary : android.R.attr.textColorSecondary));
+        runButton.setEnabled(selected);
+        runButton.setAlpha(selected ? 1f : 0.55f);
+        runButton.setBackgroundResource(selected ? R.drawable.bg_run_enabled : R.drawable.bg_run_disabled);
+        int color = selected ? 0xFF06210F : 0xFFA0A4AB;
+        runText.setTextColor(color);
+        runIcon.setColorFilter(color);
+    }
+
+    private void togglePanel() {
+        if (workflowsPanel.getVisibility() == View.VISIBLE) hidePanel();
+        else showPanel();
+    }
+
+    private void showPanel() {
+        workflowsPanel.setVisibility(View.VISIBLE);
+        workflowsScrim.setVisibility(View.VISIBLE);
+        panelProgress.setVisibility(workflows.isEmpty() ? View.VISIBLE : View.GONE);
+        renderPanel();
+        mPresenter.loadWorkflows();
+    }
+
+    private void hidePanel() {
+        if (workflowsPanel == null) return;
+        workflowsPanel.setVisibility(View.GONE);
+        workflowsScrim.setVisibility(View.GONE);
+    }
+
+    private void renderPanel() {
+        panelRows.removeAllViews();
+        addPanelRow(getString(R.string.workflows_all), null, selectedWorkflow == null, null);
+        for (Workflow workflow : workflows) {
+            String sub = workflow.getPath()
+                    + ("active".equals(workflow.getState()) ? "" : " \u00B7 " + workflow.getState());
+            boolean checked = selectedWorkflow != null && selectedWorkflow.getId() == workflow.getId();
+            addPanelRow(workflow.getName(), sub, checked, workflow);
+        }
+    }
+
+    private void addPanelRow(String title, String sub, boolean checked, final Workflow workflow) {
+        View row = LayoutInflater.from(getActivity()).inflate(R.layout.layout_workflow_row, panelRows, false);
+        TextView titleView = row.findViewById(R.id.row_title);
+        titleView.setText(title);
+        titleView.setTextColor(themeColor(checked ? R.attr.colorAccent : android.R.attr.textColorPrimary));
+        TextView subView = row.findViewById(R.id.row_sub);
+        subView.setText(sub);
+        subView.setVisibility(sub == null ? View.GONE : View.VISIBLE);
+        row.findViewById(R.id.row_check).setVisibility(checked ? View.VISIBLE : View.INVISIBLE);
+        row.setOnClickListener(v -> selectWorkflow(workflow));
+        if (workflow != null) {
+            // долгий тап: открыть файл workflow на редактирование
+            row.setOnLongClickListener(v -> {
+                hidePanel();
+                mPresenter.openWorkflowFile(workflow, branchName);
+                return true;
+            });
+        }
+        panelRows.addView(row);
+    }
+
+    private void selectWorkflow(Workflow workflow) {
+        selectedWorkflow = workflow;
+        hidePanel();
+        updateBar();
+        mPresenter.setWorkflowFilter(workflow == null ? 0 : workflow.getId());
+        mPresenter.loadWorkflowRuns(true, 1);
+    }
+
+    @Override
+    public void showWorkflows(ArrayList<Workflow> list) {
+        if (list == null) {
+            hidePanel();
+            return;
+        }
+        workflows = list;
+        if (workflowsPanel != null && workflowsPanel.getVisibility() == View.VISIBLE) {
+            panelProgress.setVisibility(View.GONE);
+            renderPanel();
+        }
+    }
+
+    // ---------- сортировка и список запусков ----------
+
+    private void showSortDialog() {
+        String[] items = {
+                getString(R.string.sort_newest),
+                getString(R.string.sort_oldest),
+                getString(R.string.sort_failed)
+        };
+        new AlertDialog.Builder(getActivity())
+                .setTitle(R.string.sort_title)
+                .setSingleChoiceItems(items, sortMode, (dialog, which) -> {
+                    sortMode = which;
+                    dialog.dismiss();
+                    applyRuns();
+                })
+                .show();
+    }
+
+    private int rank(WorkflowRun run) {
+        String conclusion = run.getConclusion();
+        if ("failure".equals(conclusion) || "timed_out".equals(conclusion)
+                || "startup_failure".equals(conclusion)) return 0;
+        if (!"completed".equals(run.getStatus())) return 1;
+        return 2;
+    }
+
+    private void applyRuns() {
+        ArrayList<WorkflowRun> list = new ArrayList<>(loadedRuns);
+        if (sortMode == 1) {
+            Collections.reverse(list);
+        } else if (sortMode == 2) {
+            Collections.sort(list, new Comparator<WorkflowRun>() {
+                @Override
+                public int compare(WorkflowRun a, WorkflowRun b) {
+                    return rank(a) - rank(b);
+                }
+            });
+        }
+        adapter.setData(list);
         postNotifyDataSetChanged();
+    }
+
+    @Override
+    public void showWorkflowRuns(ArrayList<WorkflowRun> runs) {
+        loadedRuns = runs;
+        applyRuns();
         pollHandler.removeCallbacks(pollRunnable);
         for (WorkflowRun run : runs) {
             if (!"completed".equals(run.getStatus())) {
@@ -118,100 +287,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         }
     }
 
-    @Override
-    protected int getLayoutId() {
-        return R.layout.fragment_list;
-    }
-
-    @Override
-    protected void setupFragmentComponent(AppComponent appComponent) {
-        DaggerFragmentComponent.builder()
-                .appComponent(appComponent)
-                .fragmentModule(new FragmentModule(this))
-                .build()
-                .inject(this);
-    }
-
-    @Override
-    protected void onReLoadData() {
-        mPresenter.loadWorkflowRuns(true, 1);
-    }
-
-    @Override
-    protected String getEmptyTip() {
-        return getString(R.string.no_workflow_runs);
-    }
-
-    @Override
-    protected void onLoadMore(int page) {
-        super.onLoadMore(page);
-        mPresenter.loadWorkflowRuns(false, page);
-    }
-
-    @Override
-    public void onFragmentShowed() {
-        super.onFragmentShowed();
-        if (mPresenter != null) mPresenter.prepareLoadData();
-        View fab = getActivity() == null ? null : getActivity().findViewById(R.id.workflows_fab);
-        if (fab != null) {
-            fab.setVisibility(View.VISIBLE);
-            fab.setOnClickListener(new View.OnClickListener() {
-                @Override
-                public void onClick(View v) {
-                    openWorkflowsSheet();
-                }
-            });
-        }
-    }
-
-    @Override
-    public void onItemClick(int position, @NonNull View view) {
-        super.onItemClick(position, view);
-        WorkflowRun run = adapter.getData().get(position);
-        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run);
-    }
-
-    private WorkflowsSheet workflowsSheet;
-
-    private void openWorkflowsSheet() {
-        workflowsSheet = new WorkflowsSheet(getActivity(), new WorkflowsSheet.Listener() {
-            @Override
-            public void onWorkflowClick(final Workflow workflow) {
-                new AlertDialog.Builder(getActivity())
-                        .setTitle(workflow.getName())
-                        .setItems(new CharSequence[]{
-                                getString(R.string.workflow_run),
-                                getString(R.string.workflow_edit)
-                        }, new DialogInterface.OnClickListener() {
-                            @Override
-                            public void onClick(DialogInterface dialog, int which) {
-                                if (which == 0) mPresenter.prepareRun(workflow);
-                                else mPresenter.openWorkflowFile(workflow, branchName);
-                            }
-                        })
-                        .show();
-            }
-
-            @Override
-            public void onNewWorkflow() {
-                askNewWorkflowName();
-            }
-        });
-        workflowsSheet.show();
-        mPresenter.loadWorkflows();
-    }
-
-    @Override
-    public void showWorkflows(ArrayList<Workflow> workflows) {
-        if (workflowsSheet == null || !workflowsSheet.isShowing()) return;
-        if (workflows == null) workflowsSheet.dismiss();
-        else workflowsSheet.setWorkflows(workflows);
-    }
-
-	@Override
-    public void showWorkflowFile(FileModel file) {
-        ViewerActivity.show(getActivity(), file, mPresenter.getRepo());
-    }
+    // ---------- запуск, ветки, файлы ----------
 
     @Override
     public void showRunDialog(final Workflow workflow, ArrayList<Branch> branches) {
@@ -222,9 +298,6 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         final Spinner spinner = new Spinner(getActivity());
         spinner.setAdapter(new ArrayAdapter<>(getActivity(),
                 android.R.layout.simple_spinner_dropdown_item, names));
-        TypedValue typedValue = new TypedValue();
-        getActivity().getTheme().resolveAttribute(R.attr.card_background, typedValue, true);
-        spinner.setPopupBackgroundDrawable(new ColorDrawable(typedValue.data));
         int index = names.indexOf(branchName);
         if (index >= 0) spinner.setSelection(index);
 
@@ -248,8 +321,35 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
                 .show();
     }
 
-    private static final int NEW_WORKFLOW_REQUEST_CODE = 104;
-    private String newWorkflowPath;
+    @Override
+    public void onWorkflowDispatched() {
+        showInfoToast(getString(R.string.workflow_dispatched));
+        if (getView() != null) {
+            getView().postDelayed(new Runnable() {
+                @Override
+                public void run() {
+                    if (mPresenter != null) mPresenter.loadWorkflowRuns(true, 1);
+                }
+            }, 3000);
+        }
+    }
+
+    @Override
+    public void showWorkflowFile(FileModel file) {
+        ViewerActivity.show(getActivity(), file, mPresenter.getRepo());
+    }
+
+    @Override
+    public void onRepositoryInfoUpdated(Repository repository) {
+        if (branchName == null) branchName = repository.getDefaultBranch();
+    }
+
+    @Override
+    public void onBranchChanged(Branch branch) {
+        branchName = branch.getName();
+    }
+
+    // ---------- новый workflow ----------
 
     private void askNewWorkflowName() {
         new MaterialDialog.Builder(getActivity())
@@ -307,29 +407,8 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         showSuccessToast(getString(R.string.file_created));
     }
 
-    @Override
-    public void onFragmentHided() {
-        super.onFragmentHided();
-        pollHandler.removeCallbacks(pollRunnable);
-        View fab = getActivity() == null ? null : getActivity().findViewById(R.id.workflows_fab);
-        if (fab != null) fab.setVisibility(View.GONE);
-    }
-    
-    private final Handler pollHandler = new Handler(Looper.getMainLooper());
+    // ---------- отмена и удаление запусков ----------
 
-    private final Runnable pollRunnable = new Runnable() {
-        @Override
-        public void run() {
-            if (mPresenter != null) mPresenter.refreshWorkflowRuns();
-        }
-    };
-
-    @Override
-    public void onDestroyView() {
-        pollHandler.removeCallbacks(pollRunnable);
-        super.onDestroyView();
-    }
-    
     private void confirmRunAction(int message, final Runnable action) {
         new AlertDialog.Builder(getActivity())
                 .setMessage(message)
@@ -355,5 +434,63 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
                 }
             }, 1500);
         }
+    }
+
+    // ---------- каркас фрагмента ----------
+
+    @Override
+    protected int getLayoutId() {
+        return R.layout.fragment_actions;
+    }
+
+    @Override
+    protected void setupFragmentComponent(AppComponent appComponent) {
+        DaggerFragmentComponent.builder()
+                .appComponent(appComponent)
+                .fragmentModule(new FragmentModule(this))
+                .build()
+                .inject(this);
+    }
+
+    @Override
+    protected void onReLoadData() {
+        mPresenter.loadWorkflowRuns(true, 1);
+    }
+
+    @Override
+    protected String getEmptyTip() {
+        return getString(R.string.no_workflow_runs);
+    }
+
+    @Override
+    protected void onLoadMore(int page) {
+        super.onLoadMore(page);
+        mPresenter.loadWorkflowRuns(false, page);
+    }
+
+    @Override
+    public void onFragmentShowed() {
+        super.onFragmentShowed();
+        if (mPresenter != null) mPresenter.prepareLoadData();
+    }
+
+    @Override
+    public void onFragmentHided() {
+        super.onFragmentHided();
+        pollHandler.removeCallbacks(pollRunnable);
+        hidePanel();
+    }
+
+    @Override
+    public void onDestroyView() {
+        pollHandler.removeCallbacks(pollRunnable);
+        super.onDestroyView();
+    }
+
+    @Override
+    public void onItemClick(int position, @NonNull View view) {
+        super.onItemClick(position, view);
+        WorkflowRun run = adapter.getData().get(position);
+        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run);
     }
 }
