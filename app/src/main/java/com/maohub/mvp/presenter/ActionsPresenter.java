@@ -37,6 +37,7 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
     @AutoAccess String repo;
 
     private ArrayList<WorkflowRun> runs;
+    private long workflowFilter;
 
     @Inject
     public ActionsPresenter(DaoSession daoSession) {
@@ -55,6 +56,11 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
 
     public void refreshWorkflowRuns() {
         loadWorkflowRuns(true, 1, true);
+    }
+
+    @Override
+    public void setWorkflowFilter(long workflowId) {
+        workflowFilter = workflowId;
     }
 
     private void loadWorkflowRuns(final boolean isReload, final int page, final boolean silent) {
@@ -96,7 +102,10 @@ public class ActionsPresenter extends BasePagerPresenter<IActionsContract.View>
         generalRxHttpExecute(new IObservableCreator<WorkflowRunsResponse>() {
             @Override
             public Observable<Response<WorkflowRunsResponse>> createObservable(boolean forceNetWork) {
-                return getActionsService().getWorkflowRuns(forceNetWork, user, repo, page, PER_PAGE);
+                return workflowFilter == 0
+                        ? getActionsService().getWorkflowRuns(forceNetWork, user, repo, page, PER_PAGE)
+                        : getActionsService().getWorkflowRunsOf(forceNetWork, user, repo,
+                                workflowFilter, page, PER_PAGE);
             }
         }, httpObserver, false);
     }
