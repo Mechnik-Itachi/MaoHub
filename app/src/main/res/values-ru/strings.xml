@@ -496,4 +496,9 @@
     <string name="artifact_download">Скачать</string>
     <string name="artifact_expired">истёк срок</string>
     <string name="run_deleted">Запуск удалён</string>
+    <string name="workflows_all">Все workflows</string>
+    <string name="sort_title">Сортировка</string>
+    <string name="sort_newest">Сначала новые</string>
+    <string name="sort_oldest">Сначала старые</string>
+    <string name="sort_failed">Сначала ошибки</string>
 </resources>
