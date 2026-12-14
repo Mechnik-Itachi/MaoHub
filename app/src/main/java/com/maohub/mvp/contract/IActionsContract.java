@@ -23,14 +23,15 @@ public interface IActionsContract {
     }
 
     interface Presenter extends IBasePagerContract.Presenter<IActionsContract.View> {
+        void cancelRun(WorkflowRun run);
         void createWorkflowFile(String path, String text, String message, String ref);
+        void deleteRun(WorkflowRun run);
         void loadWorkflowRuns(boolean isReload, int page);
         void loadWorkflows();
         void openWorkflowFile(Workflow workflow, String ref);
         void prepareRun(Workflow workflow);
         void runWorkflow(long workflowId, String ref);
-        void cancelRun(WorkflowRun run);
-        void deleteRun(WorkflowRun run);
+        void setWorkflowFilter(long workflowId);
     }
 
 }
