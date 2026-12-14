@@ -525,4 +525,5 @@
     <string name="artifacts_title">Artifacts</string>
     <string name="artifact_download">Download</string>
     <string name="artifact_expired">expired</string>
+    <string name="run_deleted">Run deleted</string>
 </resources>
