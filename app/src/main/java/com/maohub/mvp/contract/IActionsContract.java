@@ -13,6 +13,7 @@ import java.util.ArrayList;
 public interface IActionsContract {
 
     interface View extends IBaseContract.View, IBasePagerContract.View, IBaseListContract.View {
+        void onRunChanged(boolean cancelled);
         void onWorkflowDispatched();
         void onWorkflowFileCreated();
         void showRunDialog(Workflow workflow, ArrayList<Branch> branches);
@@ -28,6 +29,8 @@ public interface IActionsContract {
         void openWorkflowFile(Workflow workflow, String ref);
         void prepareRun(Workflow workflow);
         void runWorkflow(long workflowId, String ref);
+        void cancelRun(WorkflowRun run);
+        void deleteRun(WorkflowRun run);
     }
 
 }
