@@ -526,4 +526,9 @@
     <string name="artifact_download">Download</string>
     <string name="artifact_expired">expired</string>
     <string name="run_deleted">Run deleted</string>
+    <string name="workflows_all">All workflows</string>
+    <string name="sort_title">Sort runs</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_failed">Failures first</string>
 </resources>
