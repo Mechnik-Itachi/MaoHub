@@ -3,6 +3,7 @@ package com.maohub.ui.fragment;
 import android.app.Activity;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.graphics.drawable.ColorDrawable;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -297,6 +298,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
 
         final Spinner spinner = new Spinner(getActivity());
         spinner.setAdapter(new ArrayAdapter<>(getActivity(),
+        spinner.setPopupBackgroundDrawable(new ColorDrawable(themeColor(R.attr.card_background)));
                 android.R.layout.simple_spinner_dropdown_item, names));
         int index = names.indexOf(branchName);
         if (index >= 0) spinner.setSelection(index);
