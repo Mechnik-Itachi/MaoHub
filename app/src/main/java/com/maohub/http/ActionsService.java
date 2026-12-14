@@ -96,6 +96,16 @@ public interface ActionsService {
             @Query("per_page") int perPage
     );
 
+    @NonNull @GET("repos/{owner}/{repo}/actions/workflows/{workflow_id}/runs")
+    Observable<Response<WorkflowRunsResponse>> getWorkflowRunsOf(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("owner") String owner,
+            @Path("repo") String repo,
+            @Path("workflow_id") long workflowId,
+            @Query("page") int page,
+            @Query("per_page") int perPage
+    );
+
     @NonNull @POST("repos/{owner}/{repo}/actions/workflows/{workflow_id}/dispatches")
     Observable<Response<ResponseBody>> dispatchWorkflow(
             @Path("owner") String owner,
