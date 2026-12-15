@@ -122,6 +122,10 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
             addChip(Repository.generateFromLocalRepo(localRepo));
             if (++count == 8) break;
         }
+        if (recentList.getChildCount() > 0) {
+            View last = recentList.getChildAt(recentList.getChildCount() - 1);
+            ((LinearLayout.LayoutParams) last.getLayoutParams()).setMarginEnd(0);
+        }
         recentSection.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
     }
 
