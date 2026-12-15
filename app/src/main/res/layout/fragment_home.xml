@@ -97,6 +97,8 @@
                 android:layout_margin="4dp"
                 android:background="@drawable/bg_home_clip"
                 android:clipToOutline="true"
+                android:requiresFadingEdge="horizontal"
+                android:fadingEdgeLength="24dp"
                 android:scrollbars="none">
 
                 <LinearLayout
