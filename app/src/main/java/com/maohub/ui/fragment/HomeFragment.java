@@ -55,7 +55,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
     @Override
     protected void setupFragmentComponent(AppComponent appComponent) {
         daoSession = appComponent.getDaoSession();
-    }}
+    }
 
     @Override
     protected void onBindViews(View root) {
