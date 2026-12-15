@@ -539,4 +539,9 @@
     <string name="home_hello">Hi,</string>
     <string name="home_search_hint">Search repositories and users</string>
     <string name="home_recent">Recently viewed</string>
+    <string name="pin">Pin to Home</string>
+    <string name="unpin">Unpin from Home</string>
+    <string name="pinned">Pinned</string>
+    <string name="unpinned">Unpinned</string>
+    <string name="home_pinned">Pinned repositories</string>
 </resources>
