@@ -501,4 +501,8 @@
     <string name="sort_newest">Сначала новые</string>
     <string name="sort_oldest">Сначала старые</string>
     <string name="sort_failed">Сначала ошибки</string>
+
+    <string name="home">Главная</string>
+    <string name="home_hello">Привет,</string>
+    <string name="home_search_hint">Поиск репозиториев и людей</string>
 </resources>
