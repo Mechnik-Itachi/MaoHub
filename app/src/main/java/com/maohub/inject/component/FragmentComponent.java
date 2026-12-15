@@ -8,6 +8,9 @@ import com.maohub.ui.fragment.CollectionsFragment;
 import com.maohub.ui.fragment.LabelManageFragment;
 import com.maohub.ui.fragment.LanguagesEditorFragment;
 import com.maohub.ui.fragment.ActionsFragment;
+import com.maohub.ui.fragment.JobsFragment;
+import com.maohub.ui.fragment.LogFragment;
+import com.maohub.ui.fragment.StepsFragment;
 import com.maohub.ui.fragment.ActivityFragment;
 import com.maohub.ui.fragment.BookmarksFragment;
 import com.maohub.ui.fragment.CommitFilesFragment;
@@ -58,4 +61,7 @@ public interface FragmentComponent {
     void inject(TopicsFragment fragment);
     void inject(LabelManageFragment fragment);
     void inject(ActionsFragment fragment);
+    void inject(JobsFragment fragment);
+    void inject(LogFragment fragment);
+    void inject(StepsFragment fragment);
 }

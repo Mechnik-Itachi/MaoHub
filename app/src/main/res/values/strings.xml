@@ -462,6 +462,14 @@
     <string name="delete_label_warning">Confirm to delete this label?</string>
 
     <string name="actions">Actions</string>
+    <string name="jobs_title">Jobs</string>
+    <string name="jobs_passed">%d passed</string>
+    <string name="jobs_failed">%d failed</string>
+    <string name="run_status">Status</string>
+    <string name="run_duration">Duration</string>
+    <string name="all_log">All log</string>
+    <string name="no_log">Log is empty or expired</string>
+    <string name="no_jobs">No jobs</string>
     <string name="no_workflow_runs">No workflow runs</string>
     <string name="workflow_status_success">Success</string>
     <string name="workflow_status_failure">Failed</string>
@@ -496,4 +504,31 @@
     <string name="upload_files">Upload files</string>
     <string name="upload_success">Files uploaded</string>
     <string name="upload_too_large">File is too large (max 5 MB)</string>
+
+    <string name="run_rerun">Re-run</string>
+    <string name="run_cancel">Cancel run</string>
+    <string name="run_delete">Delete run</string>
+    <string name="run_cancel_confirm">Cancel this run?</string>
+    <string name="run_delete_confirm">Delete this run and its logs?</string>
+    <string name="run_rerun_started">Re-run started</string>
+    <string name="run_cancel_requested">Cancel requested</string>
+    <string name="no_workflows">No workflows</string>
+    <string name="workflows_title">Workflows</string>
+    <string name="workflow_run_confirm">Run %1$s on branch %2$s?</string>
+    <string name="workflow_run">Run</string>
+    <string name="workflow_dispatched">Workflow started</string>
+	<string name="workflow_run_from">Use workflow from</string>
+    <string name="workflow_edit">Edit file</string>
+    <string name="workflow_new">New workflow</string>
+    <string name="workflow_file_name_hint">File name, e.g. build.yml</string>
+    <string name="annotations_title">Annotations</string>
+    <string name="artifacts_title">Artifacts</string>
+    <string name="artifact_download">Download</string>
+    <string name="artifact_expired">expired</string>
+    <string name="run_deleted">Run deleted</string>
+    <string name="workflows_all">All workflows</string>
+    <string name="sort_title">Sort runs</string>
+    <string name="sort_newest">Newest first</string>
+    <string name="sort_oldest">Oldest first</string>
+    <string name="sort_failed">Failures first</string>
 </resources>

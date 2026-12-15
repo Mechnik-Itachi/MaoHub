@@ -24,6 +24,17 @@ public class WorkflowRunAdapter extends BaseAdapter<WorkflowRunAdapter.ViewHolde
     private static final int COLOR_FAILURE = 0xFFF85149;
     private static final int COLOR_PENDING = 0xFFD29922;
     private static final int COLOR_NEUTRAL = 0xFF8B949E;
+    public interface MenuListener {
+        void onCancelRun(WorkflowRun run);
+
+        void onDeleteRun(WorkflowRun run);
+    }
+
+    private MenuListener menuListener;
+
+    public void setMenuListener(MenuListener listener) {
+        menuListener = listener;
+    }
 
     @Inject
     public WorkflowRunAdapter(Context context, BaseFragment fragment) {
@@ -106,6 +117,20 @@ public class WorkflowRunAdapter extends BaseAdapter<WorkflowRunAdapter.ViewHolde
         holder.statusText.setText(statusText);
         holder.statusText.setTextColor(color);
         holder.statusIcon.setColorFilter(color);
+        final WorkflowRun item = run;
+        final boolean completed = "completed".equals(status);
+        holder.action.setImageResource(
+                completed ? R.drawable.ic_run_delete : R.drawable.ic_run_cancel);
+        holder.action.setContentDescription(context.getString(
+                completed ? R.string.run_delete : R.string.run_cancel));
+        holder.action.setOnClickListener(new View.OnClickListener() {
+            @Override
+            public void onClick(View v) {
+                if (menuListener == null) return;
+                if (completed) menuListener.onDeleteRun(item);
+                else menuListener.onCancelRun(item);
+            }
+        });
     }
 
     class ViewHolder extends BaseViewHolder {
@@ -115,6 +140,7 @@ public class WorkflowRunAdapter extends BaseAdapter<WorkflowRunAdapter.ViewHolde
         TextView info;
         TextView branch;
         TextView statusText;
+        AppCompatImageView action;
 
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
@@ -124,6 +150,7 @@ public class WorkflowRunAdapter extends BaseAdapter<WorkflowRunAdapter.ViewHolde
             info = binding.runInfo;
             branch = binding.runBranch;
             statusText = binding.runStatus;
+            action = binding.runAction;
         }
     }
 
