@@ -498,13 +498,13 @@ public class RepositoriesPresenter extends BasePagerPresenter<IRepositoriesContr
     }
 
     private Repository parseTrendingRepositoryData(Element element) throws Exception{
-        String fullName = element.select("h1 > a").attr("href");
+        String fullName = element.select("h2 > a, h1 > a").attr("href");
         fullName = fullName.substring(1);
         String owner = fullName.substring(0, fullName.lastIndexOf("/"));
         String repoName = fullName.substring(fullName.lastIndexOf("/") + 1);
 
-        Element descElement = element.getElementsByClass("col-9 color-text-secondary my-1 pr-4").first();
-        Element numElement = element.getElementsByClass("f6 color-text-secondary mt-2").first();
+        Element descElement = element.select("p").first();
+        Element numElement = element.select("div.f6").first();
         StringBuilder desc = new StringBuilder("");
         String language = "unknown";
         String starNumStr = "0";
@@ -513,27 +513,24 @@ public class RepositoriesPresenter extends BasePagerPresenter<IRepositoriesContr
 
         try{
             if(null != descElement){
-                for(TextNode textNode : descElement.textNodes()){
-                    desc.append(textNode.getWholeText());
-                }
+                desc.append(descElement.text());
             }
 
-            if(null != numElement){
-                Elements languageElements = numElement.select("span > span");
-                if(null != languageElements && languageElements.size() > 0){
-                    language = numElement.select("span > span").get(1).textNodes().get(0).toString().trim();
-                }
-                starNumStr =  numElement.select("a").get(0).textNodes().get(1).toString()
-                        .replaceAll(" ", "").replaceAll(",", "");
-                forkNumStr =  numElement.select("a").get(1).textNodes().get(1).toString()
-                        .replaceAll(" ", "").replaceAll(",", "");
-                Element periodElement =  numElement.getElementsByClass("d-inline-block float-sm-right").first();
-                if(periodElement != null){
-                    periodNumStr = periodElement.childNodes().get(2).toString().trim();
-                    periodNumStr = periodNumStr.substring(0, periodNumStr.indexOf(" "))
-                            .replaceAll(",", "");
-                }
+            Element langElement = element.select("span[itemprop=programmingLanguage]").first();
+            if(langElement != null){
+                language = langElement.text().trim();
             }
+            starNumStr = element.select("a[href$=/stargazers]").text()
+                    .replaceAll("[^0-9]", "");
+            forkNumStr = element.select("a[href$=/forks], a[href$=/network/members]").text()
+                    .replaceAll("[^0-9]", "");
+            Element periodElement = element.select("span.float-sm-right").first();
+            if(periodElement != null){
+                periodNumStr = periodElement.text().replaceAll("[^0-9]", "");
+            }
+            if(starNumStr.isEmpty()) starNumStr = "0";
+            if(forkNumStr.isEmpty()) forkNumStr = "0";
+            if(periodNumStr.isEmpty()) periodNumStr = "0";
         }catch (Exception e){
             desc = new StringBuilder("desc parse error.");
             Logger.e("Trending repo desc or num info parse error.", e);
