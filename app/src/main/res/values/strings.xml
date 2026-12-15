@@ -531,4 +531,7 @@
     <string name="sort_newest">Newest first</string>
     <string name="sort_oldest">Oldest first</string>
     <string name="sort_failed">Failures first</string>
+
+	<string name="lists">Lists</string>
+	<string name="lists_soon">Lists are coming soon</string>
 </resources>
