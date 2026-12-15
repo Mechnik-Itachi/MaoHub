@@ -1,0 +1,84 @@
+package com.maohub.ui.fragment;
+
+import android.os.Bundle;
+import android.view.View;
+import android.widget.ImageView;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import com.maohub.AppData;
+import com.maohub.R;
+import com.maohub.common.GlideApp;
+import com.maohub.inject.component.AppComponent;
+import com.maohub.mvp.contract.base.IBaseContract;
+import com.maohub.mvp.model.User;
+import com.maohub.ui.activity.BookmarksActivity;
+import com.maohub.ui.activity.IssuesActivity;
+import com.maohub.ui.activity.NotificationsActivity;
+import com.maohub.ui.activity.SearchActivity;
+import com.maohub.ui.activity.TrendingActivity;
+import com.maohub.ui.fragment.base.BaseFragment;
+import com.maohub.util.PrefUtils;
+import com.maohub.util.StringUtils;
+
+public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
+
+    public static HomeFragment create() {
+        return new HomeFragment();
+    }
+
+    private ImageView avatar;
+    private TextView name;
+    private TextView search;
+    private LinearLayout row1;
+    private LinearLayout row2;
+
+    @Override
+    protected int getLayoutId() {
+        return R.layout.fragment_home;
+    }
+
+    @Override
+    protected void setupFragmentComponent(AppComponent appComponent) {
+    }
+
+    @Override
+    protected void onBindViews(View root) {
+        super.onBindViews(root);
+        avatar = root.findViewById(R.id.home_avatar);
+        name = root.findViewById(R.id.home_name);
+        search = root.findViewById(R.id.home_search);
+        row1 = root.findViewById(R.id.home_row1);
+        row2 = root.findViewById(R.id.home_row2);
+    }
+
+    @Override
+    protected void initFragment(Bundle savedInstanceState) {
+        User user = AppData.INSTANCE.getLoggedUser();
+        GlideApp.with(this)
+                .load(user.getAvatarUrl())
+                .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
+                .circleCrop()
+                .into(avatar);
+        name.setText(StringUtils.isBlank(user.getName()) ? user.getLogin() : user.getName());
+
+        search.setOnClickListener(v -> SearchActivity.show(getActivity()));
+
+        addTile(row1, R.drawable.ic_issues, R.string.issues,
+                () -> IssuesActivity.showForUser(getActivity()));
+        addTile(row1, R.drawable.ic_notifications_black_24dp, R.string.notifications,
+                () -> NotificationsActivity.show(getActivity()));
+        addTile(row2, R.drawable.ic_menu_trending, R.string.trending_repos,
+                () -> TrendingActivity.show(getActivity()));
+        addTile(row2, R.drawable.ic_bookmark, R.string.bookmarks,
+                () -> BookmarksActivity.show(getActivity()));
+    }
+
+    private void addTile(LinearLayout row, int icon, int title, Runnable action) {
+        View tile = getLayoutInflater().inflate(R.layout.item_home_tile, row, false);
+        ((ImageView) tile.findViewById(R.id.tile_icon)).setImageResource(icon);
+        ((TextView) tile.findViewById(R.id.tile_title)).setText(title);
+        tile.setOnClickListener(v -> action.run());
+        row.addView(tile);
+    }
+}
