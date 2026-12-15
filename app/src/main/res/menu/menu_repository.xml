@@ -66,4 +66,8 @@
         android:id="@+id/action_bookmark"
         android:title="@string/bookmark"
         app:showAsAction="never"/>
+    <item
+        android:id="@+id/action_pin"
+        android:title="@string/pin"
+        app:showAsAction="never"/>
 </menu>
