@@ -97,6 +97,9 @@
     </string>
 
     <array name="start_pages_id">
+        <item>home</item>
+        <item>profile</item>
+    
         <item>profile</item>
         <item>notifications</item>
         <item>news</item>
@@ -115,6 +118,9 @@
     </array>
 
     <array name="start_pages_nav_id">
+        <item>@id/nav_home</item>
+        <item>@id/nav_profile</item>
+    
         <item>@id/nav_profile</item>
         <item>@id/nav_notifications</item>
         <item>@id/nav_news</item>
@@ -133,6 +139,9 @@
     </array>
 
     <array name="start_pages_name">
+        <item>@string/home</item>
+        <item>@string/profile</item>
+    
         <item>@string/profile</item>
         <item>@string/notifications</item>
         <item>@string/news</item>
