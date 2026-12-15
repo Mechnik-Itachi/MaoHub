@@ -538,4 +538,5 @@
     <string name="home">Home</string>
     <string name="home_hello">Hi,</string>
     <string name="home_search_hint">Search repositories and users</string>
+    <string name="home_recent">Recently viewed</string>
 </resources>
