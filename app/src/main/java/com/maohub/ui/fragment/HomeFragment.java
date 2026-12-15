@@ -24,6 +24,7 @@ import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.activity.SearchActivity;
 import com.maohub.ui.activity.TrendingActivity;
 import com.maohub.ui.fragment.base.BaseFragment;
+import com.maohub.util.PinnedRepos;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
@@ -43,6 +44,8 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
     private DaoSession daoSession;
     private View recentSection;
     private LinearLayout recentList;
+    private View pinnedSection;
+    private LinearLayout pinnedList;
 
     @Override
     protected int getLayoutId() {
@@ -64,6 +67,8 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         row2 = root.findViewById(R.id.home_row2);
         recentSection = root.findViewById(R.id.home_recent_section);
         recentList = root.findViewById(R.id.home_recent);
+        pinnedSection = root.findViewById(R.id.home_pinned_section);
+        pinnedList = root.findViewById(R.id.home_pinned);
     }
 
     @Override
@@ -100,6 +105,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
     public void onResume() {
         super.onResume();
         loadRecent();
+        loadPinned();
     }
 
     private void loadRecent() {
@@ -126,5 +132,21 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         chip.setOnClickListener(v -> RepositoryActivity.show(getActivity(),
                 repo.getOwner().getLogin(), repo.getName()));
         recentList.addView(chip);
+    }
+    
+    private void loadPinned() {
+        pinnedList.removeAllViews();
+        List<String> pins = PinnedRepos.getAll();
+        for (String fullName : pins) {
+            int slash = fullName.indexOf('/');
+            if (slash <= 0) continue;
+            String owner = fullName.substring(0, slash);
+            String repo = fullName.substring(slash + 1);
+            View row = getLayoutInflater().inflate(R.layout.item_home_repo, pinnedList, false);
+            ((TextView) row.findViewById(R.id.repo_name)).setText(fullName);
+            row.setOnClickListener(v -> RepositoryActivity.show(getActivity(), owner, repo));
+            pinnedList.addView(row);
+        }
+        pinnedSection.setVisibility(pinnedList.getChildCount() == 0 ? View.GONE : View.VISIBLE);
     }
 }
