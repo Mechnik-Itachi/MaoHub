@@ -47,12 +47,19 @@ public class CollectionsFragment extends ListFragment<CollectionsPresenter, Coll
     @Override
     protected void initFragment(Bundle savedInstanceState) {
         super.initFragment(savedInstanceState);
-        setLoadMoreEnable(false);
+        setLoadMoreEnable(true);
+        setAutoJudgeCanLoadMoreEnable(false);
     }
 
     @Override
     protected void onReLoadData() {
-        mPresenter.loadCollections(true);
+        mPresenter.loadCollections(true, 1);
+    }
+    
+    @Override
+    protected void onLoadMore(int page) {
+        super.onLoadMore(page);
+        mPresenter.loadCollections(false, page);
     }
 
     @Override
