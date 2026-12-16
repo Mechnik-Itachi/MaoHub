@@ -50,6 +50,13 @@ public interface GitHubWebPageService {
             @Query("since") String since
     );
 
+	@NonNull @GET("trending/developers/{language}")
+	Observable<Response<ResponseBody>> getTrendingDevelopers(
+        	@Header("forceNetWork") boolean forceNetWork,
+        	@Path(value = "language", encoded = true) String language,
+        	@Query("since") String since
+	);
+
     @Headers("Cache-Control: public, max-age=86400")
     @NonNull @GET("trending")
     Observable<Response<ResponseBody>> getTrendingLanguages();
