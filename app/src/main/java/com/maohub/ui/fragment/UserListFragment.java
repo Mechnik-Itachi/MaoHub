@@ -11,12 +11,15 @@ import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IUserListContract;
+import com.maohub.mvp.model.filter.TrendingSince;
 import com.maohub.mvp.model.SearchModel;
+import com.maohub.mvp.model.TrendingLanguage;
 import com.maohub.mvp.model.User;
 import com.maohub.mvp.presenter.UserListPresenter;
 import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.adapter.UsersAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
+import com.maohub.ui.activity.TrendingActivity;
 import com.maohub.util.BundleHelper;
 
 import java.util.ArrayList;
@@ -26,10 +29,10 @@ import java.util.ArrayList;
  */
 
 public class UserListFragment extends ListFragment<UserListPresenter, UsersAdapter>
-        implements IUserListContract.View{
+        implements IUserListContract.View, TrendingActivity.LanguageUpdateListener{
 
     public enum UserListType{
-        STARGAZERS, WATCHERS, FOLLOWERS, FOLLOWING, SEARCH, ORG_MEMBERS, TRACE, BOOKMARK
+        STARGAZERS, WATCHERS, FOLLOWERS, FOLLOWING, SEARCH, ORG_MEMBERS, TRACE, BOOKMARK, TRENDING
     }
 
     public static UserListFragment create(@NonNull UserListType type, @NonNull String user,
@@ -67,6 +70,15 @@ public class UserListFragment extends ListFragment<UserListPresenter, UsersAdapt
         fragment.setArguments(BundleHelper.builder().put("type", UserListType.BOOKMARK).build());
         return fragment;
     }
+
+	public static UserListFragment createForTrending(@NonNull TrendingSince since){
+    	UserListFragment fragment = new UserListFragment();
+    	fragment.setArguments(BundleHelper.builder()
+            	.put("type", UserListType.TRENDING)
+            	.put("since", since)
+           	 .build());
+    	return fragment;
+	}
 
     @Override
     protected int getLayoutId() {
@@ -124,4 +136,14 @@ public class UserListFragment extends ListFragment<UserListPresenter, UsersAdapt
         if(mPresenter != null) mPresenter.prepareLoadData();
     }
 
+	@Override
+	public void onLanguageUpdate(TrendingLanguage language) {
+    	if(mPresenter != null){
+        	mPresenter.setLanguage(language);
+        	mPresenter.setLoaded(false);
+        	mPresenter.prepareLoadData();
+    	} else {
+        	getArguments().putParcelable("language", language);
+   	 }
+	}
 }
