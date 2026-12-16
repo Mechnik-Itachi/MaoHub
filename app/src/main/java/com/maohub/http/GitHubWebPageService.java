@@ -26,10 +26,11 @@ public interface GitHubWebPageService {
             @Path("repo") String repo
     );
 
-    @NonNull @GET("collections")
-    Observable<Response<ResponseBody>> getCollections(
-            @Header("forceNetWork") boolean forceNetWork
-    );
+	@NonNull @GET("collections")
+	Observable<Response<ResponseBody>> getCollections(
+        	@Header("forceNetWork") boolean forceNetWork,
+       	 @Query("page") int page
+	);
 
     @NonNull @GET("collections/{collectionId}")
     Observable<Response<ResponseBody>> getCollectionInfo(
