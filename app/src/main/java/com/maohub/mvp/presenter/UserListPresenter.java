@@ -242,6 +242,10 @@ public class UserListPresenter extends BasePagerPresenter<IUserListContract.View
     	this.language = language;
 	}
 
+    public void setSince(TrendingSince since) {
+        this.since = since;
+    }
+
 	private void loadTrending(boolean isReload){
     	mView.showLoading();
    	 HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
