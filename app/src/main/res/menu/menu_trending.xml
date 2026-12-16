@@ -7,5 +7,9 @@
         android:title="@string/my_languages"
         app:showAsAction="always"
         android:icon="@drawable/ic_language_title"/>
+	<item
+    	android:id="@+id/action_switch_trending"
+    	android:title="@string/trending_switch"
+    	app:showAsAction="never"/>
 
 </app:menu>
