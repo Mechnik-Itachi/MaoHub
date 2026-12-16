@@ -146,4 +146,15 @@ public class UserListFragment extends ListFragment<UserListPresenter, UsersAdapt
         	getArguments().putParcelable("language", language);
    	 }
 	}
+    
+    @Override
+    public void onSinceUpdate(TrendingSince since) {
+        if(mPresenter != null){
+            mPresenter.setSince(since);
+            mPresenter.setLoaded(false);
+            mPresenter.prepareLoadData();
+        } else {
+            getArguments().putSerializable("since", since);
+        }
+    }
 }
