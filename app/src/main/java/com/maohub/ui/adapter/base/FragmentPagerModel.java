@@ -99,27 +99,13 @@ public class FragmentPagerModel {
         ));
     }
 
-    public static List<FragmentPagerModel> createTrendingPagerList(
-            @NonNull Context context, @NonNull ArrayList<Fragment> fragments) {
-        return setPagerFragmentFlag(Arrays.asList(
-                new FragmentPagerModel(context.getString(R.string.daily),
-                        getFragment(fragments, 0, () -> RepositoriesFragment.createForTrending(TrendingSince.Daily))),
-                new FragmentPagerModel(context.getString(R.string.weekly),
-                        getFragment(fragments, 1, () -> RepositoriesFragment.createForTrending(TrendingSince.Weekly))),
-                new FragmentPagerModel(context.getString(R.string.monthly),
-                        getFragment(fragments, 2, () -> RepositoriesFragment.createForTrending(TrendingSince.Monthly)))
-        ));
-    }
-
-	public static List<FragmentPagerModel> createTrendingDevelopersPagerList(
+	public static List<FragmentPagerModel> createTrendingPagerList(
         	@NonNull Context context, @NonNull ArrayList<Fragment> fragments) {
-   	 return setPagerFragmentFlag(Arrays.asList(
-            	new FragmentPagerModel(context.getString(R.string.daily),
-                    	getFragment(fragments, 0, () -> UserListFragment.createForTrending(TrendingSince.Daily))),
-            	new FragmentPagerModel(context.getString(R.string.weekly),
-                    	getFragment(fragments, 1, () -> UserListFragment.createForTrending(TrendingSince.Weekly))),
-            	new FragmentPagerModel(context.getString(R.string.monthly),
-                    	getFragment(fragments, 2, () -> UserListFragment.createForTrending(TrendingSince.Monthly)))
+    	return setPagerFragmentFlag(Arrays.asList(
+            	new FragmentPagerModel(context.getString(R.string.repositories),
+                    	getFragment(fragments, 0, () -> RepositoriesFragment.createForTrending(TrendingSince.Daily))),
+            	new FragmentPagerModel(context.getString(R.string.users),
+                    	getFragment(fragments, 1, () -> UserListFragment.createForTrending(TrendingSince.Daily)))
     	));
 	}
 
