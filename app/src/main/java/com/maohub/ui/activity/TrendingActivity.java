@@ -1,5 +1,3 @@
-
-
 package com.maohub.ui.activity;
 
 import android.content.Context;
@@ -22,6 +20,7 @@ import com.maohub.mvp.presenter.TrendingPresenter;
 import com.maohub.ui.activity.base.PagerActivity;
 import com.maohub.ui.adapter.base.FragmentPagerModel;
 import com.maohub.ui.fragment.RepositoriesFragment;
+import com.maohub.ui.fragment.UserListFragment;
 
 import java.util.ArrayList;
 
@@ -37,14 +36,22 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
         context.startActivity(intent);
     }
 
+	public static void show(Context context, boolean developers){
+    	Intent intent = new Intent(context, TrendingActivity.class);
+    	intent.putExtra("developers", developers);
+    	context.startActivity(intent);
+	}
+
     private final int SORT_LANGUAGE_REQUEST_CODE = 100;
     private TrendingLanguage selectedLanguage ;
+	private boolean developers;
 
-    @Override
-    protected void initActivity() {
-        super.initActivity();
-        setEndDrawerEnable(true);
-    }
+	@Override
+	protected void initActivity() {
+    	super.initActivity();
+    	developers = getIntent().getBooleanExtra("developers", false);
+    	setEndDrawerEnable(true);
+	}
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
@@ -66,13 +73,16 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
         super.initView(savedInstanceState);
         setToolbarScrollAble(true);
         setToolbarBackEnable();
-        pagerAdapter.setPagerList(FragmentPagerModel.createTrendingPagerList(getActivity(), getFragments()));
+        pagerAdapter.setPagerList(developers
+        	? FragmentPagerModel.createTrendingDevelopersPagerList(getActivity(), getFragments())
+        	: FragmentPagerModel.createTrendingPagerList(getActivity(), getFragments()));
         tabLayout.setVisibility(View.VISIBLE);
         tabLayout.setupWithViewPager(viewPager);
         viewPager.setAdapter(pagerAdapter);
         showFirstPager();
         initLanguagesDrawer();
-        updateTitle();
+        setToolbarTitle(getString(developers ? R.string.trending_developers : R.string.trending_repos),
+        	selectedLanguage.getName());
     }
 
     private void updateTitle(){
@@ -86,7 +96,7 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
 
     @Override
     protected int getFragmentPosition(Fragment fragment) {
-        if(fragment instanceof RepositoriesFragment){
+        if(fragment instanceof RepositoriesFragment || fragment instanceof UserListFragment){
             String since = fragment.getArguments().getString("since");
             if(since == null){
                 return -1;
@@ -164,6 +174,16 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
             updateLanguagesDrawer();
         }
     }
+
+	@Override
+	public boolean onOptionsItemSelected(MenuItem item) {
+    	if(item.getItemId() == R.id.action_switch_trending){
+        	finish();
+        	show(getActivity(), !developers);
+        	return true;
+    	}
+   	 return super.onOptionsItemSelected(item);
+	}
 
     private void notifyLanguageUpdate(){
         for(FragmentPagerModel fragmentPagerModel : pagerAdapter.getPagerList()){
