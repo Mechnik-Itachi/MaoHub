@@ -1,8 +1,7 @@
-
-
 package com.maohub.mvp.presenter;
 
 import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.AppConfig;
 import com.maohub.common.Event;
 import com.maohub.dao.BookMarkUser;
 import com.maohub.dao.BookMarkUserDao;
@@ -13,22 +12,35 @@ import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.http.error.HttpPageNoFoundError;
 import com.maohub.mvp.contract.IUserListContract;
+import com.maohub.mvp.model.filter.TrendingSince;
 import com.maohub.mvp.model.SearchModel;
 import com.maohub.mvp.model.SearchResult;
+import com.maohub.mvp.model.TrendingLanguage;
 import com.maohub.mvp.model.User;
 import com.maohub.mvp.presenter.base.BasePagerPresenter;
+import com.maohub.R;
 import com.maohub.ui.fragment.UserListFragment;
 import com.maohub.util.StringUtils;
 
+import okhttp3.ResponseBody;
+
 import org.greenrobot.eventbus.Subscribe;
 
+import java.io.IOException;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.inject.Inject;
 
+import org.jsoup.Jsoup;
+import org.jsoup.nodes.Element;
+import org.jsoup.nodes.Document;
+
+
 import retrofit2.Response;
+import rx.android.schedulers.AndroidSchedulers;
 import rx.Observable;
+import rx.schedulers.Schedulers;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/16 17:38:43
@@ -42,6 +54,9 @@ public class UserListPresenter extends BasePagerPresenter<IUserListContract.View
     @AutoAccess String repo;
 
     @AutoAccess SearchModel searchModel;
+
+	@AutoAccess TrendingSince since;
+	@AutoAccess TrendingLanguage language;
 
     private ArrayList<User> users;
 
@@ -83,6 +98,10 @@ public class UserListPresenter extends BasePagerPresenter<IUserListContract.View
         }
         if(UserListFragment.UserListType.BOOKMARK.equals(type)){
             loadBookmarks(page);
+            return;
+        }
+        if(UserListFragment.UserListType.TRENDING.equals(type)){
+            loadTrending(isReload);
             return;
         }
         mView.showLoading();
@@ -218,5 +237,71 @@ public class UserListPresenter extends BasePagerPresenter<IUserListContract.View
         mView.showUsers(users);
         mView.hideLoading();
     }
+    
+	public void setLanguage(TrendingLanguage language) {
+    	this.language = language;
+	}
 
+	private void loadTrending(boolean isReload){
+    	mView.showLoading();
+   	 HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
+        	@Override
+        	public void onError(Throwable error) {
+            	mView.hideLoading();
+            	mView.showLoadError(getErrorTip(error));
+       	 }
+
+        	@Override
+       	 public void onSuccess(HttpResponse<ResponseBody> response) {
+            	try {
+                	parseTrendingDevelopers(response.body().string());
+            	} catch (IOException e) {
+               	 e.printStackTrace();
+           	 }
+       	 }
+   	 };
+    	generalRxHttpExecute(forceNetWork -> getGitHubWebPageService()
+                    	.getTrendingDevelopers(forceNetWork, language.getSlug(), since.name()),
+           	 httpObserver, !isReload);
+	}
+
+	private void parseTrendingDevelopers(String page){
+    	Observable.just(page)
+            	.map(s -> {
+                	ArrayList<User> list = new ArrayList<>();
+                    try {
+                   	 Document doc = Jsoup.parse(s, AppConfig.GITHUB_BASE_URL);
+                    	for (Element e : doc.select("article.Box-row")) {
+                        	try {
+                            	String login = e.select("h1.h3 > a").first().attr("href").substring(1);
+                            	Element img = e.select("img.avatar-user").first();
+                            	User u = new User();
+                            	u.setLogin(login);
+                            	u.setAvatarUrl(img == null ? null : img.attr("src"));
+                            	list.add(u);
+                            } catch (Exception ex) {
+                                ex.printStackTrace();
+                            }
+                       }
+                	} catch (Exception e) {
+                    	e.printStackTrace();
+                    	list = null;
+                	}
+                	return list;
+            	})
+            	.subscribeOn(Schedulers.io())
+            	.observeOn(AndroidSchedulers.mainThread())
+            	.subscribe(results -> {
+                	if(mView == null) return;
+                	mView.hideLoading();
+                	if(results != null){
+                    	users = results;
+                    	mView.setCanLoadMore(false);
+                    	mView.showUsers(users);
+                	} else {
+                    	mView.showLoadError(String.format(getString(R.string.github_page_parse_error),
+                            	getString(R.string.trending)));
+                	}
+            	});
+	}
 }
