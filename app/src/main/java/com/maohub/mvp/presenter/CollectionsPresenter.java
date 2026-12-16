@@ -142,5 +142,31 @@ public class CollectionsPresenter extends BasePresenter<ICollectionsContract.Vie
         }
         return collections;
     }
+    
+	private ArrayList<Collection> getAllCollections(Document doc){
+    	ArrayList<Collection> collections = new ArrayList<>();
+    	java.util.Set<String> ids = new java.util.HashSet<>();
+
+    	for (Element a : doc.select("a.exploregrid-item")) {
+        	String id = a.attr("href");
+       	 id = id.substring(id.lastIndexOf("/") + 1);
+        	Element title = a.select("p").first();
+        	Element desc = a.select("p").last();
+        	if (title == null || !ids.add(id)) continue;
+        	collections.add(new Collection(id, title.text().trim(),
+               	 desc == title ? "" : desc.text().trim()));
+   	 }
+
+    	for (Element article : doc.select("article")) {
+        	Element a = article.select("h2 > a").first();
+        	if (a == null) continue;
+        	String id = a.attr("href");
+        	id = id.substring(id.lastIndexOf("/") + 1);
+        	if (!ids.add(id)) continue;
+        	collections.add(new Collection(id, a.text().trim(),
+                	a.parent().parent().ownText().trim()));
+    	}
+    	return collections;
+    }
 
 }
