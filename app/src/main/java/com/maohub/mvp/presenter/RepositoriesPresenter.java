@@ -323,6 +323,10 @@ public class RepositoriesPresenter extends BasePagerPresenter<IRepositoriesContr
         this.language = language;
     }
 
+    public void setSince(TrendingSince since) {
+        this.since = since;
+    }
+
     private void loadCollection(boolean isReload){
         mView.showLoading();
         HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
