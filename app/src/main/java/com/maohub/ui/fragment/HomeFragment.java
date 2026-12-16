@@ -87,7 +87,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
                 () -> IssuesActivity.showForUser(getActivity()));
         addTile(row1, R.drawable.ic_notifications_black_24dp, R.string.notifications,
                 () -> NotificationsActivity.show(getActivity()));
-        addTile(row2, R.drawable.ic_menu_trending, R.string.trending_repos,
+        addTile(row2, R.drawable.ic_menu_trending, R.string.trending,
                 () -> TrendingActivity.show(getActivity()));
         addTile(row2, R.drawable.ic_bookmark, R.string.bookmarks,
                 () -> BookmarksActivity.show(getActivity()));
