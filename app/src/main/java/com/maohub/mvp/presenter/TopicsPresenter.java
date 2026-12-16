@@ -76,8 +76,7 @@ public class TopicsPresenter extends BasePresenter<ITopicsContract.View>
                     try {
                         Document doc = Jsoup.parse(s, AppConfig.GITHUB_BASE_URL);
                         //top three topics
-                        topics.addAll(getTopTopics(doc));
-                        topics.addAll(getFeaturedTopics(doc));
+                        topics.addAll(getAllTopics(doc));
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
@@ -150,5 +149,26 @@ public class TopicsPresenter extends BasePresenter<ITopicsContract.View>
         return topTopics;
     }
 
+	private ArrayList<Topic> getAllTopics(Document doc){
+    	ArrayList<Topic> result = new ArrayList<>();
+    	java.util.Set<String> ids = new java.util.HashSet<>();
+    	for (Element a : doc.select("a[href^=/topics/]")) {
+        	String id = a.attr("href");
+       	 id = id.substring(id.lastIndexOf("/") + 1);
+        	if (id.isEmpty() || id.contains("?") || id.contains("#")) continue;
 
+        	Element title = a.select("p, h1, h2, h3").first();
+        	if (title == null) continue;
+       	 Element desc = a.select("p").last();
+      	  Element img = a.select("img").first();
+       	 if (!ids.add(id)) continue;
+
+        	result.add(new Topic()
+                	.setId(id)
+                	.setName(title.text().trim())
+                	.setDesc(desc == null || desc == title ? "" : desc.text().trim())
+                	.setImage(img == null ? null : img.attr("src")));
+    	}
+   	 return result;
+	}
 }
