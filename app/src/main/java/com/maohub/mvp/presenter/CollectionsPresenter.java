@@ -77,8 +77,7 @@ public class CollectionsPresenter extends BasePresenter<ICollectionsContract.Vie
                     ArrayList<Collection> collections = new ArrayList<>();
                     try {
                         Document doc = Jsoup.parse(s, AppConfig.GITHUB_BASE_URL);
-                        collections.addAll(getTopCollections(doc));
-                        collections.addAll(getBellowCollections(doc));
+                        collections.addAll(getAllCollections(doc));
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
