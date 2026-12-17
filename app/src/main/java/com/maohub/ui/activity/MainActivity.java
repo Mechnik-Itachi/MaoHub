@@ -36,7 +36,6 @@ import com.maohub.ui.fragment.CollectionsFragment;
 import com.maohub.ui.fragment.HomeFragment;
 import com.maohub.ui.fragment.RepositoriesFragment;
 import com.maohub.ui.fragment.TopicsFragment;
-import com.maohub.ui.fragment.TraceFragment;
 import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
@@ -65,7 +64,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
 
 	private final List<Integer> FRAGMENT_NAV_ID_LIST = Arrays.asList(
         	R.id.nav_news, R.id.nav_owned, R.id.nav_starred, R.id.nav_bookmarks,
-        	R.id.nav_trace, R.id.nav_public_news, R.id.nav_collections, R.id.nav_topics,
+        	R.id.nav_public_news, R.id.nav_collections, R.id.nav_topics,
         	R.id.nav_home
 	);
 
@@ -74,7 +73,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         	RepositoriesFragment.RepositoriesType.OWNED.name(),
         	RepositoriesFragment.RepositoriesType.STARRED.name(),
         	BookmarksFragment.class.getSimpleName(),
-        	TraceFragment.class.getSimpleName(),
         	ActivityFragment.ActivityType.PublicNews.name(),
         	CollectionsFragment.class.getSimpleName(),
         	TopicsFragment.class.getSimpleName(),
@@ -83,7 +81,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
 
 	private final List<Integer> FRAGMENT_TITLE_LIST = Arrays.asList(
         	R.string.news, R.string.my_repos, R.string.starred_repos, R.string.bookmarks,
-        	R.string.trace, R.string.public_news, R.string.repo_collections, R.string.topics,
+        	R.string.public_news, R.string.repo_collections, R.string.topics,
         	R.string.home
 	);
 
@@ -351,8 +349,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                 return starredFragment;
             case R.id.nav_bookmarks:
                 return BookmarksFragment.create();
-            case R.id.nav_trace:
-                return TraceFragment.create();
             case R.id.nav_collections:
                 return CollectionsFragment.create();
             case R.id.nav_topics:
