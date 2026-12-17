@@ -57,7 +57,7 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
         list.setLayoutManager(new LinearLayoutManager(getActivity()));
         TileAdapter adapter = new TileAdapter();
         list.setAdapter(adapter);
-        add.setOnClickListener(v -> showAdd(adapter));
+        refreshAdd(adapter);
 
         helper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
                 ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
@@ -83,21 +83,19 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
         helper.attachToRecyclerView(list);
     }
 
-    private void showAdd(TileAdapter adapter) {
-        List<String> rest = new ArrayList<>(HomeTiles.ALL);
-        rest.removeAll(tiles);
-        if (rest.isEmpty()) return;
-        String[] names = new String[rest.size()];
-        for (int i = 0; i < names.length; i++) {
-            names[i] = getString(HomeTiles.title(rest.get(i)));
+    private void refreshAdd(TileAdapter adapter) {
+        add.removeAllViews();
+        for (String id : HomeTiles.ALL) {
+            if (tiles.contains(id)) continue;
+            TextView chip = (TextView) getLayoutInflater().inflate(R.layout.item_tile_add, add, false);
+            chip.setText("+ " + getString(HomeTiles.title(id)));
+            chip.setOnClickListener(v -> {
+                tiles.add(id);
+                adapter.notifyItemInserted(tiles.size() - 1);
+                refreshAdd(adapter);
+            });
+            add.addView(chip);
         }
-        new AlertDialog.Builder(getActivity())
-                .setTitle(R.string.home_tiles_add)
-                .setItems(names, (dialog, which) -> {
-                    tiles.add(rest.get(which));
-                    adapter.notifyItemInserted(tiles.size() - 1);
-                })
-                .show();
     }
 
     public void save() {
@@ -124,6 +122,7 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
                 }
                 tiles.remove(position);
                 notifyItemRemoved(position);
+                refreshAdd(this);.
             });
             return holder;
         }
