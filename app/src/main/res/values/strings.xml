@@ -317,7 +317,7 @@
     <string name="recently_starred">Recently starred</string>
     <string name="previously_starred">Previously starred</string>
 
-    <string name="trace">Trace</string>
+    <string name="trace">History</string>
     <string name="my_repos">My repos</string>
     <string name="starred_repos">Starred repos</string>
     <string name="trending_repos">Trending repos</string>
@@ -379,8 +379,8 @@
 
     <string name="undo">Undo</string>
     <string name="no_bookmarks">No bookmarks</string>
-    <string name="no_trace">No trace</string>
-    <string name="trace_deleted">Trace deleted</string>
+    <string name="no_trace">History is empty</string>
+    <string name="trace_deleted">Removed from history</string>
     <string name="today">Today</string>
     <string name="yesterday">Yesterday</string>
 
@@ -538,7 +538,10 @@
     <string name="home">Home</string>
     <string name="home_hello">Hi,</string>
     <string name="home_search_hint">Search repositories and users</string>
-    <string name="home_recent">Recently viewed</string>
+    <string name="home_recent">History</string>
+    <string name="home_history_empty">What you open will appear here</string>
+    <string name="history_clear">Clear</string>
+    <string name="history_clear_confirm">Clear all history?</string>
     <string name="pin">Pin to Home</string>
     <string name="unpin">Unpin from Home</string>
     <string name="pinned">Pinned</string>
