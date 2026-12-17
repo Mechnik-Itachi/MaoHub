@@ -1,10 +1,16 @@
 package com.maohub.ui.fragment;
 
 import android.os.Bundle;
+import android.view.MotionEvent;
+import android.view.ViewGroup;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
+import androidx.appcompat.app.AlertDialog;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.maohub.AppData;
 import com.maohub.R;
@@ -28,6 +34,7 @@ import com.maohub.util.PinnedRepos;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
+import java.util.Collections;
 import java.util.List;
 
 public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
@@ -69,6 +76,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         recentList = root.findViewById(R.id.home_recent);
         pinnedSection = root.findViewById(R.id.home_pinned_section);
         pinnedList = root.findViewById(R.id.home_pinned);
+        root.findViewById(R.id.home_pinned_edit).setOnClickListener(v -> editPinned());
     }
 
     @Override
@@ -153,4 +161,61 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         }
         pinnedSection.setVisibility(pinnedList.getChildCount() == 0 ? View.GONE : View.VISIBLE);
     }
+    
+    private void editPinned() {
+        List<String> pins = PinnedRepos.getAll();
+        RecyclerView list = new RecyclerView(getActivity());
+        list.setLayoutManager(new LinearLayoutManager(getActivity()));
+
+        ItemTouchHelper helper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+        	@Override
+        	public boolean onMove(RecyclerView rv, RecyclerView.ViewHolder from,
+                              	RecyclerView.ViewHolder to) {
+            	int a = from.getBindingAdapterPosition();
+            	int b = to.getBindingAdapterPosition();
+            	Collections.swap(pins, a, b);
+            	rv.getAdapter().notifyItemMoved(a, b);
+            	return true;
+        	}
+
+        	@Override
+        	public void onSwiped(RecyclerView.ViewHolder holder, int direction) {
+        	}
+    	});
+
+    	list.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+       	 @Override
+       	 public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int type) {
+            	View row = getLayoutInflater().inflate(R.layout.item_pin_edit, parent, false);
+            	RecyclerView.ViewHolder holder = new RecyclerView.ViewHolder(row) {};
+            	row.findViewById(R.id.drag_handle).setOnTouchListener((v, e) -> {
+                	if (e.getActionMasked() == MotionEvent.ACTION_DOWN) helper.startDrag(holder);
+               	 return false;
+            	});
+           	 return holder;
+       	 }
+
+       	 @Override
+        	public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+           	 ((TextView) holder.itemView.findViewById(R.id.repo_name)).setText(pins.get(position));
+      	  }
+
+        	@Override
+        	public int getItemCount() {
+            	return pins.size();
+       	 }
+   	 });
+    	helper.attachToRecyclerView(list);
+
+    	new AlertDialog.Builder(getActivity())
+            	.setTitle(R.string.home_pinned)
+            	.setView(list)
+            	.setPositiveButton(R.string.save, (d, w) -> {
+               	 PinnedRepos.setOrder(pins);
+               	 loadPinned();
+            	})
+            	.setNegativeButton(R.string.cancel, null)
+            	.show();
+	}
 }
