@@ -84,6 +84,7 @@ public class TracePresenter extends BasePresenter<ITraceContract.View>
 
     @Override
     public void undoRemoveTrace() {
+        if (removedTrace == null) return;
         traceList.add(removedPosition, removedTrace);
         mView.notifyItemAdded(removedPosition);
         rxDBExecute(() -> daoSession.getTraceDao().insert(removedTrace));
