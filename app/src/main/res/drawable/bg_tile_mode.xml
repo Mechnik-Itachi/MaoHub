@@ -4,7 +4,7 @@
             <item android:drawable="@drawable/bg_home_card"/>
             <item>
                 <shape>
-                    <stroke android:width="2dp" android:color="?colorAccent"/>
+                    <solid android:color="@color/tile_mode_fill"/>
                     <corners android:radius="@dimen/card_view_corner_radius"/>
                 </shape>
             </item>
