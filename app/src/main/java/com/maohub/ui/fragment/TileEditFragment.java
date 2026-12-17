@@ -8,11 +8,12 @@ import android.widget.ImageView;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.appcompat.app.AlertDialog;
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.chip.ChipGroup;
 
 import com.maohub.R;
 import com.maohub.inject.component.AppComponent;
@@ -28,7 +29,7 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
 
     private RecyclerView list;
     private RadioGroup mode;
-    private View add;
+    private ChipGroup add;
     private List<String> tiles;
     private ItemTouchHelper helper;
 
