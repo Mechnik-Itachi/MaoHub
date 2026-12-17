@@ -98,5 +98,13 @@ public class TracePresenter extends BasePresenter<ITraceContract.View>
         }
         return 0;
     }
-
+    
+    @Override
+    public void clearTraces() {
+        if (traceList == null) return;
+        removedTrace = null;
+        traceList.clear();
+        mView.showTraceList(traceList);
+        rxDBExecute(() -> daoSession.getTraceDao().deleteAll());
+    }
 }
