@@ -11,4 +11,6 @@
     android:background="@drawable/bg_home_card"
     android:foreground="?selectableItemBackground"
     android:clickable="true"
-    android:focusable="true"/>
+    android:focusable="true"
+    android:drawablePadding="8dp"
+    android:drawableTint="?subtitle_color"/>
