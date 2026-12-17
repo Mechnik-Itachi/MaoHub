@@ -26,6 +26,7 @@ import com.maohub.mvp.model.User;
 import com.maohub.ui.activity.BookmarksActivity;
 import com.maohub.ui.activity.IssuesActivity;
 import com.maohub.ui.activity.NotificationsActivity;
+import com.maohub.ui.activity.PinEditActivity;
 import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.activity.SearchActivity;
 import com.maohub.ui.activity.TrendingActivity;
@@ -76,7 +77,8 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         recentList = root.findViewById(R.id.home_recent);
         pinnedSection = root.findViewById(R.id.home_pinned_section);
         pinnedList = root.findViewById(R.id.home_pinned);
-        root.findViewById(R.id.home_pinned_edit).setOnClickListener(v -> editPinned());
+        root.findViewById(R.id.home_pinned_edit)
+            .setOnClickListener(v -> PinEditActivity.show(getActivity()));
     }
 
     @Override
@@ -161,61 +163,4 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         }
         pinnedSection.setVisibility(pinnedList.getChildCount() == 0 ? View.GONE : View.VISIBLE);
     }
-    
-    private void editPinned() {
-        List<String> pins = PinnedRepos.getAll();
-        RecyclerView list = new RecyclerView(getActivity());
-        list.setLayoutManager(new LinearLayoutManager(getActivity()));
-
-        ItemTouchHelper helper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
-                ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
-        	@Override
-        	public boolean onMove(RecyclerView rv, RecyclerView.ViewHolder from,
-                              	RecyclerView.ViewHolder to) {
-            	int a = from.getBindingAdapterPosition();
-            	int b = to.getBindingAdapterPosition();
-            	Collections.swap(pins, a, b);
-            	rv.getAdapter().notifyItemMoved(a, b);
-            	return true;
-        	}
-
-        	@Override
-        	public void onSwiped(RecyclerView.ViewHolder holder, int direction) {
-        	}
-    	});
-
-    	list.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
-       	 @Override
-       	 public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int type) {
-            	View row = getLayoutInflater().inflate(R.layout.item_pin_edit, parent, false);
-            	RecyclerView.ViewHolder holder = new RecyclerView.ViewHolder(row) {};
-            	row.findViewById(R.id.drag_handle).setOnTouchListener((v, e) -> {
-                	if (e.getActionMasked() == MotionEvent.ACTION_DOWN) helper.startDrag(holder);
-               	 return false;
-            	});
-           	 return holder;
-       	 }
-
-       	 @Override
-        	public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
-           	 ((TextView) holder.itemView.findViewById(R.id.repo_name)).setText(pins.get(position));
-      	  }
-
-        	@Override
-        	public int getItemCount() {
-            	return pins.size();
-       	 }
-   	 });
-    	helper.attachToRecyclerView(list);
-
-    	new AlertDialog.Builder(getActivity())
-            	.setTitle(R.string.home_pinned)
-            	.setView(list)
-            	.setPositiveButton(R.string.save, (d, w) -> {
-               	 PinnedRepos.setOrder(pins);
-               	 loadPinned();
-            	})
-            	.setNegativeButton(R.string.cancel, null)
-            	.show();
-	}
 }
