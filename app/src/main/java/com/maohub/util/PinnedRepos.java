@@ -44,4 +44,8 @@ public class PinnedRepos {
         PrefUtils.set(key(), TextUtils.join("\n", list));
         return !removed;
     }
+    
+    public static void setOrder(List<String> list) {
+    	PrefUtils.set(key(), TextUtils.join("\n", list));
+	}
 }
