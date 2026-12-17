@@ -289,7 +289,7 @@
     <string name="recently_starred">Недавно добавленное в избранное</string>
     <string name="previously_starred">Раннее добавленное в избранное</string>
 
-    <string name="trace">След</string>
+    <string name="trace">История</string>
     <string name="my_repos">Мои репозитории</string>
     <string name="starred_repos">Избранные репозитории</string>
     <string name="trending_repos">Популярные репозитории</string>
@@ -351,8 +351,8 @@
 
     <string name="undo">Отменить</string>
     <string name="no_bookmarks">Нет закладок</string>
-    <string name="no_trace">Нет следа</string>
-    <string name="trace_deleted">След удалён</string>
+    <string name="no_trace">Нет истории</string>
+    <string name="trace_deleted">Удалено из истории</string>
     <string name="today">Сегодня</string>
     <string name="yesterday">Вчера</string>
 
@@ -505,7 +505,10 @@
     <string name="home">Главная</string>
     <string name="home_hello">Привет,</string>
     <string name="home_search_hint">Поиск репозиториев и людей</string>
-    <string name="home_recent">Недавно смотрел</string>
+    <string name="home_recent">История</string>
+    <string name="home_history_empty">Здесь появится то, что вы открывали</string>
+    <string name="history_clear">Очистить</string>
+    <string name="history_clear_confirm">Очистить всю историю?</string>
     
     <string name="pin">Закрепить на главной</string>
     <string name="unpin">Открепить с главной</string>
