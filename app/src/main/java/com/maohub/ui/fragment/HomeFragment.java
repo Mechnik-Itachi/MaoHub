@@ -34,7 +34,11 @@ import com.maohub.ui.activity.SearchActivity;
 import com.maohub.ui.activity.TraceActivity;
 import com.maohub.ui.activity.TrendingActivity;
 import com.maohub.ui.fragment.base.BaseFragment;
+import com.maohub.util.HomeTiles;
 import com.maohub.util.PinnedRepos;
+import com.maohub.ui.activity.DraftsActivity;
+import com.maohub.ui.activity.RepoListActivity;
+import com.maohub.ui.activity.TileEditActivity;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
@@ -50,8 +54,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
     private ImageView avatar;
     private TextView name;
     private TextView search;
-    private LinearLayout row1;
-    private LinearLayout row2;
+    private LinearLayout tiles;
     private DaoSession daoSession;
     private View recentSection;
     private LinearLayout recentList;
@@ -76,8 +79,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         avatar = root.findViewById(R.id.home_avatar);
         name = root.findViewById(R.id.home_name);
         search = root.findViewById(R.id.home_search);
-        row1 = root.findViewById(R.id.home_row1);
-        row2 = root.findViewById(R.id.home_row2);
+        tiles = root.findViewById(R.id.home_tiles);
         recentList = root.findViewById(R.id.home_recent);
         pinnedSection = root.findViewById(R.id.home_pinned_section);
         pinnedList = root.findViewById(R.id.home_pinned);
@@ -99,28 +101,59 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         name.setText(StringUtils.isBlank(user.getName()) ? user.getLogin() : user.getName());
 
         search.setOnClickListener(v -> SearchActivity.show(getActivity()));
-
-        addTile(row1, R.drawable.ic_issues, R.string.issues,
-                () -> IssuesActivity.showForUser(getActivity()));
-        addTile(row1, R.drawable.ic_notifications_black_24dp, R.string.notifications,
-                () -> NotificationsActivity.show(getActivity()));
-        addTile(row2, R.drawable.ic_menu_trending, R.string.trending,
-                () -> TrendingActivity.show(getActivity()));
-        addTile(row2, R.drawable.ic_bookmark, R.string.bookmarks,
-                () -> BookmarksActivity.show(getActivity()));
     }
 
-    private void addTile(LinearLayout row, int icon, int title, Runnable action) {
+    private void loadTiles() {
+        tiles.removeAllViews();
+        boolean grid = HomeTiles.isGrid();
+        LinearLayout row = null;
+        for (String id : HomeTiles.getAll()) {
+            if (row == null || !grid || row.getChildCount() == 2) {
+                row = new LinearLayout(getActivity());
+                tiles.addView(row);
+            }
+            addTile(row, id);
+        }
+        if (grid && row != null && row.getChildCount() == 1) {
+            row.addView(new View(getActivity()), new LinearLayout.LayoutParams(0, 0, 1));
+            // отступы пустой половины как у плитки
+            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) row.getChildAt(1).getLayoutParams();
+            lp.setMargins(((LinearLayout.LayoutParams) row.getChildAt(0).getLayoutParams()).leftMargin, 0,
+                    ((LinearLayout.LayoutParams) row.getChildAt(0).getLayoutParams()).rightMargin, 0);
+        }
+    }
+
+    private void addTile(LinearLayout row, String id) {
         View tile = getLayoutInflater().inflate(R.layout.item_home_tile, row, false);
-        ((ImageView) tile.findViewById(R.id.tile_icon)).setImageResource(icon);
-        ((TextView) tile.findViewById(R.id.tile_title)).setText(title);
-        tile.setOnClickListener(v -> action.run());
+        ((ImageView) tile.findViewById(R.id.tile_icon)).setImageResource(HomeTiles.icon(id));
+        ((TextView) tile.findViewById(R.id.tile_title)).setText(HomeTiles.title(id));
+        tile.setOnClickListener(v -> openTile(id));
+        tile.setOnLongClickListener(v -> {
+            TileEditActivity.show(getActivity());
+            return true;
+        });
         row.addView(tile);
+    }
+
+    private void openTile(String id) {
+        String login = AppData.INSTANCE.getLoggedUser().getLogin();
+        switch (id) {
+            case "issues": IssuesActivity.showForUser(getActivity()); break;
+            case "notifications": NotificationsActivity.show(getActivity()); break;
+            case "trending": TrendingActivity.show(getActivity()); break;
+            case "bookmarks": BookmarksActivity.show(getActivity()); break;
+            case "repos": RepoListActivity.show(getActivity(),
+                    RepositoriesFragment.RepositoriesType.OWNED, login); break;
+            case "starred": RepoListActivity.show(getActivity(),
+                    RepositoriesFragment.RepositoriesType.STARRED, login); break;
+            case "drafts": DraftsActivity.show(getActivity()); break;
+        }
     }
     
     @Override
     public void onResume() {
         super.onResume();
+        loadTiles();
         loadRecent();
         loadPinned();
     }

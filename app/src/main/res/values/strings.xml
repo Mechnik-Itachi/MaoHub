@@ -551,4 +551,9 @@
 
 	<string name="trending_developers">Trending developers</string>
 	<string name="trending_switch">Repositories / Developers</string>
+    <string name="home_tiles_edit">Home buttons</string>
+    <string name="home_tiles_grid">Grid</string>
+    <string name="home_tiles_list">List</string>
+    <string name="home_tiles_add">Add</string>
+    <string name="home_tiles_last">Keep at least one button</string>
 </resources>

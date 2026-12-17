@@ -516,4 +516,9 @@
     <string name="unpinned">Откреплено</string>
     <string name="home_pinned">Закреплённые репозитории</string>
     <string name="home_pinned_edit_title">Закреплённые</string>
+    <string name="home_tiles_edit">Настройка кнопок</string>
+    <string name="home_tiles_grid">Сетка</string>
+    <string name="home_tiles_list">Список</string>
+    <string name="home_tiles_add">Добавить</string>
+    <string name="home_tiles_last">Нужна хотя бы одна кнопка</string>
 </resources>
