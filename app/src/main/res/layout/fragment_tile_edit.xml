@@ -15,15 +15,25 @@
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="@string/home_tiles_grid"/>
+            android:layout_margin="4dp"
+            android:button="@null"
+            android:gravity="center"
+            android:text="@string/home_tiles_grid"
+            android:textColor="?title_color"
+            android:background="@drawable/bg_tile_mode"/>
 
         <RadioButton
             android:id="@+id/tile_linear"
             android:layout_width="0dp"
             android:layout_height="match_parent"
             android:layout_weight="1"
-            android:text="@string/home_tiles_list"/>
-    </RadioGroup>
+            android:layout_margin="4dp"
+            android:button="@null"
+            android:gravity="center"
+            android:text="@string/home_tiles_list"
+            android:textColor="?title_color"
+            android:background="@drawable/bg_tile_mode"/>
+    </RadioGroup>>
 
     <androidx.recyclerview.widget.RecyclerView
         android:id="@+id/tile_list"
