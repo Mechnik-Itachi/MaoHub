@@ -506,9 +506,11 @@
     <string name="home_hello">Привет,</string>
     <string name="home_search_hint">Поиск репозиториев и людей</string>
     <string name="home_recent">Недавно смотрел</string>
+    
     <string name="pin">Закрепить на главной</string>
     <string name="unpin">Открепить с главной</string>
     <string name="pinned">Закреплено</string>
     <string name="unpinned">Откреплено</string>
     <string name="home_pinned">Закреплённые репозитории</string>
+    <string name="home_pinned_edit_title">Закреплённые</string>
 </resources>
