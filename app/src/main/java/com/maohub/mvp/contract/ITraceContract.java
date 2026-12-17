@@ -22,6 +22,7 @@ public interface ITraceContract {
         void removeTrace(int position);
         void undoRemoveTrace();
         int getFirstItemByDate(long dateTime);
+        void clearTraces();
     }
 
 }
