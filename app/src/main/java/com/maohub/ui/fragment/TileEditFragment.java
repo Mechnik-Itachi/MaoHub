@@ -122,7 +122,7 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
                 }
                 tiles.remove(position);
                 notifyItemRemoved(position);
-                refreshAdd(this);.
+                refreshAdd(this);
             });
             return holder;
         }
