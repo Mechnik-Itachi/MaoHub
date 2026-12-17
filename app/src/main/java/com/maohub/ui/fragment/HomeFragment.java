@@ -17,6 +17,7 @@ import com.maohub.R;
 import com.maohub.common.GlideApp;
 import com.maohub.dao.DaoSession;
 import com.maohub.dao.LocalRepo;
+import com.maohub.dao.LocalUser;
 import com.maohub.dao.Trace;
 import com.maohub.dao.TraceDao;
 import com.maohub.inject.component.AppComponent;
@@ -27,8 +28,10 @@ import com.maohub.ui.activity.BookmarksActivity;
 import com.maohub.ui.activity.IssuesActivity;
 import com.maohub.ui.activity.NotificationsActivity;
 import com.maohub.ui.activity.PinEditActivity;
+import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.activity.SearchActivity;
+import com.maohub.ui.activity.TraceActivity;
 import com.maohub.ui.activity.TrendingActivity;
 import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.util.PinnedRepos;
@@ -54,6 +57,8 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
     private LinearLayout recentList;
     private View pinnedSection;
     private LinearLayout pinnedList;
+    private View historyAll;
+    private View historyEmpty;
 
     @Override
     protected int getLayoutId() {
@@ -73,12 +78,14 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         search = root.findViewById(R.id.home_search);
         row1 = root.findViewById(R.id.home_row1);
         row2 = root.findViewById(R.id.home_row2);
-        recentSection = root.findViewById(R.id.home_recent_section);
         recentList = root.findViewById(R.id.home_recent);
         pinnedSection = root.findViewById(R.id.home_pinned_section);
         pinnedList = root.findViewById(R.id.home_pinned);
         root.findViewById(R.id.home_pinned_edit)
             .setOnClickListener(v -> PinEditActivity.show(getActivity()));
+        historyAll = root.findViewById(R.id.home_history_all);
+        historyEmpty = root.findViewById(R.id.home_history_empty);
+        historyAll.setOnClickListener(v -> TraceActivity.show(getActivity()));
     }
 
     @Override
@@ -124,27 +131,38 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
                 .orderDesc(TraceDao.Properties.LatestTime)
                 .limit(20)
                 .list();
-        int count = 0;
         for (Trace trace : traces) {
-            if ("user".equals(trace.getType())) continue;
-            LocalRepo localRepo = daoSession.getLocalRepoDao().load(trace.getRepoId());
-            if (localRepo == null) continue;
-            addChip(Repository.generateFromLocalRepo(localRepo));
-            if (++count == 8) break;
+            if ("user".equals(trace.getType())) {
+                LocalUser localUser = daoSession.getLocalUserDao().load(trace.getUserId());
+                if (localUser == null) continue;
+                String login = User.generateFromLocalUser(localUser).getLogin();
+                addChip(R.drawable.ic_menu_person, login,
+                        () -> ProfileActivity.show(getActivity(), login));
+            } else {
+                LocalRepo localRepo = daoSession.getLocalRepoDao().load(trace.getRepoId());
+                if (localRepo == null) continue;
+                Repository repo = Repository.generateFromLocalRepo(localRepo);
+                addChip(R.drawable.ic_menu_repo, repo.getName(),
+                        () -> RepositoryActivity.show(getActivity(),
+                                repo.getOwner().getLogin(), repo.getName()));
+            }
+            if (recentList.getChildCount() == 8) break;
         }
-        if (recentList.getChildCount() > 0) {
-            View last = recentList.getChildAt(recentList.getChildCount() - 1);
+        int count = recentList.getChildCount();
+        if (count > 0) {
+            View last = recentList.getChildAt(count - 1);
             ((LinearLayout.LayoutParams) last.getLayoutParams()).setMarginEnd(0);
         }
-        recentSection.setVisibility(count == 0 ? View.GONE : View.VISIBLE);
+        historyAll.setVisibility(traces.isEmpty() ? View.GONE : View.VISIBLE);
+        historyEmpty.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
     }
 
-    private void addChip(Repository repo) {
+    private void addChip(int icon, String title, Runnable action) {
         TextView chip = (TextView) getLayoutInflater()
                 .inflate(R.layout.item_home_chip, recentList, false);
-        chip.setText(repo.getName());
-        chip.setOnClickListener(v -> RepositoryActivity.show(getActivity(),
-                repo.getOwner().getLogin(), repo.getName()));
+        chip.setText(title);
+        chip.setCompoundDrawablesRelativeWithIntrinsicBounds(icon, 0, 0, 0);
+        chip.setOnClickListener(v -> action.run());
         recentList.addView(chip);
     }
     
