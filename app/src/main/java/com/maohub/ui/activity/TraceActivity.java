@@ -3,70 +3,52 @@ package com.maohub.ui.activity;
 import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
+import android.view.Menu;
+import android.view.MenuItem;
+
 import androidx.annotation.NonNull;
-import androidx.fragment.app.Fragment;
-import android.view.View;
+import androidx.appcompat.app.AlertDialog;
 
 import com.maohub.R;
-import com.maohub.inject.component.AppComponent;
-import com.maohub.ui.activity.base.PagerActivity;
-import com.maohub.ui.adapter.base.FragmentPagerModel;
-import com.maohub.ui.adapter.base.FragmentViewPagerAdapter;
-import com.maohub.ui.fragment.RepositoriesFragment;
-import com.maohub.ui.fragment.UserListFragment;
+import com.maohub.mvp.contract.base.IBaseContract;
+import com.maohub.ui.activity.base.SingleFragmentActivity;
+import com.maohub.ui.fragment.TraceFragment;
 
-/**
- * Created by ThirtyDegreesRay on 2017/11/13 11:35:50
- */
+public class TraceActivity extends
+        SingleFragmentActivity<IBaseContract.Presenter, TraceFragment> {
 
-public class TraceActivity extends PagerActivity {
-
-    public static void show(@NonNull Activity activity){
-        Intent intent = new Intent(activity, TraceActivity.class);
-        activity.startActivity(intent);
-    }
-
-    @Override
-    protected void initActivity() {
-        super.initActivity();
-        pagerAdapter = new FragmentViewPagerAdapter(getSupportFragmentManager());
-    }
-
-    @Override
-    protected void setupActivityComponent(AppComponent appComponent) {
-
-    }
-
-    @Override
-    protected int getContentView() {
-        return R.layout.activity_view_pager;
+    public static void show(@NonNull Activity activity) {
+        activity.startActivity(new Intent(activity, TraceActivity.class));
     }
 
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
-        setToolbarScrollAble(true);
-        setToolbarBackEnable();
         setToolbarTitle(getString(R.string.trace));
-        pagerAdapter.setPagerList(FragmentPagerModel.createTracePagerList(getActivity(), getFragments()));
-        tabLayout.setVisibility(View.VISIBLE);
-        tabLayout.setupWithViewPager(viewPager);
-        viewPager.setAdapter(pagerAdapter);
-        showFirstPager();
     }
 
     @Override
-    public int getPagerSize() {
-        return 2;
+    protected TraceFragment createFragment() {
+        return TraceFragment.create();
     }
 
     @Override
-    protected int getFragmentPosition(Fragment fragment) {
-        if(fragment instanceof RepositoriesFragment){
-            return 0;
-        } else if(fragment instanceof UserListFragment){
-            return 1;
-        } else
-            return -1;
+    public boolean onCreateOptionsMenu(Menu menu) {
+        getMenuInflater().inflate(R.menu.menu_history, menu);
+        return true;
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_clear) {
+            new AlertDialog.Builder(this)
+                    .setMessage(R.string.history_clear_confirm)
+                    .setPositiveButton(R.string.history_clear,
+                            (d, w) -> getFragment().clearHistory())
+                    .setNegativeButton(R.string.cancel, null)
+                    .show();
+            return true;
+        }
+        return super.onOptionsItemSelected(item);
     }
 }
