@@ -544,6 +544,7 @@
     <string name="pinned">Pinned</string>
     <string name="unpinned">Unpinned</string>
     <string name="home_pinned">Pinned repositories</string>
+    <string name="home_pinned_edit_title">Pinned</string>
 
 	<string name="trending_developers">Trending developers</string>
 	<string name="trending_switch">Repositories / Developers</string>
