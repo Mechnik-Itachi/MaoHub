@@ -137,9 +137,9 @@
                     android:id="@+id/home_pinned_edit"
                     android:layout_width="40dp"
                     android:layout_height="40dp"
-                    android:padding="10dp"
-                    android:src="@drawable/ic_menu_settings"
-                    android:contentDescription="@string/home_pinned"
+                    android:padding="8dp"
+                    android:src="@drawable/ic_more_horiz"
+                    android:contentDescription="@string/home_pinned_edit_title"
                     android:background="?selectableItemBackgroundBorderless"
                     app:tint="?subtitle_color"/>
             </LinearLayout>
