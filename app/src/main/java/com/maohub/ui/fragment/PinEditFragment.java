@@ -1,0 +1,123 @@
+package com.maohub.ui.fragment;
+
+import android.os.Bundle;
+import android.view.HapticFeedbackConstants;
+import android.view.MotionEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ImageView;
+import android.widget.TextView;
+
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.maohub.R;
+import com.maohub.common.GlideApp;
+import com.maohub.inject.component.AppComponent;
+import com.maohub.mvp.contract.base.IBaseContract;
+import com.maohub.ui.fragment.base.BaseFragment;
+import com.maohub.util.PinnedRepos;
+import com.maohub.util.PrefUtils;
+
+import java.util.Collections;
+import java.util.List;
+
+public class PinEditFragment extends BaseFragment<IBaseContract.Presenter> {
+
+    private RecyclerView list;
+    private List<String> pins;
+    private ItemTouchHelper helper;
+
+    @Override
+    protected int getLayoutId() {
+        return R.layout.fragment_pin_edit;
+    }
+
+    @Override
+    protected void setupFragmentComponent(AppComponent appComponent) {
+    }
+
+    @Override
+    protected void onBindViews(View root) {
+        super.onBindViews(root);
+        list = root.findViewById(R.id.pin_list);
+    }
+
+    @Override
+    protected void initFragment(Bundle savedInstanceState) {
+        pins = PinnedRepos.getAll();
+        list.setLayoutManager(new LinearLayoutManager(getActivity()));
+        list.setAdapter(new PinAdapter());
+
+        helper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+            @Override
+            public boolean onMove(RecyclerView rv, RecyclerView.ViewHolder from,
+                                  RecyclerView.ViewHolder to) {
+                int a = from.getBindingAdapterPosition();
+                int b = to.getBindingAdapterPosition();
+                Collections.swap(pins, a, b);
+                rv.getAdapter().notifyItemMoved(a, b);
+                return true;
+            }
+
+            @Override
+            public void onSwiped(RecyclerView.ViewHolder holder, int direction) {
+            }
+
+            @Override
+            public boolean isLongPressDragEnabled() {
+                return false;
+            }
+        });
+        helper.attachToRecyclerView(list);
+    }
+
+    public void save() {
+        PinnedRepos.setOrder(pins);
+    }
+
+    private class PinAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
+
+        @Override
+        public RecyclerView.ViewHolder onCreateViewHolder(ViewGroup parent, int type) {
+            View row = getLayoutInflater().inflate(R.layout.item_pin_edit, parent, false);
+            RecyclerView.ViewHolder holder = new RecyclerView.ViewHolder(row) {};
+            row.findViewById(R.id.drag_handle).setOnTouchListener((v, e) -> {
+                if (e.getActionMasked() == MotionEvent.ACTION_DOWN) {
+                    v.performHapticFeedback(HapticFeedbackConstants.LONG_PRESS);
+                    helper.startDrag(holder);
+                }
+                return false;
+            });
+            row.findViewById(R.id.pin_remove).setOnClickListener(v -> {
+                int position = holder.getBindingAdapterPosition();
+                if (position == RecyclerView.NO_POSITION) return;
+                pins.remove(position);
+                notifyItemRemoved(position);
+            });
+            return holder;
+        }
+
+        @Override
+        public void onBindViewHolder(RecyclerView.ViewHolder holder, int position) {
+            String fullName = pins.get(position);
+            int slash = fullName.indexOf('/');
+            String owner = fullName.substring(0, Math.max(slash, 0));
+            ((TextView) holder.itemView.findViewById(R.id.repo_owner)).setText(owner);
+            ((TextView) holder.itemView.findViewById(R.id.repo_name))
+                    .setText(fullName.substring(slash + 1));
+            GlideApp.with(PinEditFragment.this)
+                    .load("https://github.com/" + owner + ".png")
+                    .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
+                    .circleCrop()
+                    .into((ImageView) holder.itemView.findViewById(R.id.repo_avatar));
+        }
+
+        @Override
+        public int getItemCount() {
+            return pins.size();
+        }
+    }
+}
