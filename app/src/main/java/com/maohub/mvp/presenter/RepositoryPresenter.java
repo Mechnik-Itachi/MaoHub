@@ -278,6 +278,14 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
 
     public void setCurBranch(Branch curBranch) {
         this.curBranch = curBranch;
+        String base = "https://github.com/".concat(owner).concat("/")
+                .concat(repoName).concat("/archive/");
+        if (curBranch.getZipballUrl() == null) {
+            curBranch.setZipballUrl(base.concat(curBranch.getName()).concat(".zip"));
+        }
+        if (curBranch.getTarballUrl() == null) {
+            curBranch.setTarballUrl(base.concat(curBranch.getName()).concat(".tar.gz"));
+        }
     }
 
     public String getRepoName() {
