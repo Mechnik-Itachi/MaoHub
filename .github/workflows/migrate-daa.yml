@@ -1,0 +1,23 @@
+name: migrate-dataautoaccess
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replace
+        run: |
+          grep -rl "thirtydegreesray.dataautoaccess" app/src | xargs sed -i \
+            -e 's/com\.thirtydegreesray\.dataautoaccess\.annotation\.AutoAccess/com.maohub.util.AutoAccess/' \
+            -e 's/com\.thirtydegreesray\.dataautoaccess\.DataAutoAccess/com.maohub.util.DataAutoAccess/'
+          sed -i '/dataautoaccess/d' app/build.gradle
+          sed -i '/DATAAUTOACCESS_VERSION/d' gradle.properties
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add -A
+          git commit -m "Replace dataautoaccess with in-house reflection" || exit 0
+          git push
