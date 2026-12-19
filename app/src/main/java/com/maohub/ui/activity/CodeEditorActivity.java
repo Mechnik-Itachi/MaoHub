@@ -120,6 +120,11 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         symbolBar.forEachButton(b -> b.setTypeface(codeEdit.getTypefaceText()));
     }
 
+    private static final String[] SYMBOLS = {"->", "{", "}", "(", ")", ",", ".", ";", "\"", "?",
+            "+", "-", "*", "/", "<", ">", "[", "]", ":"};
+    private static final String[] SYMBOL_INSERT_TEXT = {"\t", "{}", "}", "(", ")", ",", ".", ";", "\"", "?",
+            "+", "-", "*", "/", "<", ">", "[", "]", ":"};
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_code_editor, menu);
