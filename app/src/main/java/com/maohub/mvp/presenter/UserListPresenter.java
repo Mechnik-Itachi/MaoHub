@@ -38,9 +38,9 @@ import org.jsoup.nodes.Document;
 
 
 import retrofit2.Response;
-import rx.android.schedulers.AndroidSchedulers;
-import rx.Observable;
-import rx.schedulers.Schedulers;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/16 17:38:43

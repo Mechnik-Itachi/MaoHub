@@ -13,7 +13,7 @@ import android.os.Environment;
 import android.widget.Toast;
 
 import com.orhanobut.logger.Logger;
-import com.tbruyelle.rxpermissions.RxPermissions;
+import com.tbruyelle.rxpermissions3.RxPermissions;
 import com.maohub.R;
 import com.maohub.ui.activity.base.BaseActivity;
 import com.maohub.util.AppUtils;

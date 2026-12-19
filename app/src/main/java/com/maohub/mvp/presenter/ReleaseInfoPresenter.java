@@ -11,7 +11,7 @@ import com.maohub.mvp.presenter.base.BasePresenter;
 import javax.inject.Inject;
 
 import retrofit2.Response;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/16 13:11:46

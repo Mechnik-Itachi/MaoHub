@@ -26,7 +26,7 @@ import retrofit2.http.POST;
 import retrofit2.http.Query;
 import retrofit2.http.Streaming;
 
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * GitHub Actions API.

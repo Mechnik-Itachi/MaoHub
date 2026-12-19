@@ -3,13 +3,13 @@
 package com.maohub.http.core;
 
 import retrofit2.Response;
-import rx.Subscriber;
+import io.reactivex.rxjava3.observers.DisposableObserver;
 
 /**
  * 网络请求订阅者，处理网络请求的返回，判断数据有效性，同时处理网络请求异常情况<br>
  * Created by ThirtyDegreesRay on 2016/7/15 11:19
  */
-public class HttpSubscriber<T> extends Subscriber<Response<T>> {
+public class HttpSubscriber<T> extends DisposableObserver<Response<T>> {
 
     private HttpObserver<T> mObserver;
 
@@ -21,7 +21,7 @@ public class HttpSubscriber<T> extends Subscriber<Response<T>> {
     }
 
     @Override
-    public void onCompleted() {
+    public void onComplete() {
 
     }
 
@@ -38,7 +38,7 @@ public class HttpSubscriber<T> extends Subscriber<Response<T>> {
     }
 
     @Override
-    public void onStart() {
+    protected void onStart() {
         super.onStart();
     }
 }

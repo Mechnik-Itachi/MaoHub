@@ -29,7 +29,7 @@ import javax.inject.Inject;
 
 import okhttp3.Credentials;
 import retrofit2.Response;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created on 2017/7/12.
