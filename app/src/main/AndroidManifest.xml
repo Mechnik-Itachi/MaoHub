@@ -136,6 +136,8 @@
         <activity android:name=".ui.activity.WikiActivity"/>
         <activity android:name=".ui.activity.LabelManageActivity"/>
         <activity android:name=".ui.activity.DraftsActivity"/>
+        <activity android:name=".ui.activity.PinEditActivity"/>
+        <activity android:name=".ui.activity.TileEditActivity"/>
 
     </application>
 

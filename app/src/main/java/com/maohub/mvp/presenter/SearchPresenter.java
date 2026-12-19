@@ -4,7 +4,7 @@ package com.maohub.mvp.presenter;
 
 import androidx.annotation.NonNull;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.dao.DaoSession;
 import com.maohub.mvp.contract.ISearchContract;
 import com.maohub.mvp.model.SearchModel;

@@ -133,4 +133,9 @@ public class TraceFragment extends ListFragment<TracePresenter, TraceAdapter>
                 .setAction(R.string.undo, v -> mPresenter.undoRemoveTrace() )
                 .show();
     }
+    
+    public void clearHistory() {
+        mPresenter.clearTraces();
+    }
+    
 }

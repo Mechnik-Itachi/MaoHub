@@ -7,5 +7,10 @@
         android:title="@string/my_languages"
         app:showAsAction="always"
         android:icon="@drawable/ic_language_title"/>
+	<group android:checkableBehavior="single">
+        <item android:id="@+id/action_daily" android:title="@string/daily" app:showAsAction="never"/>
+        <item android:id="@+id/action_weekly" android:title="@string/weekly" app:showAsAction="never"/>
+        <item android:id="@+id/action_monthly" android:title="@string/monthly" app:showAsAction="never"/>
+    </group>
 
 </app:menu>

@@ -1,0 +1,61 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:orientation="vertical"
+    android:padding="6dp">
+
+    <RadioGroup
+        android:id="@+id/tile_mode"
+        android:layout_width="match_parent"
+        android:layout_height="48dp"
+        android:orientation="horizontal">
+
+        <RadioButton
+            android:id="@+id/tile_grid"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_margin="4dp"
+            android:button="@null"
+            android:gravity="center"
+            android:text="@string/home_tiles_grid"
+            android:textColor="?title_color"
+            android:background="@drawable/bg_tile_mode"/>
+
+        <RadioButton
+            android:id="@+id/tile_linear"
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:layout_margin="4dp"
+            android:button="@null"
+            android:gravity="center"
+            android:text="@string/home_tiles_list"
+            android:textColor="?title_color"
+            android:background="@drawable/bg_tile_mode"/>
+    </RadioGroup>>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/tile_list"
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"/>
+
+    <TextView
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:paddingStart="8dp"
+        android:paddingTop="12dp"
+        android:text="@string/home_tiles_add"
+        android:textColor="?subtitle_color"
+        android:textSize="13sp"
+        android:textStyle="bold"/>
+
+    <com.google.android.material.chip.ChipGroup
+        android:id="@+id/tile_add"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:padding="4dp"
+        app:chipSpacing="8dp"/>
+</LinearLayout>

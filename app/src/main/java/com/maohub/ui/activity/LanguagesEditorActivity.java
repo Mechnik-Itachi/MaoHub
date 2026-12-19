@@ -7,7 +7,7 @@ import androidx.annotation.NonNull;
 import android.view.Menu;
 import android.view.View;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.R;
 import com.maohub.mvp.contract.base.IBaseContract;
 import com.maohub.mvp.model.TrendingLanguage;

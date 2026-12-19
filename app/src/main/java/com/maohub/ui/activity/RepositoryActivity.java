@@ -43,6 +43,7 @@ import com.maohub.ui.fragment.RepoInfoFragment;
 import com.maohub.util.AppOpener;
 import com.maohub.util.AppUtils;
 import com.maohub.util.BundleHelper;
+import com.maohub.util.PinnedRepos;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
@@ -83,6 +84,8 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
     TextView desc;
     TextView info;
     TextView toolbarTitle;
+    TextView toolbarBranch;
+	View toolbarTitleContainer;
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
@@ -116,6 +119,8 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             bookmark.setTitle(mPresenter.isBookmarked() ?
                     getString(R.string.remove_bookmark) : getString(R.string.bookmark));
             menu.findItem(R.id.action_wiki).setVisible(mPresenter.getRepository().isHasWiki());
+                    menu.findItem(R.id.action_pin).setTitle(
+                    PinnedRepos.isPinned(pinName()) ? R.string.unpin : R.string.pin);
         }
         return true;
     }
@@ -130,6 +135,9 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         getSupportActionBar().setDisplayShowTitleEnabled(false);
         toolbarTitle.setText(mPresenter.getRepoName());
         toolbarTitle.setSelected(true);
+        toolbarTitleContainer.setOnClickListener(v -> {
+            if (mPresenter.getRepository() != null) mPresenter.loadBranchesAndTags();
+        });
     }
 
     @Override
@@ -183,6 +191,14 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
                 showSuccessToast(mPresenter.isBookmarked() ?
                         getString(R.string.bookmark_saved) : getString(R.string.bookmark_removed));
                 return true;
+            case R.id.action_pin:
+                boolean pinned = PinnedRepos.toggle(pinName());
+                invalidateOptionsMenu();
+                showSuccessToast(getString(pinned ? R.string.pinned : R.string.unpinned));
+                return true;
+        	case R.id.action_lists:
+                showInfoToast(getString(R.string.lists_soon));
+                return true;
         }
         return super.onOptionsItemSelected(item);
     }
@@ -198,10 +214,11 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
     public void showRepo(Repository repo) {
 //        setToolbarTitle(repo.getFullName(), repo.getDefaultBranch());
         desc.setText(repo.getDescription());
+        setBranchTitle(repo.getDefaultBranch());
         String language = StringUtils.isBlank(repo.getLanguage()) ?
                 getString(R.string.unknown) : repo.getLanguage();
         info.setText(String.format(Locale.getDefault(), "Language %s, size %s",
-                language, StringUtils.getSizeString(repo.getSize() * 1024)));
+               language, StringUtils.getSizeString(repo.getSize() * 1024)));
 
         if (pagerAdapter.getCount() == 0) {
             pagerAdapter.setPagerList(FragmentPagerModel
@@ -250,6 +267,7 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
                 mPresenter.setCurBranch(branch);
                 noticeBranchChanged(branch);
 //                showRepo(mPresenter.getRepository());
+                setBranchTitle(branch.getName());
                 alertDialog.dismiss();
             }
         });
@@ -300,6 +318,10 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         }
     }
 
+    private void setBranchTitle(String name){
+    	toolbarBranch.setText(name + " ▾");
+	}
+
     private void noticeRepositoryUpdated(Repository repository){
         for(FragmentPagerModel pagerModel : pagerAdapter.getPagerList()){
             if(pagerModel.getFragment() instanceof RepositoryListener){
@@ -348,5 +370,12 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         desc = binding.desc;
         info = binding.info;
         toolbarTitle = binding.toolbarTitle;
+        toolbarBranch = binding.toolbarBranch;
+        toolbarTitleContainer = binding.toolbarTitleContainer;
+    }
+    
+    private String pinName() {
+        return mPresenter.getRepository().getOwner().getLogin()
+                + "/" + mPresenter.getRepository().getName();
     }
 }

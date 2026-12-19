@@ -1,5 +1,8 @@
 package com.maohub.mvp.presenter;
 
+import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+
 import com.maohub.dao.DaoSession;
 import com.maohub.dao.LocalRepo;
 import com.maohub.dao.LocalUser;
@@ -16,7 +19,7 @@ import java.util.List;
 
 import javax.inject.Inject;
 
-import rx.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 
 /**
  * Created by ThirtyDegreesRay on 2017/11/23 10:55:30
@@ -44,8 +47,7 @@ public class TracePresenter extends BasePresenter<ITraceContract.View>
     public void loadTraceList(int page) {
         mView.showLoading();
         final ArrayList<TraceExt> tempTraceList = new ArrayList<>();
-        daoSession.rxTx()
-                .run(() -> {
+            Completable.fromRunnable(() -> daoSession.runInTx(() -> {
                     List<Trace> traceListDb = daoSession.getTraceDao().queryBuilder()
                             .orderDesc(TraceDao.Properties.LatestTime)
                             .offset((page - 1) * 30)
@@ -62,9 +64,10 @@ public class TracePresenter extends BasePresenter<ITraceContract.View>
                         }
                         tempTraceList.add(ext);
                     }
-                })
+                }))
+                .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(aVoid -> {
+                .subscribe(() -> {
                     if (traceList == null || page == 1) {
                         traceList = tempTraceList;
                     } else {
@@ -84,6 +87,7 @@ public class TracePresenter extends BasePresenter<ITraceContract.View>
 
     @Override
     public void undoRemoveTrace() {
+        if (removedTrace == null) return;
         traceList.add(removedPosition, removedTrace);
         mView.notifyItemAdded(removedPosition);
         rxDBExecute(() -> daoSession.getTraceDao().insert(removedTrace));
@@ -98,5 +102,13 @@ public class TracePresenter extends BasePresenter<ITraceContract.View>
         }
         return 0;
     }
-
+    
+    @Override
+    public void clearTraces() {
+        if (traceList == null) return;
+        removedTrace = null;
+        traceList.clear();
+        mView.showTraceList(traceList);
+        rxDBExecute(() -> daoSession.getTraceDao().deleteAll());
+    }
 }

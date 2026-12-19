@@ -82,15 +82,34 @@
                 app:layout_collapseMode="pin"
                 app:popupTheme="?popup_theme">
 
-                <TextView
-                    android:id="@+id/toolbar_title"
+                <LinearLayout
+                    android:id="@+id/toolbar_title_container"
                     android:layout_width="wrap_content"
                     android:layout_height="wrap_content"
-                    android:singleLine="true"
-                    android:ellipsize="marquee"
-                    android:marqueeRepeatLimit="marquee_forever"
-                    android:scrollHorizontally="true"
-                    android:textAppearance="@style/Toolbar.TitleText"/>
+                    android:orientation="vertical"
+                    android:background="?attr/selectableItemBackground">
+
+                    <TextView
+                        android:id="@+id/toolbar_title"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:singleLine="true"
+                        android:ellipsize="marquee"
+                        android:marqueeRepeatLimit="marquee_forever"
+                        android:scrollHorizontally="true"
+                        android:textAppearance="@style/Toolbar.TitleText"/>
+
+                    <TextView
+                        android:id="@+id/toolbar_branch"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:maxWidth="180dp"
+                        android:singleLine="true"
+                        android:ellipsize="end"
+                        android:textSize="12sp"
+                        android:textColor="?title_color"
+                        android:alpha="0.7"/>
+                </LinearLayout>
 
             </androidx.appcompat.widget.Toolbar>
 

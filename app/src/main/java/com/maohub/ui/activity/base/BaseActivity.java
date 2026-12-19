@@ -28,8 +28,8 @@ import android.view.View;
 import android.view.WindowManager;
 
 import com.bumptech.glide.Glide;
-import com.thirtydegreesray.dataautoaccess.DataAutoAccess;
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.DataAutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.AppApplication;
 import com.maohub.AppData;
 import com.maohub.R;

@@ -4,7 +4,7 @@ package com.maohub.mvp.presenter;
 
 import android.net.Uri;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 
 import com.maohub.AppData;
 import com.maohub.R;
@@ -39,7 +39,7 @@ import okhttp3.MediaType;
 import okhttp3.RequestBody;
 import okhttp3.ResponseBody;
 import retrofit2.Response;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/19 15:58:43

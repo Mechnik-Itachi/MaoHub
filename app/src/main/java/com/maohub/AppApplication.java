@@ -40,6 +40,7 @@ public class AppApplication extends Application {
     @Override
     public void onCreate() {
         super.onCreate();
+        io.reactivex.rxjava3.plugins.RxJavaPlugins.setErrorHandler(e -> android.util.Log.w("RxJava", e));
         application = this;
         //init application
         long startTime = System.currentTimeMillis();

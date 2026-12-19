@@ -26,8 +26,6 @@
                 android:layout_height="48dp"
                 android:background="?android:attr/selectableItemBackground"
                 android:contentDescription="@string/new_file"
-                android:layout_width="48dp"
-                android:layout_height="48dp"
                 android:src="@drawable/ic_add"
                 android:tint="?title_color"/>
         </LinearLayout>

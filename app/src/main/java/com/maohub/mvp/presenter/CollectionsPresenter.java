@@ -22,9 +22,9 @@ import java.util.List;
 import javax.inject.Inject;
 
 import okhttp3.ResponseBody;
-import rx.Observable;
-import rx.android.schedulers.AndroidSchedulers;
-import rx.schedulers.Schedulers;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 /**
  * Created by ThirtyDegreesRay on 2017/12/25 15:16:34
@@ -43,55 +43,67 @@ public class CollectionsPresenter extends BasePresenter<ICollectionsContract.Vie
     @Override
     public void onViewInitialized() {
         super.onViewInitialized();
-        loadCollections(false);
+        loadCollections(false, 1);
     }
 
     @Override
-    public void loadCollections(boolean isReload) {
+    public void loadCollections(boolean isReload, int page) {
         mView.showLoading();
         HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
             @Override
             public void onError(Throwable error) {
                 mView.hideLoading();
-                mView.showLoadError(getErrorTip(error));
+                if (page > 1 && collections != null && collections.size() > 0) {
+                    mView.showErrorToast(getErrorTip(error));
+                } else {
+                    mView.showLoadError(getErrorTip(error));
+                }
             }
 
             @Override
             public void onSuccess(HttpResponse<ResponseBody> response) {
                 try {
-                    parsePageData(response.body().string());
+                    parsePageData(response.body().string(), page);
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
             }
         };
 
-        generalRxHttpExecute(forceNetWork -> getGitHubWebPageService().getCollections(forceNetWork),
+        generalRxHttpExecute(forceNetWork -> getGitHubWebPageService().getCollections(forceNetWork, page),
                 httpObserver, !isReload);
-
     }
 
-    private void parsePageData(String page) {
+    private void parsePageData(String page, int pageNum) {
+        final boolean[] hasMore = {false};
         Observable.just(page)
                 .map(s -> {
-                    ArrayList<Collection> collections = new ArrayList<>();
+                    ArrayList<Collection> result = new ArrayList<>();
                     try {
                         Document doc = Jsoup.parse(s, AppConfig.GITHUB_BASE_URL);
-                        collections.addAll(getTopCollections(doc));
-                        collections.addAll(getBellowCollections(doc));
+                        result.addAll(getAllCollections(doc));
+                        hasMore[0] = !doc.select("form.ajax-pagination-form").isEmpty();
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
-                    return collections;
+                    return result;
                 })
                 .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
                 .subscribe(results -> {
                     if(mView == null) return;
                     if(results.size() != 0){
-                        collections = results;
+                        if (collections == null || pageNum == 1) {
+                            collections = results;
+                        } else {
+                            collections.addAll(results);
+                        }
                         mView.hideLoading();
+                        mView.setCanLoadMore(hasMore[0]);
                         mView.showCollections(collections);
+                    } else if (pageNum > 1 && collections != null) {
+                        mView.hideLoading();
+                        mView.setCanLoadMore(false);
                     } else {
                         String errorTip = String.format(getString(R.string.github_page_parse_error),
                                 getString(R.string.repo_collections));
@@ -141,6 +153,32 @@ public class CollectionsPresenter extends BasePresenter<ICollectionsContract.Vie
             collections.add(collection);
         }
         return collections;
+    }
+    
+	private ArrayList<Collection> getAllCollections(Document doc){
+    	ArrayList<Collection> collections = new ArrayList<>();
+    	java.util.Set<String> ids = new java.util.HashSet<>();
+
+    	for (Element a : doc.select("a.exploregrid-item")) {
+        	String id = a.attr("href");
+       	 id = id.substring(id.lastIndexOf("/") + 1);
+        	Element title = a.select("p").first();
+        	Element desc = a.select("p").last();
+        	if (title == null || !ids.add(id)) continue;
+        	collections.add(new Collection(id, title.text().trim(),
+               	 desc == title ? "" : desc.text().trim()));
+   	 }
+
+    	for (Element article : doc.select("article")) {
+        	Element a = article.select("h2 > a").first();
+        	if (a == null) continue;
+        	String id = a.attr("href");
+        	id = id.substring(id.lastIndexOf("/") + 1);
+        	if (!ids.add(id)) continue;
+        	collections.add(new Collection(id, a.text().trim(),
+                	a.parent().parent().ownText().trim()));
+    	}
+    	return collections;
     }
 
 }

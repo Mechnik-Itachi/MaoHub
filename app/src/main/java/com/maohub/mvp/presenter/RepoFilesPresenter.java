@@ -6,7 +6,7 @@ import android.net.Uri;
 import android.content.ContentResolver;
 import androidx.annotation.NonNull;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.common.SizedMap;
 import com.maohub.dao.DaoSession;
 import com.maohub.dao.EditDraft;
@@ -36,7 +36,7 @@ import javax.inject.Inject;
 import okhttp3.ResponseBody;
 
 import retrofit2.Response;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/14 16:06:30
@@ -249,6 +249,7 @@ public class RepoFilesPresenter extends BasePagerPresenter<IRepoFilesContract.Vi
                                     StringUtils.isBlank(dir) ? names.get(i) : dir + "/" + names.get(i),
                                     GitData.jsonString(rb, "sha")}))
                     .toList()
+                    .toObservable()
                     .flatMap(entries -> service.getBranchRef(owner, repoName, encBase)
                             .flatMap(r -> GitData.bodyOrError(r))
                             .map(rb -> GitData.jsonString(rb, "object", "sha"))

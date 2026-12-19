@@ -12,7 +12,7 @@ import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 
 import com.orhanobut.logger.Logger;
-import com.thirtydegreesray.dataautoaccess.DataAutoAccess;
+import com.maohub.util.DataAutoAccess;
 import com.maohub.AppConfig;
 import com.maohub.AppData;
 import com.maohub.R;
@@ -51,10 +51,10 @@ import java.util.Map;
 
 import okhttp3.ResponseBody;
 import retrofit2.Response;
-import rx.Observable;
-import rx.Subscriber;
-import rx.android.schedulers.AndroidSchedulers;
-import rx.schedulers.Schedulers;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.observers.DisposableObserver;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 
 /**
@@ -70,7 +70,7 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
     //db Dao
     protected DaoSession daoSession;
 
-    private ArrayList<Subscriber<?>> subscribers;
+    private ArrayList<DisposableObserver<?>> subscribers;
     private boolean isEventSubscriber = false;
     private boolean isViewInitialized = false;
 
@@ -112,9 +112,9 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
     public void detachView() {
         mView = null;
         //view 取消绑定时，把请求取消订阅
-        for (Subscriber subscriber : subscribers) {
-            if (subscriber != null && !subscriber.isUnsubscribed()) {
-                subscriber.unsubscribe();
+        for (DisposableObserver<?> subscriber : subscribers) {
+            if (subscriber != null && !subscriber.isDisposed()) {
+                subscriber.dispose();
                 Logger.d(TAG, "unsubscribe:" + subscriber.toString());
             }
         }
@@ -324,7 +324,7 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
     }
 
     public void rxDBExecute(@NonNull Runnable runnable){
-        daoSession.rxTx().run(runnable).subscribe();
+        daoSession.runInTx(runnable);
     }
 
 

@@ -222,4 +222,14 @@ public class RepositoriesFragment extends ListFragment<RepositoriesPresenter, Re
         }
     }
 
+    @Override
+    public void onSinceUpdate(TrendingSince since) {
+        if(mPresenter != null){
+            mPresenter.setSince(since);
+            mPresenter.setLoaded(false);
+            mPresenter.prepareLoadData();
+        } else {
+            getArguments().putSerializable("since", since);
+        }
+    }
 }

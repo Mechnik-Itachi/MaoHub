@@ -4,7 +4,7 @@ package com.maohub.mvp.presenter;
 
 import android.os.Handler;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.AppData;
 import com.maohub.dao.Bookmark;
 import com.maohub.dao.BookmarkDao;
@@ -24,7 +24,7 @@ import java.util.UUID;
 import javax.inject.Inject;
 
 import retrofit2.Response;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created on 2017/7/18.

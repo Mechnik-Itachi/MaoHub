@@ -1,6 +1,6 @@
 package com.maohub.mvp.presenter;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.AppData;
 import com.maohub.R;
 import com.maohub.dao.DaoSession;
@@ -19,7 +19,7 @@ import java.util.ArrayList;
 import javax.inject.Inject;
 
 import retrofit2.Response;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created by ThirtyDegreesRay on 2017/9/27 11:54:43

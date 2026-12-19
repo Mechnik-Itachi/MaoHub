@@ -20,7 +20,7 @@ import android.view.View;
 import android.view.ViewGroup;
 
 import com.bumptech.glide.Glide;
-import com.thirtydegreesray.dataautoaccess.DataAutoAccess;
+import com.maohub.util.DataAutoAccess;
 import com.maohub.AppApplication;
 import com.maohub.R;
 import com.maohub.inject.component.AppComponent;

@@ -17,7 +17,7 @@ public interface ICollectionsContract {
     }
 
     interface Presenter extends IBaseContract.Presenter<ICollectionsContract.View>{
-        void loadCollections(boolean isReload);
+        void loadCollections(boolean isReload, int page);
     }
 
 }

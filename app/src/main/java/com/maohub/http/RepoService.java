@@ -31,7 +31,7 @@ import retrofit2.http.PUT;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
 import retrofit2.http.Url;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created on 2017/8/1.

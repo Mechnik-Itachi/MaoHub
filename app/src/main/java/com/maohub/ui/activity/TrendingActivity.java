@@ -1,5 +1,3 @@
-
-
 package com.maohub.ui.activity;
 
 import android.content.Context;
@@ -17,11 +15,13 @@ import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerActivityComponent;
 import com.maohub.inject.module.ActivityModule;
 import com.maohub.mvp.contract.ITrendingContract;
+import com.maohub.mvp.model.filter.TrendingSince;
 import com.maohub.mvp.model.TrendingLanguage;
 import com.maohub.mvp.presenter.TrendingPresenter;
 import com.maohub.ui.activity.base.PagerActivity;
 import com.maohub.ui.adapter.base.FragmentPagerModel;
 import com.maohub.ui.fragment.RepositoriesFragment;
+import com.maohub.ui.fragment.UserListFragment;
 
 import java.util.ArrayList;
 
@@ -39,12 +39,13 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
 
     private final int SORT_LANGUAGE_REQUEST_CODE = 100;
     private TrendingLanguage selectedLanguage ;
+    private TrendingSince since = TrendingSince.Daily;
 
-    @Override
-    protected void initActivity() {
-        super.initActivity();
-        setEndDrawerEnable(true);
-    }
+	@Override
+	protected void initActivity() {
+    	super.initActivity();
+    	setEndDrawerEnable(true);
+	}
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
@@ -66,6 +67,7 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
         super.initView(savedInstanceState);
         setToolbarScrollAble(true);
         setToolbarBackEnable();
+        if(savedInstanceState != null) since = (TrendingSince) savedInstanceState.getSerializable("since");
         pagerAdapter.setPagerList(FragmentPagerModel.createTrendingPagerList(getActivity(), getFragments()));
         tabLayout.setVisibility(View.VISIBLE);
         tabLayout.setupWithViewPager(viewPager);
@@ -76,31 +78,22 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
     }
 
     private void updateTitle(){
-        setToolbarTitle(getString(R.string.trending_repos), selectedLanguage.getName());
+        int period = since == TrendingSince.Daily ? R.string.daily
+                : since == TrendingSince.Weekly ? R.string.weekly : R.string.monthly;
+        setToolbarTitle(getString(R.string.trending),
+                getString(period) + " · " + selectedLanguage.getName());
     }
 
     @Override
     public int getPagerSize() {
-        return 3;
+        return 2;
     }
 
     @Override
     protected int getFragmentPosition(Fragment fragment) {
-        if(fragment instanceof RepositoriesFragment){
-            String since = fragment.getArguments().getString("since");
-            if(since == null){
-                return -1;
-            }else if(since.equals("daily")){
-                return 0;
-            } else if(since.equals("weekly")){
-                return 1;
-            } else if(since.equals("monthly")){
-                return 2;
-            } else {
-                return -1;
-            }
-        }else
-            return -1;
+        if(fragment instanceof RepositoriesFragment) return 0;
+        if(fragment instanceof UserListFragment) return 1;
+        return -1;
     }
 
     @Override
@@ -119,11 +112,14 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
         return R.id.nav_languages;
     }
 
-    @Override
-    public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_trending, menu);
-        return true;
-    }
+	@Override
+	public boolean onCreateOptionsMenu(Menu menu) {
+    	getMenuInflater().inflate(R.menu.menu_trending, menu);
+    	menu.findItem(since == TrendingSince.Daily ? R.id.action_daily
+            	: since == TrendingSince.Weekly ? R.id.action_weekly : R.id.action_monthly)
+            	.setChecked(true);
+    	return true;
+	}
 
     private void initLanguagesDrawer(){
         if(navViewEnd == null) return;
@@ -165,6 +161,32 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
         }
     }
 
+	@Override
+	public boolean onOptionsItemSelected(MenuItem item) {
+    	int id = item.getItemId();
+    	TrendingSince selected = id == R.id.action_daily ? TrendingSince.Daily
+            	: id == R.id.action_weekly ? TrendingSince.Weekly
+            	: id == R.id.action_monthly ? TrendingSince.Monthly : null;
+    	if(selected == null) return super.onOptionsItemSelected(item);
+    	item.setChecked(true);
+   	 if(selected != since){
+        	since = selected;
+        	for(FragmentPagerModel model : pagerAdapter.getPagerList()){
+            	if(model.getFragment() instanceof LanguageUpdateListener){
+                	((LanguageUpdateListener)model.getFragment()).onSinceUpdate(since);
+            	}
+        	}
+        	updateTitle();
+    	}
+    	return true;
+	}
+
+	@Override
+	protected void onSaveInstanceState(Bundle outState) {
+    	super.onSaveInstanceState(outState);
+    	outState.putSerializable("since", since);
+	}
+
     private void notifyLanguageUpdate(){
         for(FragmentPagerModel fragmentPagerModel : pagerAdapter.getPagerList()){
             if(fragmentPagerModel.getFragment() instanceof LanguageUpdateListener){
@@ -176,6 +198,7 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
 
     public interface LanguageUpdateListener{
         void onLanguageUpdate(TrendingLanguage language);
+        void onSinceUpdate(TrendingSince since);
     }
 
 }

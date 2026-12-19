@@ -1,5 +1,8 @@
 package com.maohub.mvp.presenter;
 
+import io.reactivex.rxjava3.core.Completable;
+import io.reactivex.rxjava3.schedulers.Schedulers;
+
 import com.maohub.dao.Bookmark;
 import com.maohub.dao.BookmarkDao;
 import com.maohub.dao.DaoSession;
@@ -16,7 +19,7 @@ import java.util.List;
 
 import javax.inject.Inject;
 
-import rx.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
 
 /**
  * Created by ThirtyDegreesRay on 2017/11/22 15:59:45
@@ -44,8 +47,7 @@ public class BookmarkPresenter extends BasePresenter<IBookmarkContract.View>
     public void loadBookmarks(int page) {
         mView.showLoading();
         final ArrayList<BookmarkExt> tempBookmarks = new ArrayList<>();
-        daoSession.rxTx()
-                .run(() -> {
+        Completable.fromRunnable(() -> daoSession.runInTx(() -> {
                     List<Bookmark> bookmarkList = daoSession.getBookmarkDao().queryBuilder()
                             .orderDesc(BookmarkDao.Properties.MarkTime)
                             .offset((page - 1) * 30)
@@ -62,9 +64,10 @@ public class BookmarkPresenter extends BasePresenter<IBookmarkContract.View>
                         }
                         tempBookmarks.add(ext);
                     }
-                })
+                }))
+                .subscribeOn(Schedulers.io())
                 .observeOn(AndroidSchedulers.mainThread())
-                .subscribe(aVoid -> {
+                .subscribe(() -> {
                     if(bookmarks == null || page == 1){
                         bookmarks = tempBookmarks;
                     } else {

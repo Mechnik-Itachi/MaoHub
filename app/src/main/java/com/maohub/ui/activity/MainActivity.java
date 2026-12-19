@@ -1,5 +1,3 @@
-
-
 package com.maohub.ui.activity;
 
 import android.content.Intent;
@@ -19,7 +17,7 @@ import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.AppData;
 import com.maohub.R;
 import com.maohub.common.GlideApp;
@@ -35,9 +33,9 @@ import com.maohub.ui.activity.base.BaseDrawerActivity;
 import com.maohub.ui.fragment.ActivityFragment;
 import com.maohub.ui.fragment.BookmarksFragment;
 import com.maohub.ui.fragment.CollectionsFragment;
+import com.maohub.ui.fragment.HomeFragment;
 import com.maohub.ui.fragment.RepositoriesFragment;
 import com.maohub.ui.fragment.TopicsFragment;
-import com.maohub.ui.fragment.TraceFragment;
 import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
@@ -64,26 +62,28 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @AutoAccess int selectedPage ;
     private boolean isAccountsAdded = false;
 
-    private final List<Integer> FRAGMENT_NAV_ID_LIST = Arrays.asList(
-            R.id.nav_news, R.id.nav_owned, R.id.nav_starred, R.id.nav_bookmarks,
-            R.id.nav_trace, R.id.nav_public_news, R.id.nav_collections, R.id.nav_topics
-    );
+	private final List<Integer> FRAGMENT_NAV_ID_LIST = Arrays.asList(
+        	R.id.nav_news, R.id.nav_owned, R.id.nav_starred, R.id.nav_bookmarks,
+        	R.id.nav_public_news, R.id.nav_collections, R.id.nav_topics,
+        	R.id.nav_home
+	);
 
-    private final List<String> FRAGMENT_TAG_LIST = Arrays.asList(
-            ActivityFragment.ActivityType.News.name(),
-            RepositoriesFragment.RepositoriesType.OWNED.name(),
-            RepositoriesFragment.RepositoriesType.STARRED.name(),
-            BookmarksFragment.class.getSimpleName(),
-            TraceFragment.class.getSimpleName(),
-            ActivityFragment.ActivityType.PublicNews.name(),
-            CollectionsFragment.class.getSimpleName(),
-            TopicsFragment.class.getSimpleName()
-    );
+	private final List<String> FRAGMENT_TAG_LIST = Arrays.asList(
+        	ActivityFragment.ActivityType.News.name(),
+        	RepositoriesFragment.RepositoriesType.OWNED.name(),
+        	RepositoriesFragment.RepositoriesType.STARRED.name(),
+        	BookmarksFragment.class.getSimpleName(),
+        	ActivityFragment.ActivityType.PublicNews.name(),
+        	CollectionsFragment.class.getSimpleName(),
+        	TopicsFragment.class.getSimpleName(),
+        	HomeFragment.class.getSimpleName()
+	);
 
-    private final List<Integer> FRAGMENT_TITLE_LIST = Arrays.asList(
-            R.string.news, R.string.my_repos, R.string.starred_repos, R.string.bookmarks,
-            R.string.trace, R.string.public_news, R.string.repo_collections, R.string.topics
-    );
+	private final List<Integer> FRAGMENT_TITLE_LIST = Arrays.asList(
+        	R.string.news, R.string.my_repos, R.string.starred_repos, R.string.bookmarks,
+        	R.string.public_news, R.string.repo_collections, R.string.topics,
+        	R.string.home
+	);
 
     {
         for(int i = 0; i < FRAGMENT_NAV_ID_LIST.size(); i++){
@@ -349,12 +349,12 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                 return starredFragment;
             case R.id.nav_bookmarks:
                 return BookmarksFragment.create();
-            case R.id.nav_trace:
-                return TraceFragment.create();
             case R.id.nav_collections:
                 return CollectionsFragment.create();
             case R.id.nav_topics:
                 return TopicsFragment.create();
+        	case R.id.nav_home:
+                return HomeFragment.create();
         }
         return null;
     }

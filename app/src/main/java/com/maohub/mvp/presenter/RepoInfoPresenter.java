@@ -2,7 +2,7 @@
 
 package com.maohub.mvp.presenter;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.AppConfig;
 import com.maohub.dao.DaoSession;
 import com.maohub.http.core.HttpObserver;
@@ -19,7 +19,7 @@ import javax.inject.Inject;
 
 import okhttp3.ResponseBody;
 import retrofit2.Response;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/11 11:34:31

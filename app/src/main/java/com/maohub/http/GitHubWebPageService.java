@@ -11,7 +11,7 @@ import retrofit2.http.Header;
 import retrofit2.http.Headers;
 import retrofit2.http.Path;
 import retrofit2.http.Query;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 /**
  * Created by ThirtyDegreesRay on 2017/12/25 15:30:56
@@ -26,10 +26,11 @@ public interface GitHubWebPageService {
             @Path("repo") String repo
     );
 
-    @NonNull @GET("collections")
-    Observable<Response<ResponseBody>> getCollections(
-            @Header("forceNetWork") boolean forceNetWork
-    );
+	@NonNull @GET("collections")
+	Observable<Response<ResponseBody>> getCollections(
+        	@Header("forceNetWork") boolean forceNetWork,
+       	 @Query("page") int page
+	);
 
     @NonNull @GET("collections/{collectionId}")
     Observable<Response<ResponseBody>> getCollectionInfo(
@@ -48,6 +49,13 @@ public interface GitHubWebPageService {
             @Path(value = "language", encoded = true) String language,
             @Query("since") String since
     );
+
+	@NonNull @GET("trending/developers/{language}")
+	Observable<Response<ResponseBody>> getTrendingDevelopers(
+        	@Header("forceNetWork") boolean forceNetWork,
+        	@Path(value = "language", encoded = true) String language,
+        	@Query("since") String since
+	);
 
     @Headers("Cache-Control: public, max-age=86400")
     @NonNull @GET("trending")

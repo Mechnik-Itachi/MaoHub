@@ -2,7 +2,7 @@
 
 package com.maohub.mvp.presenter;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.AppData;
 import com.maohub.R;
 import com.maohub.dao.Bookmark;
@@ -28,8 +28,8 @@ import javax.inject.Inject;
 
 import okhttp3.ResponseBody;
 import retrofit2.Response;
-import rx.Observable;
-import rx.functions.Func1;
+import io.reactivex.rxjava3.core.Observable;
+import io.reactivex.rxjava3.functions.Function;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/9 21:42:47
@@ -98,9 +98,9 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
                         }
                 );
         Observable<Response<ArrayList<Branch>>> observable = getRepoService().getBranches(owner, repoName)
-                .flatMap(new Func1<Response<ArrayList<Branch>>, Observable<Response<ArrayList<Branch>>>>() {
+                .flatMap(new Function<Response<ArrayList<Branch>>, Observable<Response<ArrayList<Branch>>>>() {
                     @Override
-                    public Observable<Response<ArrayList<Branch>>> call(
+                    public Observable<Response<ArrayList<Branch>>> apply(
                             Response<ArrayList<Branch>> arrayListResponse) {
                         branches = arrayListResponse.body();
                         return getRepoService().getTags(owner, repoName);
@@ -278,6 +278,14 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
 
     public void setCurBranch(Branch curBranch) {
         this.curBranch = curBranch;
+        String base = "https://github.com/".concat(owner).concat("/")
+                .concat(repoName).concat("/archive/");
+        if (curBranch.getZipballUrl() == null) {
+            curBranch.setZipballUrl(base.concat(curBranch.getName()).concat(".zip"));
+        }
+        if (curBranch.getTarballUrl() == null) {
+            curBranch.setTarballUrl(base.concat(curBranch.getName()).concat(".tar.gz"));
+        }
     }
 
     public String getRepoName() {

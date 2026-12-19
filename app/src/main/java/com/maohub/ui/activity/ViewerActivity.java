@@ -10,7 +10,7 @@ import androidx.annotation.Nullable;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.R;
 import com.maohub.mvp.contract.base.IBaseContract;
 import com.maohub.mvp.model.CommitFile;

@@ -1,6 +1,6 @@
 package com.maohub.mvp.presenter;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.dao.DaoSession;
 import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
@@ -20,7 +20,7 @@ import javax.inject.Inject;
 import okhttp3.ResponseBody;
 
 import retrofit2.Response;
-import rx.Observable;
+import io.reactivex.rxjava3.core.Observable;
 
 public class JobsPresenter extends BasePagerPresenter<IJobsContract.View>
         implements IJobsContract.Presenter {
