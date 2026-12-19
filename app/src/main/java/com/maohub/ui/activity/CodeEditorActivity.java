@@ -52,16 +52,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     }
 
     CodeEditor codeEdit;
-    android.view.View searchBar;
-    android.widget.EditText searchInput;
-    android.widget.EditText replaceInput;
-    android.widget.CheckBox searchCase;
-    android.widget.LinearLayout symbolBar;
+    io.github.rosemoe.sora.widget.SymbolInputView symbolBar;
     android.view.View symbolContainer;
     android.view.View symbolDivider;
-    android.view.View fileInfoBar;
-    android.widget.TextView fileNameView;
-    android.widget.TextView cursorInfoView;
 
     @AutoAccess String text;
     @AutoAccess @StringRes int title;
@@ -99,37 +92,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
-
-        searchInput.addTextChangedListener(new android.text.TextWatcher() {
-            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
-            public void onTextChanged(CharSequence s, int a, int b, int c) {}
-            public void afterTextChanged(android.text.Editable s) { runSearch(); }
-        });
-        searchCase.setOnCheckedChangeListener((b, checked) -> runSearch());
-        findViewById(R.id.search_next).setOnClickListener(v -> {
-            if (searchInput.length() > 0) codeEdit.getSearcher().gotoNext();
-        });
-        findViewById(R.id.search_prev).setOnClickListener(v -> {
-            if (searchInput.length() > 0) codeEdit.getSearcher().gotoPrevious();
-        });
-        findViewById(R.id.replace_one).setOnClickListener(v -> {
-            if (searchInput.length() > 0)
-                codeEdit.getSearcher().replaceCurrentMatch(replaceInput.getText().toString());
-        });
-        findViewById(R.id.replace_all).setOnClickListener(v -> {
-            if (searchInput.length() > 0)
-                codeEdit.getSearcher().replaceAll(replaceInput.getText().toString());
-        });
         buildSymbolBar();
-
-        String path = draftPath == null ? "" : draftPath;
-        fileNameView.setText(path.substring(path.lastIndexOf('/') + 1));
-        codeEdit.subscribeEvent(SelectionChangeEvent.class, (e, u) -> codeEdit.post(this::updateCursorInfo));
-        codeEdit.subscribeEvent(ContentChangeEvent.class, (e, u) -> codeEdit.post(() -> {
-            updateCursorInfo();
-            updateUndoRedo();
-        }));
-        updateCursorInfo();
+        codeEdit.subscribeEvent(ContentChangeEvent.class, (e, u) -> codeEdit.post(this::updateUndoRedo));
+        }
     }
 
     private void updateCursorInfo() {
@@ -155,25 +120,15 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         int fg = scheme.getColor(EditorColorScheme.TEXT_NORMAL);
         symbolContainer.setBackgroundColor(bg);
         symbolDivider.setBackgroundColor(scheme.getColor(EditorColorScheme.LINE_DIVIDER));
-        fileInfoBar.setBackgroundColor(bg);
-        fileNameView.setTextColor(fg);
-        cursorInfoView.setTextColor(fg);
-        symbolBar.removeAllViews();
+        symbolBar.bindEditor(codeEdit);
+        symbolBar.removeSymbols();
         String saved = PrefUtils.getCodeSymbols().trim();
         if (saved.isEmpty()) saved = PrefUtils.CODE_SYMBOLS_DEFAULT;
-        for (String s : saved.split("\\s+")) {
-            android.widget.Button b = new android.widget.Button(this, null, android.R.attr.borderlessButtonStyle);
-            b.setText(s);
-            b.setAllCaps(false);
-            b.setTextColor(fg);
-            b.setMinWidth(0);
-            b.setMinimumWidth(0);
-            b.setOnClickListener(v -> {
-                boolean tab = "Tab".equals(s);
-                codeEdit.insertText(tab ? "\t" : s, tab ? 1 : s.length());
-            });
-            symbolBar.addView(b);
-        }
+        String[] disp = saved.split("\\s+");
+        String[] ins = new String[disp.length];
+        for (int i = 0; i < disp.length; i++) ins[i] = "Tab".equals(disp[i]) ? "\t" : disp[i];
+        symbolBar.addSymbols(disp, ins);
+        symbolBar.setTextColor(fg);
     }
 
     private void showSymbolsDialog() {
@@ -192,16 +147,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                     buildSymbolBar();
                 })
                 .show();
-    }
-
-    private void runSearch() {
-        String q = searchInput.getText().toString();
-        if (q.isEmpty()) {
-            codeEdit.getSearcher().stopSearch();
-        } else {
-            codeEdit.getSearcher().search(q,
-                    new io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions(!searchCase.isChecked(), false));
-        }
     }
 
     @Override
@@ -231,17 +176,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                 file.setFileName(draftPath != null ? draftPath : getString(R.string.changes));
                 file.setPatch(patch);
                 ViewerActivity.showForDiff(getActivity(), file);
-            }
-            return true;
-        }
-        if (item.getItemId() == R.id.action_search) {
-            boolean show = searchBar.getVisibility() != android.view.View.VISIBLE;
-            searchBar.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
-            if (show) {
-                searchInput.requestFocus();
-                    runSearch();
-            } else {
-                codeEdit.getSearcher().stopSearch();
             }
             return true;
         }
@@ -294,15 +228,8 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         super.onBindViews();
         ActivityCodeEditorBinding binding = ActivityCodeEditorBinding.bind(((android.view.ViewGroup) findViewById(android.R.id.content)).getChildAt(0));
         codeEdit = binding.codeEdit;
-        searchBar = binding.searchBar;
-        searchInput = binding.searchInput;
-        replaceInput = binding.replaceInput;
-        searchCase = binding.searchCase;
         symbolBar = binding.symbolBar;
         symbolContainer = binding.symbolContainer;
         symbolDivider = binding.symbolDivider;
-        fileInfoBar = binding.fileInfoBar;
-        fileNameView = binding.fileName;
-        cursorInfoView = binding.cursorInfo;
     }
 }
