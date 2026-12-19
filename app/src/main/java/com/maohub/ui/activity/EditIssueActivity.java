@@ -133,15 +133,11 @@ public class EditIssueActivity extends BaseActivity<EditIssuePresenter>
     }
 
     public void onViewClicked(View view) {
-        switch (view.getId()) {
-            case R.id.markdown_editor_bn:
-                MarkdownEditorActivity.show(getActivity(), R.string.edit,
-                        MARKDOWN_EDITOR_REQUEST_CODE, commentEdit.getText().toString());
-                break;
-            case R.id.edit_labels:
-                mPresenter.loadLabels();
-                break;
-
+        if (view.getId() == R.id.markdown_editor_bn) {
+            MarkdownEditorActivity.show(getActivity(), R.string.edit,
+                    MARKDOWN_EDITOR_REQUEST_CODE, commentEdit.getText().toString());
+        } else if (view.getId() == R.id.edit_labels) {
+            mPresenter.loadLabels();
         }
     }
 

@@ -205,16 +205,15 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_open_in_browser:
-                AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getCommit().getHtmlUrl());
-                return true;
-            case R.id.action_share:
-                AppOpener.shareText(getActivity(), mPresenter.getCommit().getHtmlUrl());
-                return true;
-            case R.id.action_copy_url:
-                AppUtils.copyToClipboard(getActivity(), mPresenter.getCommit().getHtmlUrl());
-                return true;
+        if (item.getItemId() == R.id.action_open_in_browser) {
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getCommit().getHtmlUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_share) {
+            AppOpener.shareText(getActivity(), mPresenter.getCommit().getHtmlUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_copy_url) {
+            AppUtils.copyToClipboard(getActivity(), mPresenter.getCommit().getHtmlUrl());
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }

@@ -158,37 +158,35 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         if(commitFile != null) htmlUrl = commitFile.getBlobUrl();
         if(imageUrl != null) htmlUrl = imageUrl;
         if(!StringUtils.isBlank(htmlUrl)){
-            switch (item.getItemId()) {
-                case R.id.action_open_in_browser:
-                    AppOpener.openInCustomTabsOrBrowser(getActivity(), htmlUrl);
-                    return true;
-                case R.id.action_share:
-                    AppOpener.shareText(getActivity(), htmlUrl);
-                    return true;
-                case R.id.action_copy_url:
-                    AppUtils.copyToClipboard(getActivity(), htmlUrl);
-                    return true;
+            if (item.getItemId() == R.id.action_open_in_browser) {
+                AppOpener.openInCustomTabsOrBrowser(getActivity(), htmlUrl);
+                return true;
+            } else if (item.getItemId() == R.id.action_share) {
+                AppOpener.shareText(getActivity(), htmlUrl);
+                return true;
+            } else if (item.getItemId() == R.id.action_copy_url) {
+                AppUtils.copyToClipboard(getActivity(), htmlUrl);
+                return true;
             }
         }
 
-        switch (item.getItemId()) {
-            case R.id.action_view_file:
-                ViewerActivity.show(getActivity(), commitFile.getContentsUrl(),
-                        commitFile.getBlobUrl(), commitFile.getRawUrl());
-                return true;
-            case R.id.action_download:
-                String downloadUrl ;
-                String fileName ;
-                if(fileModel != null){
-                    downloadUrl = fileModel.getDownloadUrl();
-                    fileName = fileModel.getName();
-                    if(!StringUtils.isBlank(repoName)) fileName = repoName.concat("-").concat(fileName);
-                } else {
-                    downloadUrl = imageUrl;
-                    fileName = title;
-                }
-                AppOpener.startDownload(getActivity(), downloadUrl, fileName);
-                return true;
+        if (item.getItemId() == R.id.action_view_file) {
+            ViewerActivity.show(getActivity(), commitFile.getContentsUrl(),
+                    commitFile.getBlobUrl(), commitFile.getRawUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_download) {
+            String downloadUrl ;
+            String fileName ;
+            if(fileModel != null){
+                downloadUrl = fileModel.getDownloadUrl();
+                fileName = fileModel.getName();
+                if(!StringUtils.isBlank(repoName)) fileName = repoName.concat("-").concat(fileName);
+            } else {
+                downloadUrl = imageUrl;
+                fileName = title;
+            }
+            AppOpener.startDownload(getActivity(), downloadUrl, fileName);
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }

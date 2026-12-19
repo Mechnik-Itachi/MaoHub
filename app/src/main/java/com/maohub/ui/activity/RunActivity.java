@@ -71,22 +71,21 @@ public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter,
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_rerun:
-                getFragment().runAction(JobsPresenter.ACTION_RERUN);
-                return true;
-            case R.id.action_cancel_run:
-                confirm(R.string.run_cancel_confirm, JobsPresenter.ACTION_CANCEL);
-                return true;
-            case R.id.action_delete_run:
-                confirm(R.string.run_delete_confirm, JobsPresenter.ACTION_DELETE);
-                return true;
-            case R.id.action_open_in_browser:
-                WorkflowRun run = new Gson().fromJson(runJson, WorkflowRun.class);
-                if (run != null && run.getHtmlUrl() != null) {
-                    AppOpener.openInCustomTabsOrBrowser(this, run.getHtmlUrl());
-                }
-                return true;
+        if (item.getItemId() == R.id.action_rerun) {
+            getFragment().runAction(JobsPresenter.ACTION_RERUN);
+            return true;
+        } else if (item.getItemId() == R.id.action_cancel_run) {
+            confirm(R.string.run_cancel_confirm, JobsPresenter.ACTION_CANCEL);
+            return true;
+        } else if (item.getItemId() == R.id.action_delete_run) {
+            confirm(R.string.run_delete_confirm, JobsPresenter.ACTION_DELETE);
+            return true;
+        } else if (item.getItemId() == R.id.action_open_in_browser) {
+            WorkflowRun run = new Gson().fromJson(runJson, WorkflowRun.class);
+            if (run != null && run.getHtmlUrl() != null) {
+                AppOpener.openInCustomTabsOrBrowser(this, run.getHtmlUrl());
+            }
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }
