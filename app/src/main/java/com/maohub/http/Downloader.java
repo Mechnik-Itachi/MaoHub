@@ -13,7 +13,7 @@ import android.os.Environment;
 import android.widget.Toast;
 
 import com.orhanobut.logger.Logger;
-import com.tbruyelle.rxpermissions3.RxPermissions;
+import com.permissionx.guolindev.PermissionX;
 import com.maohub.R;
 import com.maohub.ui.activity.base.BaseActivity;
 import com.maohub.util.AppUtils;
@@ -67,10 +67,10 @@ public class Downloader {
                 start();
                 return;
             }
-            new RxPermissions(BaseActivity.getCurActivity())
-                    .request(Manifest.permission.WRITE_EXTERNAL_STORAGE)
-                    .subscribe(granted -> {
-                        if (granted) {
+            PermissionX.init(BaseActivity.getCurActivity())
+                    .permissions(Manifest.permission.WRITE_EXTERNAL_STORAGE)
+                    .request((allGranted, grantedList, deniedList) -> {
+                        if (allGranted) {
                             start();
                         } else {
                             Toasty.error(mContext, mContext.getString(R.string.permission_storage_denied),
