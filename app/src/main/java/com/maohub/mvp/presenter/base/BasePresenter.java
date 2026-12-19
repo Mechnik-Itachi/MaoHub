@@ -324,7 +324,7 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
     }
 
     public void rxDBExecute(@NonNull Runnable runnable){
-        daoSession.rxTx().run(runnable).subscribe();
+        daoSession.runInTx(runnable);
     }
 
 
