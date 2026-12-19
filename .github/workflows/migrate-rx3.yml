@@ -1,0 +1,57 @@
+name: migrate-rx3
+on: workflow_dispatch
+permissions:
+  contents: write
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Migrate
+        run: |
+          J=app/src/main/java/com/maohub
+          grep -rl "import rx\." app/src | xargs sed -i \
+            -e 's/import rx\.Observable;/import io.reactivex.rxjava3.core.Observable;/' \
+            -e 's/import rx\.schedulers\.Schedulers;/import io.reactivex.rxjava3.schedulers.Schedulers;/' \
+            -e 's/import rx\.android\.schedulers\.AndroidSchedulers;/import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;/'
+          sed -i \
+            -e 's/import rx\.Subscriber;/import io.reactivex.rxjava3.observers.DisposableObserver;/' \
+            -e 's/extends Subscriber</extends DisposableObserver</' \
+            -e 's/onCompleted/onComplete/' \
+            -e 's/public void onStart/protected void onStart/' $J/http/core/HttpSubscriber.java
+          sed -i \
+            -e 's/onCompleted/onComplete/' \
+            -e 's/isUnsubscribed/isDisposed/' \
+            -e 's/public void onStart/protected void onStart/' $J/http/core/HttpProgressSubscriber.java
+          sed -i \
+            -e 's/import rx\.Subscriber;/import io.reactivex.rxjava3.observers.DisposableObserver;/' \
+            -e 's/ArrayList<Subscriber<?>>/ArrayList<DisposableObserver<?>>/' \
+            -e 's/for (Subscriber subscriber : subscribers)/for (DisposableObserver<?> subscriber : subscribers)/' \
+            -e 's/isUnsubscribed()/isDisposed()/' \
+            -e 's/subscriber\.unsubscribe()/subscriber.dispose()/' $J/mvp/presenter/base/BasePresenter.java
+          sed -i \
+            -e 's/import rx\.functions\.Func1;/import io.reactivex.rxjava3.functions.Function;/' \
+            -e 's/Func1</Function</' \
+            -e 's/> call(/> apply(/' $J/mvp/presenter/RepositoryPresenter.java
+          sed -i \
+            -e 's/retrofit2\.adapter\.rxjava\.RxJavaCallAdapterFactory/retrofit2.adapter.rxjava3.RxJava3CallAdapterFactory/' \
+            -e 's/RxJavaCallAdapterFactory\.create/RxJava3CallAdapterFactory.create/' $J/http/core/AppRetrofit.java
+          sed -i 's/com\.tbruyelle\.rxpermissions\.RxPermissions/com.tbruyelle.rxpermissions3.RxPermissions/' $J/http/Downloader.java
+          sed -i '0,/super\.onCreate();/s//super.onCreate();\n        io.reactivex.rxjava3.plugins.RxJavaPlugins.setErrorHandler(e -> android.util.Log.w("RxJava", e));/' $J/AppApplication.java
+          sed -i \
+            -e 's|"io.reactivex:rxjava:.*"|"io.reactivex.rxjava3:rxjava:3.1.8"|' \
+            -e 's|"io.reactivex:rxandroid:.*"|"io.reactivex.rxjava3:rxandroid:3.0.2"|' \
+            -e 's|retrofit2:adapter-rxjava:|retrofit2:adapter-rxjava3:|' \
+            -e 's|"com.tbruyelle.rxpermissions:rxpermissions:.*"|"com.github.tbruyelle:rxpermissions:0.12"|' app/build.gradle
+          sed -i \
+            -e '/^RXJAVA_VERSION/d' \
+            -e '/^RX_PERMISSION_VERSION/d' \
+            -e 's/^RETROFIT_VERSION.*/RETROFIT_VERSION=2.9.0/' gradle.properties
+      - name: Commit
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git checkout -b rx3
+          git add -A
+          git commit -m "Migrate RxJava 1 to 3, Retrofit 2.9.0"
+          git push origin rx3
