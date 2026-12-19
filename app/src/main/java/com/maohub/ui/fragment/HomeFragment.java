@@ -160,10 +160,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
 
     private void loadRecent() {
         recentList.removeAllViews();
-        List<Trace> traces = daoSession.getTraceDao().queryBuilder()
-                .orderDesc(TraceDao.Properties.LatestTime)
-                .limit(20)
-                .list();
+        List<Trace> traces = daoSession.getTraceDao().listByLatestTime(20, 0);
         for (Trace trace : traces) {
             if ("user".equals(trace.getType())) {
                 LocalUser localUser = daoSession.getLocalUserDao().load(trace.getUserId());

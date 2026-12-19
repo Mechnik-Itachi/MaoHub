@@ -132,7 +132,8 @@ dependencies {
 
 
     //数据库工具
-    implementation "org.greenrobot:greendao:${GREEN_DAO_VERSION}"
+    implementation "androidx.room:room-runtime:2.6.1"
+    annotationProcessor "androidx.room:room-compiler:2.6.1"
     //事件总线
     implementation "org.greenrobot:eventbus:${EVENT_BUS_VERSION}"
     //文件下载

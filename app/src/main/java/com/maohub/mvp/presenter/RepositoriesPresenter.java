@@ -280,11 +280,7 @@ public class RepositoriesPresenter extends BasePagerPresenter<IRepositoriesContr
     private void loadTrace(int page) {
         long start = System.currentTimeMillis();
 
-        List<TraceRepo> traceRepos = daoSession.getTraceRepoDao().queryBuilder()
-                .orderDesc(TraceRepoDao.Properties.LatestTime)
-                .offset((page - 1) * 30)
-                .limit(page * 30)
-                .list();
+        List<TraceRepo> traceRepos = daoSession.getTraceRepoDao().listByLatestTime(page * 30, (page - 1) * 30);
 
         ArrayList<Repository> queryRepos = new ArrayList<>();
         for (TraceRepo traceRepo : traceRepos) {
@@ -295,11 +291,7 @@ public class RepositoriesPresenter extends BasePagerPresenter<IRepositoriesContr
     }
 
     private void loadBookmarks(int page) {
-        List<BookMarkRepo> bookMarkRepos = daoSession.getBookMarkRepoDao().queryBuilder()
-                .orderDesc(BookMarkRepoDao.Properties.MarkTime)
-                .offset((page - 1) * 30)
-                .limit(page * 30)
-                .list();
+        List<BookMarkRepo> bookMarkRepos = daoSession.getBookMarkRepoDao().listByMarkTime(page * 30, (page - 1) * 30);
 
         ArrayList<Repository> queryRepos = new ArrayList<>();
         for (BookMarkRepo bookMarkRepo : bookMarkRepos) {

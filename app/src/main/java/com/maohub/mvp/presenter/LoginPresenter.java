@@ -127,14 +127,8 @@ public class LoginPresenter extends BasePresenter<ILoginContract.View>
     }
 
     private void saveAuthUser(BasicToken basicToken, User userInfo) {
-        String updateSql = "UPDATE " + daoSession.getAuthUserDao().getTablename()
-                + " SET " + AuthUserDao.Properties.Selected.columnName + " = 0";
-        daoSession.getAuthUserDao().getDatabase().execSQL(updateSql);
-
-        String deleteExistsSql = "DELETE FROM " + daoSession.getAuthUserDao().getTablename()
-                + " WHERE " + AuthUserDao.Properties.LoginId.columnName
-                + " = '" + userInfo.getLogin() + "'";
-        daoSession.getAuthUserDao().getDatabase().execSQL(deleteExistsSql);
+        daoSession.getAuthUserDao().unselectAll();
+        daoSession.getAuthUserDao().deleteByLoginId(userInfo.getLogin());
 
         AuthUser authUser = new AuthUser();
         String scope = StringUtils.listToString(basicToken.getScopes(), ",");

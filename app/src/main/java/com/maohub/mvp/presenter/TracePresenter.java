@@ -48,11 +48,7 @@ public class TracePresenter extends BasePresenter<ITraceContract.View>
         mView.showLoading();
         final ArrayList<TraceExt> tempTraceList = new ArrayList<>();
             Completable.fromRunnable(() -> daoSession.runInTx(() -> {
-                    List<Trace> traceListDb = daoSession.getTraceDao().queryBuilder()
-                            .orderDesc(TraceDao.Properties.LatestTime)
-                            .offset((page - 1) * 30)
-                            .limit(page * 30)
-                            .list();
+                    List<Trace> traceListDb = daoSession.getTraceDao().listByLatestTime(page * 30, (page - 1) * 30);
                     for (Trace trace : traceListDb) {
                         TraceExt ext = TraceExt.generate(trace);
                         if ("user".equals(trace.getType())) {

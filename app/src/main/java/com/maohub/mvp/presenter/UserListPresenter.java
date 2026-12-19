@@ -202,11 +202,7 @@ public class UserListPresenter extends BasePagerPresenter<IUserListContract.View
     }
 
     private void loadTrace(int page){
-        List<TraceUser> traceUsers = daoSession.getTraceUserDao().queryBuilder()
-                .orderDesc(TraceUserDao.Properties.LatestTime)
-                .offset((page - 1) * 30)
-                .limit(page * 30)
-                .list();
+        List<TraceUser> traceUsers = daoSession.getTraceUserDao().listByLatestTime(page * 30, (page - 1) * 30);
         ArrayList<User> queryUsers = new ArrayList<>();
         for(TraceUser traceUser : traceUsers){
             queryUsers.add(User.generateFromTrace(traceUser));
@@ -215,11 +211,7 @@ public class UserListPresenter extends BasePagerPresenter<IUserListContract.View
     }
 
     private void loadBookmarks(int page){
-        List<BookMarkUser> bookMarkUsers = daoSession.getBookMarkUserDao().queryBuilder()
-                .orderDesc(BookMarkUserDao.Properties.MarkTime)
-                .offset((page - 1) * 30)
-                .limit(page * 30)
-                .list();
+        List<BookMarkUser> bookMarkUsers = daoSession.getBookMarkUserDao().listByMarkTime(page * 30, (page - 1) * 30);
         ArrayList<User> queryUsers = new ArrayList<>();
         for(BookMarkUser bookMarkUser : bookMarkUsers){
             queryUsers.add(User.generateFromBookmark(bookMarkUser));

@@ -295,9 +295,7 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
     @Override
     public boolean isBookmarked() {
         if(!isBookmarkQueried && repository != null){
-            bookmarked = daoSession.getBookmarkDao().queryBuilder()
-                    .where(BookmarkDao.Properties.RepoId.eq(repository.getId()))
-                    .unique() != null;
+            bookmarked = daoSession.getBookmarkDao().findByRepoId(repository.getId()) != null;
             isBookmarkQueried = true;
         }
         return bookmarked;
@@ -307,9 +305,7 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
     public void bookmark(boolean bookmark) {
         if(repository == null) return;
         bookmarked = bookmark;
-        Bookmark bookmarkModel = daoSession.getBookmarkDao().queryBuilder()
-                .where(BookmarkDao.Properties.RepoId.eq(repository.getId()))
-                .unique();
+        Bookmark bookmarkModel = daoSession.getBookmarkDao().findByRepoId(repository.getId());
         if(bookmark && bookmarkModel == null){
             bookmarkModel = new Bookmark(UUID.randomUUID().toString());
             bookmarkModel.setType("repo");
@@ -324,9 +320,7 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
     private void saveTrace(){
         daoSession.runInTx(() ->{
             if(!isTraceSaved){
-                Trace trace = daoSession.getTraceDao().queryBuilder()
-                        .where(TraceDao.Properties.RepoId.eq(repository.getId()))
-                        .unique();
+                Trace trace = daoSession.getTraceDao().findByRepoId(repository.getId());
 
                 if(trace == null){
                     trace = new Trace(UUID.randomUUID().toString());
