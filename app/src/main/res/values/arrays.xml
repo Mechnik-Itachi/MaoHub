@@ -109,7 +109,6 @@
         <item>bookmarks</item>
 
         <item>search</item>
-        <item>trace</item>
         <item>trending</item>
         <item>collections</item>
         <item>topics</item>
@@ -129,7 +128,6 @@
         <item>@id/nav_bookmarks</item>
 
         <item>@id/nav_search</item>
-        <item>@id/nav_trace</item>
         <item>@id/nav_trending</item>
         <item>@id/nav_collections</item>
         <item>@id/nav_topics</item>
@@ -149,7 +147,6 @@
         <item>@string/bookmarks</item>
 
         <item>@string/search</item>
-        <item>@string/trace</item>
         <item>@string/trending_repos</item>
         <item>@string/repo_collections</item>
         <item>@string/topics</item>
