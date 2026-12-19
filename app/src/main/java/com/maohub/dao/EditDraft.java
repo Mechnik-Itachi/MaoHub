@@ -1,6 +1,9 @@
 package com.maohub.dao;
 
-import org.greenrobot.greendao.annotation.*;
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
 
 import java.util.Date;
 
@@ -10,36 +13,35 @@ import java.util.Date;
 @Entity
 public class EditDraft {
 
-    @Id
-    @NotNull
+    @PrimaryKey
+    @NonNull
     private String key; // owner/repo/branch/path
 
-    @NotNull
+    @NonNull
     private String owner;
 
-    @NotNull
+    @NonNull
     private String repo;
     private String branch;
 
-    @NotNull
+    @NonNull
     private String path;
     private String baseSha;
 
-    @NotNull
+    @NonNull
     private String content;
 
-    @NotNull
+    @NonNull
     private Date updateTime;
-
-    @Generated
     public EditDraft() {
     }
+
+    @Ignore
 
     public EditDraft(String key) {
         this.key = key;
     }
-
-    @Generated
+    @Ignore
     public EditDraft(String key, String owner, String repo, String branch, String path,
                      String baseSha, String content, Date updateTime) {
         this.key = key;
@@ -52,34 +54,34 @@ public class EditDraft {
         this.updateTime = updateTime;
     }
 
-    @NotNull
+    @NonNull
     public String getKey() { return key; }
-    public void setKey(@NotNull String key) { this.key = key; }
+    public void setKey(@NonNull String key) { this.key = key; }
 
-    @NotNull
+    @NonNull
     public String getOwner() { return owner; }
-    public void setOwner(@NotNull String owner) { this.owner = owner; }
+    public void setOwner(@NonNull String owner) { this.owner = owner; }
 
-    @NotNull
+    @NonNull
     public String getRepo() { return repo; }
-    public void setRepo(@NotNull String repo) { this.repo = repo; }
+    public void setRepo(@NonNull String repo) { this.repo = repo; }
 
     public String getBranch() { return branch; }
     public void setBranch(String branch) { this.branch = branch; }
 
-    @NotNull
+    @NonNull
     public String getPath() { return path; }
-    public void setPath(@NotNull String path) { this.path = path; }
+    public void setPath(@NonNull String path) { this.path = path; }
 
     public String getBaseSha() { return baseSha; }
     public void setBaseSha(String baseSha) { this.baseSha = baseSha; }
 
-    @NotNull
+    @NonNull
     public String getContent() { return content; }
-    public void setContent(@NotNull String content) { this.content = content; }
+    public void setContent(@NonNull String content) { this.content = content; }
 
-    @NotNull
+    @NonNull
     public Date getUpdateTime() { return updateTime; }
-    public void setUpdateTime(@NotNull Date updateTime) { this.updateTime = updateTime; }
+    public void setUpdateTime(@NonNull Date updateTime) { this.updateTime = updateTime; }
 
 }

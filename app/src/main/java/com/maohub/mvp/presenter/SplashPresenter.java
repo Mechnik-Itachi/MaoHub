@@ -45,18 +45,13 @@ public class SplashPresenter extends BasePresenter<ISplashContract.View>
     public void getUser() {
         AuthUserDao authUserDao = daoSession.getAuthUserDao();
 
-        List<AuthUser> users = authUserDao.queryBuilder()
-                .where(AuthUserDao.Properties.Selected.eq(true))
-                .limit(1)
-                .list();
+        List<AuthUser> users = authUserDao.listSelected();
 
         AuthUser selectedUser = users != null && users.size() > 0 ? users.get(0) : null;
 
         //if none selected, choose first account
         if(selectedUser == null){
-            List<AuthUser> firstAccount = authUserDao.queryBuilder()
-                    .limit(1)
-                    .list();
+            List<AuthUser> firstAccount = authUserDao.listFirst();
             selectedUser = firstAccount != null && firstAccount.size() > 0 ? firstAccount.get(0) : null;
         }
 

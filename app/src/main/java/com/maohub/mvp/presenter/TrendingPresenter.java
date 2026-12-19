@@ -35,9 +35,7 @@ public class TrendingPresenter extends BasePresenter<ITrendingContract.View>
 
     @Override
     public ArrayList<TrendingLanguage> getLanguagesFromLocal() {
-        List<MyTrendingLanguage> myLanguages = daoSession.getMyTrendingLanguageDao().queryBuilder()
-                .orderAsc(MyTrendingLanguageDao.Properties.Order)
-                .list();
+        List<MyTrendingLanguage> myLanguages = daoSession.getMyTrendingLanguageDao().listByOrder();
         if(StringUtils.isBlankList(myLanguages)){
             languages = JSONUtils.jsonToArrayList(getString(R.string.trending_languages), TrendingLanguage.class);
             languages.addAll(0, getFixedLanguages());

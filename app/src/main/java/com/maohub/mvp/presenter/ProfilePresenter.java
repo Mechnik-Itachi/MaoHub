@@ -144,9 +144,7 @@ public class ProfilePresenter extends BasePresenter<IProfileContract.View>
     @Override
     public boolean isBookmarked() {
         if(!isBookmarkQueried){
-            bookmarked = daoSession.getBookmarkDao().queryBuilder()
-                    .where(BookmarkDao.Properties.UserId.eq(user.getLogin()))
-                    .unique() != null;
+            bookmarked = daoSession.getBookmarkDao().findByUserId(user.getLogin()) != null;
             isBookmarkQueried = true;
         }
         return bookmarked;
@@ -155,9 +153,7 @@ public class ProfilePresenter extends BasePresenter<IProfileContract.View>
     @Override
     public void bookmark(boolean bookmark) {
         bookmarked = bookmark;
-        Bookmark bookmarkModel = daoSession.getBookmarkDao().queryBuilder()
-                .where(BookmarkDao.Properties.UserId.eq(user.getLogin()))
-                .unique();
+        Bookmark bookmarkModel = daoSession.getBookmarkDao().findByUserId(user.getLogin());
         if(bookmark && bookmarkModel == null){
             bookmarkModel = new Bookmark(UUID.randomUUID().toString());
             bookmarkModel.setType("user");
@@ -173,9 +169,7 @@ public class ProfilePresenter extends BasePresenter<IProfileContract.View>
         daoSession.runInTx(() -> {
 
             if(!isTraceSaved){
-                Trace trace = daoSession.getTraceDao().queryBuilder()
-                        .where(TraceDao.Properties.UserId.eq(user.getLogin()))
-                        .unique();
+                Trace trace = daoSession.getTraceDao().findByUserId(user.getLogin());
 
                 if(trace == null){
                     trace = new Trace(UUID.randomUUID().toString());

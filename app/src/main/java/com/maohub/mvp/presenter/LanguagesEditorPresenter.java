@@ -167,9 +167,7 @@ public class LanguagesEditorPresenter extends BasePresenter<ILanguagesEditorCont
 
     private ArrayList<TrendingLanguage> getSelectedLanguages() {
         ArrayList<TrendingLanguage> selectedLanguages;
-        List<MyTrendingLanguage> myLanguages = daoSession.getMyTrendingLanguageDao().queryBuilder()
-                .orderAsc(MyTrendingLanguageDao.Properties.Order)
-                .list();
+        List<MyTrendingLanguage> myLanguages = daoSession.getMyTrendingLanguageDao().listByOrder();
         if (StringUtils.isBlankList(myLanguages)) {
             selectedLanguages = JSONUtils.jsonToArrayList(getString(R.string.trending_languages), TrendingLanguage.class);
             selectedLanguages.addAll(0, getFixedLanguages());

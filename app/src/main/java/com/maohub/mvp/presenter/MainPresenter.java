@@ -59,16 +59,8 @@ public class MainPresenter extends BasePresenter<IMainContract.View>
 
     @Override
     public void toggleAccount(@NonNull String loginId) {
-        String removeSelectSql = "UPDATE " + daoSession.getAuthUserDao().getTablename()
-                + " SET " + AuthUserDao.Properties.Selected.columnName + " = 0 "
-                + " WHERE " + AuthUserDao.Properties.LoginId.columnName
-                + " ='" + AppData.INSTANCE.getLoggedUser().getLogin() + "'";
-        String selectSql = "UPDATE " + daoSession.getAuthUserDao().getTablename()
-                + " SET " + AuthUserDao.Properties.Selected.columnName + " = 1"
-                + " WHERE " + AuthUserDao.Properties.LoginId.columnName
-                + " ='" + loginId + "'";
-        daoSession.getAuthUserDao().getDatabase().execSQL(removeSelectSql);
-        daoSession.getAuthUserDao().getDatabase().execSQL(selectSql);
+        daoSession.getAuthUserDao().unselectByLoginId(AppData.INSTANCE.getLoggedUser().getLogin());
+        daoSession.getAuthUserDao().selectByLoginId(loginId);
         AppData.INSTANCE.setAuthUser(null);
         AppData.INSTANCE.setLoggedUser(null);
         mView.restartApp();

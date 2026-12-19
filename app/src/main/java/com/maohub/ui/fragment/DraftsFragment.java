@@ -84,8 +84,7 @@ public class DraftsFragment extends BaseFragment<IBaseContract.Presenter> {
 
     private void loadDrafts(){
         drafts.clear();
-        drafts.addAll(daoSession.getEditDraftDao().queryBuilder()
-                .orderDesc(EditDraftDao.Properties.UpdateTime).list());
+        drafts.addAll(daoSession.getEditDraftDao().listByUpdateTime());
         adapter.notifyDataSetChanged();
         emptyText.setVisibility(drafts.isEmpty() ? View.VISIBLE : View.GONE);
     }

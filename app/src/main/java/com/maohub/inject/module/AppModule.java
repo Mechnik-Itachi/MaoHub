@@ -7,8 +7,8 @@ import androidx.annotation.NonNull;
 
 import com.maohub.AppApplication;
 import com.maohub.AppConfig;
-import com.maohub.dao.DBOpenHelper;
-import com.maohub.dao.DaoMaster;
+import androidx.room.Room;
+import com.maohub.dao.AppDatabase;
 import com.maohub.dao.DaoSession;
 
 import javax.inject.Singleton;
@@ -39,10 +39,12 @@ public class AppModule {
     @Provides
     @Singleton
     public DaoSession provideDaoSession() {
-        DBOpenHelper helper = new DBOpenHelper(application, AppConfig.DB_NAME, null);
-        SQLiteDatabase db = helper.getWritableDatabase();
-        DaoMaster daoMaster = new DaoMaster(db);
-        return daoMaster.newSession();
+        application.deleteDatabase(AppConfig.DB_NAME);
+        AppDatabase db = Room.databaseBuilder(application, AppDatabase.class, AppConfig.DB_NAME + "_room")
+                .allowMainThreadQueries()
+                .fallbackToDestructiveMigration()
+                .build();
+        return new DaoSession(db);
     }
 
 

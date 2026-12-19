@@ -3,7 +3,10 @@ package com.maohub.dao;
 import android.os.Parcel;
 import android.os.Parcelable;
 
-import org.greenrobot.greendao.annotation.*;
+import androidx.annotation.NonNull;
+import androidx.room.Entity;
+import androidx.room.Ignore;
+import androidx.room.PrimaryKey;
 
 import java.util.Date;
 
@@ -15,32 +18,31 @@ import java.util.Date;
 @Entity
 public class AuthUser implements Parcelable {
 
-    @Id
-    @NotNull
+    @PrimaryKey
+    @NonNull
     private String accessToken;
 
-    @NotNull
+    @NonNull
     private java.util.Date authTime;
     private int expireIn;
 
-    @NotNull
+    @NonNull
     private String scope;
     private boolean selected;
 
-    @NotNull
+    @NonNull
     private String loginId;
     private String name;
     private String avatar;
-
-    @Generated
     public AuthUser() {
     }
+
+    @Ignore
 
     public AuthUser(String accessToken) {
         this.accessToken = accessToken;
     }
-
-    @Generated
+    @Ignore
     public AuthUser(String accessToken, java.util.Date authTime, int expireIn, String scope, boolean selected, String loginId, String name, String avatar) {
         this.accessToken = accessToken;
         this.authTime = authTime;
@@ -52,23 +54,23 @@ public class AuthUser implements Parcelable {
         this.avatar = avatar;
     }
 
-    @NotNull
+    @NonNull
     public String getAccessToken() {
         return accessToken;
     }
 
     /** Not-null value; ensure this value is available before it is saved to the database. */
-    public void setAccessToken(@NotNull String accessToken) {
+    public void setAccessToken(@NonNull String accessToken) {
         this.accessToken = accessToken;
     }
 
-    @NotNull
+    @NonNull
     public java.util.Date getAuthTime() {
         return authTime;
     }
 
     /** Not-null value; ensure this value is available before it is saved to the database. */
-    public void setAuthTime(@NotNull java.util.Date authTime) {
+    public void setAuthTime(@NonNull java.util.Date authTime) {
         this.authTime = authTime;
     }
 
@@ -80,13 +82,13 @@ public class AuthUser implements Parcelable {
         this.expireIn = expireIn;
     }
 
-    @NotNull
+    @NonNull
     public String getScope() {
         return scope;
     }
 
     /** Not-null value; ensure this value is available before it is saved to the database. */
-    public void setScope(@NotNull String scope) {
+    public void setScope(@NonNull String scope) {
         this.scope = scope;
     }
 
@@ -98,13 +100,13 @@ public class AuthUser implements Parcelable {
         this.selected = selected;
     }
 
-    @NotNull
+    @NonNull
     public String getLoginId() {
         return loginId;
     }
 
     /** Not-null value; ensure this value is available before it is saved to the database. */
-    public void setLoginId(@NotNull String loginId) {
+    public void setLoginId(@NonNull String loginId) {
         this.loginId = loginId;
     }
 
@@ -140,6 +142,8 @@ public class AuthUser implements Parcelable {
         dest.writeString(this.name);
         dest.writeString(this.avatar);
     }
+
+    @Ignore
 
     protected AuthUser(Parcel in) {
         this.accessToken = in.readString();

@@ -48,11 +48,7 @@ public class BookmarkPresenter extends BasePresenter<IBookmarkContract.View>
         mView.showLoading();
         final ArrayList<BookmarkExt> tempBookmarks = new ArrayList<>();
         Completable.fromRunnable(() -> daoSession.runInTx(() -> {
-                    List<Bookmark> bookmarkList = daoSession.getBookmarkDao().queryBuilder()
-                            .orderDesc(BookmarkDao.Properties.MarkTime)
-                            .offset((page - 1) * 30)
-                            .limit(page * 30)
-                            .list();
+                    List<Bookmark> bookmarkList = daoSession.getBookmarkDao().listByMarkTime(page * 30, (page - 1) * 30);
                     for(Bookmark bookmark : bookmarkList){
                         BookmarkExt ext = BookmarkExt.generate(bookmark);
                         if("user".equals(bookmark.getType())){
