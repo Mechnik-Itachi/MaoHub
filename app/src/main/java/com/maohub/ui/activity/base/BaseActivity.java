@@ -97,14 +97,7 @@ BaseActivity<P extends IBaseContract.Presenter>
         if(getContentView() != 0){
             setContentView(getContentView());
             onBindViews();
-            androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
-                    findViewById(android.R.id.content), (v, insets) -> {
-                androidx.core.graphics.Insets bars = insets.getInsets(
-                        androidx.core.view.WindowInsetsCompat.Type.systemBars()
-                                | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
-                v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
-                return androidx.core.view.WindowInsetsCompat.CONSUMED;
-            });
+            applySystemBars();
         }
 
         initActivity();
@@ -147,6 +140,45 @@ BaseActivity<P extends IBaseContract.Presenter>
         android.view.View root = getWindow().getDecorView();
         toolbar = root.findViewById(R.id.toolbar);
         toolbarLayout = root.findViewById(R.id.toolbar_layout);
+    }
+
+    private void applySystemBars() {
+        final android.view.Window window = getWindow();
+        final android.view.ViewGroup decor = (android.view.ViewGroup) window.getDecorView();
+
+        android.util.TypedValue tv = new android.util.TypedValue();
+        getTheme().resolveAttribute(androidx.appcompat.R.attr.colorPrimary, tv, true);
+        final int primary = tv.data;
+        getTheme().resolveAttribute(android.R.attr.windowBackground, tv, true);
+        boolean lightBg = tv.type < android.util.TypedValue.TYPE_FIRST_COLOR_INT
+                || tv.type > android.util.TypedValue.TYPE_LAST_COLOR_INT
+                || androidx.core.graphics.ColorUtils.calculateLuminance(tv.data) > 0.5;
+
+        final android.view.View statusBg = new android.view.View(this);
+        statusBg.setBackgroundColor(primary);
+        decor.addView(statusBg, new android.widget.FrameLayout.LayoutParams(
+                android.view.ViewGroup.LayoutParams.MATCH_PARENT, 0, android.view.Gravity.TOP));
+
+        androidx.core.view.WindowInsetsControllerCompat controller =
+                androidx.core.view.WindowCompat.getInsetsController(window, decor);
+        controller.setAppearanceLightStatusBars(
+                androidx.core.graphics.ColorUtils.calculateLuminance(primary) > 0.5);
+        controller.setAppearanceLightNavigationBars(lightBg);
+        window.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            window.setNavigationBarContrastEnforced(false);
+        }
+
+        androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
+                findViewById(android.R.id.content), (v, insets) -> {
+            androidx.core.graphics.Insets bars = insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.systemBars()
+                            | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            statusBg.getLayoutParams().height = bars.top;
+            statusBg.requestLayout();
+            return androidx.core.view.WindowInsetsCompat.CONSUMED;
+        });
     }
 
     /**
