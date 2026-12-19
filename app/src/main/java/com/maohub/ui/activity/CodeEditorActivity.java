@@ -115,31 +115,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         symbolDivider.setBackgroundColor(scheme.getColor(EditorColorScheme.LINE_DIVIDER));
         symbolBar.bindEditor(codeEdit);
         symbolBar.removeSymbols();
-        String saved = PrefUtils.getCodeSymbols().trim();
-        if (saved.isEmpty()) saved = PrefUtils.CODE_SYMBOLS_DEFAULT;
-        String[] disp = saved.split("\\s+");
-        String[] ins = new String[disp.length];
-        for (int i = 0; i < disp.length; i++) ins[i] = "Tab".equals(disp[i]) ? "\t" : disp[i];
-        symbolBar.addSymbols(disp, ins);
+        symbolBar.addSymbols(SYMBOLS, SYMBOL_INSERT_TEXT);
         symbolBar.setTextColor(fg);
-    }
-
-    private void showSymbolsDialog() {
-        new com.afollestad.materialdialogs.MaterialDialog.Builder(this)
-                .title("Symbols")
-                .content("Через пробел. Tab = табуляция.")
-                .input("", PrefUtils.getCodeSymbols(), false, (dialog, input) -> {
-                    PrefUtils.set(PrefUtils.CODE_SYMBOLS, input.toString().trim());
-                    buildSymbolBar();
-                })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .neutralText("Reset")
-                .onNeutral((dialog, which) -> {
-                    PrefUtils.set(PrefUtils.CODE_SYMBOLS, PrefUtils.CODE_SYMBOLS_DEFAULT);
-                    buildSymbolBar();
-                })
-                .show();
+        symbolBar.forEachButton(b -> b.setTypeface(codeEdit.getTypefaceText()));
     }
 
     @Override
@@ -178,10 +156,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         }
         if (item.getItemId() == R.id.action_redo) {
             if (codeEdit.canRedo()) codeEdit.redo();
-            return true;
-        }
-        if (item.getItemId() == R.id.action_symbols) {
-            showSymbolsDialog();
             return true;
         }
         return super.onOptionsItemSelected(item);
