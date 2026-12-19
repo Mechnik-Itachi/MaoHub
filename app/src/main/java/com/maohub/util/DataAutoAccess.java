@@ -39,7 +39,7 @@ public class DataAutoAccess {
             for (Field f : fields(target.getClass())) {
                 Object v = f.get(target);
                 if (v == null) continue;
-                String key = f.getName();
+                String key = keyOf(f);;
                 if (v instanceof Parcelable) {
                     outState.putParcelable(key, (Parcelable) v);
                 } else if (v instanceof ArrayList && !((ArrayList<?>) v).isEmpty()
@@ -59,7 +59,7 @@ public class DataAutoAccess {
         if (target == null || bundle == null) return;
         try {
             for (Field f : fields(target.getClass())) {
-                String key = f.getName();
+                String key = keyOf(f);
                 if (!bundle.containsKey(key)) continue;
                 Object v = bundle.get(key);
                 if (v != null) f.set(target, v);
@@ -67,5 +67,10 @@ public class DataAutoAccess {
         } catch (IllegalAccessException e) {
             throw new RuntimeException(e);
         }
+    }
+    
+    private static String keyOf(Field f) {
+        String name = f.getAnnotation(AutoAccess.class).dataName();
+        return name.isEmpty() ? f.getName() : name;
     }
 }
