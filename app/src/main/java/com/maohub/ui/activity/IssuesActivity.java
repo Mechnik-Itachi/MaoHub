@@ -185,31 +185,24 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
         IssuesFilter.SortType sortType = IssuesFilter.SortType.Created;
         SortDirection sortDirection = SortDirection.Desc;
         if (sortMenu != null) {
-            switch (sortMenu.getItemId()) {
-                case R.id.nav_recently_created:
-                    sortType = IssuesFilter.SortType.Created;
-                    sortDirection = SortDirection.Desc;
-                    break;
-                case R.id.nav_previously_created:
-                    sortType = IssuesFilter.SortType.Created;
-                    sortDirection = SortDirection.Asc;
-                    break;
-                case R.id.nav_recently_updated:
-                    sortType = IssuesFilter.SortType.Updated;
-                    sortDirection = SortDirection.Desc;
-                    break;
-                case R.id.nav_least_recently_updated:
-                    sortType = IssuesFilter.SortType.Updated;
-                    sortDirection = SortDirection.Asc;
-                    break;
-                case R.id.nav_most_comments:
-                    sortType = IssuesFilter.SortType.Comments;
-                    sortDirection = SortDirection.Desc;
-                    break;
-                case R.id.nav_fewest_comments:
-                    sortType = IssuesFilter.SortType.Comments;
-                    sortDirection = SortDirection.Asc;
-                    break;
+            if (sortMenu.getItemId() == R.id.nav_recently_created) {
+                sortType = IssuesFilter.SortType.Created;
+                sortDirection = SortDirection.Desc;
+            } else if (sortMenu.getItemId() == R.id.nav_previously_created) {
+                sortType = IssuesFilter.SortType.Created;
+                sortDirection = SortDirection.Asc;
+            } else if (sortMenu.getItemId() == R.id.nav_recently_updated) {
+                sortType = IssuesFilter.SortType.Updated;
+                sortDirection = SortDirection.Desc;
+            } else if (sortMenu.getItemId() == R.id.nav_least_recently_updated) {
+                sortType = IssuesFilter.SortType.Updated;
+                sortDirection = SortDirection.Asc;
+            } else if (sortMenu.getItemId() == R.id.nav_most_comments) {
+                sortType = IssuesFilter.SortType.Comments;
+                sortDirection = SortDirection.Desc;
+            } else if (sortMenu.getItemId() == R.id.nav_fewest_comments) {
+                sortType = IssuesFilter.SortType.Comments;
+                sortDirection = SortDirection.Asc;
             }
         }
         issuesFilter.setSortType(sortType);
@@ -218,17 +211,16 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
     }
 
     private IssuesFilter.UserIssuesFilterType getUserIssuesFilterType(int itemId) {
-        switch (itemId) {
-            case R.id.nav_all:
-                return IssuesFilter.UserIssuesFilterType.All;
-            case R.id.nav_created:
-                return IssuesFilter.UserIssuesFilterType.Created;
-            case R.id.nav_assigned:
-                return IssuesFilter.UserIssuesFilterType.Assigned;
-            case R.id.nav_mentioned:
-                return IssuesFilter.UserIssuesFilterType.Mentioned;
-            default:
-                return IssuesFilter.UserIssuesFilterType.All;
+        if (itemId == R.id.nav_all) {
+            return IssuesFilter.UserIssuesFilterType.All;
+        } else if (itemId == R.id.nav_created) {
+            return IssuesFilter.UserIssuesFilterType.Created;
+        } else if (itemId == R.id.nav_assigned) {
+            return IssuesFilter.UserIssuesFilterType.Assigned;
+        } else if (itemId == R.id.nav_mentioned) {
+            return IssuesFilter.UserIssuesFilterType.Mentioned;
+        } else {
+            return IssuesFilter.UserIssuesFilterType.All;
         }
     }
 

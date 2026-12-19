@@ -142,63 +142,62 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_star:
-                starRepo(!mPresenter.isStarred());
-                return true;
-            case R.id.action_branch:
-                mPresenter.loadBranchesAndTags();
-                return true;
-            case R.id.action_share:
-                AppOpener.shareText(getActivity(), mPresenter.getRepository().getHtmlUrl());
-                return true;
-            case R.id.action_open_in_browser:
-                AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getRepository().getHtmlUrl());
-                return true;
-            case R.id.action_copy_url:
-                AppUtils.copyToClipboard(getActivity(), mPresenter.getRepository().getHtmlUrl());
-                return true;
-            case R.id.action_copy_clone_url:
-                AppUtils.copyToClipboard(getActivity(), mPresenter.getRepository().getCloneUrl());
-                return true;
-            case R.id.action_watch:
-                mPresenter.watchRepo(!mPresenter.isWatched());
-                invalidateOptionsMenu();
-                showSuccessToast(mPresenter.isWatched() ?
-                        getString(R.string.watched) : getString(R.string.unwatched));
-                return true;
-            case R.id.action_fork:
-                if(!mPresenter.getRepository().isFork()) forkRepo();
-                return true;
-            case R.id.action_releases:
-                showReleases();
-                return true;
-            case R.id.action_wiki:
-                WikiActivity.show(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
-                        mPresenter.getRepository().getName());
-                return true;
-            case R.id.action_download_source_zip:
-                AppOpener.startDownload(getActivity(), mPresenter.getZipSourceUrl(),
-                        mPresenter.getZipSourceName());
-                return true;
-            case R.id.action_download_source_tar:
-                AppOpener.startDownload(getActivity(), mPresenter.getTarSourceUrl(),
-                        mPresenter.getTarSourceName());
-                return true;
-            case R.id.action_bookmark:
-                mPresenter.bookmark(!mPresenter.isBookmarked());
-                invalidateOptionsMenu();
-                showSuccessToast(mPresenter.isBookmarked() ?
-                        getString(R.string.bookmark_saved) : getString(R.string.bookmark_removed));
-                return true;
-            case R.id.action_pin:
-                boolean pinned = PinnedRepos.toggle(pinName());
-                invalidateOptionsMenu();
-                showSuccessToast(getString(pinned ? R.string.pinned : R.string.unpinned));
-                return true;
-        	case R.id.action_lists:
-                showInfoToast(getString(R.string.lists_soon));
-                return true;
+        if (item.getItemId() == R.id.action_star) {
+            starRepo(!mPresenter.isStarred());
+            return true;
+        } else if (item.getItemId() == R.id.action_branch) {
+            mPresenter.loadBranchesAndTags();
+            return true;
+        } else if (item.getItemId() == R.id.action_share) {
+            AppOpener.shareText(getActivity(), mPresenter.getRepository().getHtmlUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_open_in_browser) {
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getRepository().getHtmlUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_copy_url) {
+            AppUtils.copyToClipboard(getActivity(), mPresenter.getRepository().getHtmlUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_copy_clone_url) {
+            AppUtils.copyToClipboard(getActivity(), mPresenter.getRepository().getCloneUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_watch) {
+            mPresenter.watchRepo(!mPresenter.isWatched());
+            invalidateOptionsMenu();
+            showSuccessToast(mPresenter.isWatched() ?
+                    getString(R.string.watched) : getString(R.string.unwatched));
+            return true;
+        } else if (item.getItemId() == R.id.action_fork) {
+            if(!mPresenter.getRepository().isFork()) forkRepo();
+            return true;
+        } else if (item.getItemId() == R.id.action_releases) {
+            showReleases();
+            return true;
+        } else if (item.getItemId() == R.id.action_wiki) {
+            WikiActivity.show(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
+                    mPresenter.getRepository().getName());
+            return true;
+        } else if (item.getItemId() == R.id.action_download_source_zip) {
+            AppOpener.startDownload(getActivity(), mPresenter.getZipSourceUrl(),
+                    mPresenter.getZipSourceName());
+            return true;
+        } else if (item.getItemId() == R.id.action_download_source_tar) {
+            AppOpener.startDownload(getActivity(), mPresenter.getTarSourceUrl(),
+                    mPresenter.getTarSourceName());
+            return true;
+        } else if (item.getItemId() == R.id.action_bookmark) {
+            mPresenter.bookmark(!mPresenter.isBookmarked());
+            invalidateOptionsMenu();
+            showSuccessToast(mPresenter.isBookmarked() ?
+                    getString(R.string.bookmark_saved) : getString(R.string.bookmark_removed));
+            return true;
+        } else if (item.getItemId() == R.id.action_pin) {
+            boolean pinned = PinnedRepos.toggle(pinName());
+            invalidateOptionsMenu();
+            showSuccessToast(getString(pinned ? R.string.pinned : R.string.unpinned));
+            return true;
+        } else if (item.getItemId() == R.id.action_lists) {
+            showInfoToast(getString(R.string.lists_soon));
+            return true;
         }
         return super.onOptionsItemSelected(item);
     }

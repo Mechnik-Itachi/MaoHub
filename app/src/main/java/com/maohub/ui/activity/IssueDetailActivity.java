@@ -146,23 +146,22 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case android.R.id.home:
-                editBn.setVisibility(View.GONE);
-                supportFinishAfterTransition();
-                return true;
-            case R.id.action_open_in_browser:
-                AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getIssue().getHtmlUrl());
-                return true;
-            case R.id.action_share:
-                AppOpener.shareText(getActivity(), mPresenter.getIssue().getHtmlUrl());
-                return true;
-            case R.id.action_copy_url:
-                AppUtils.copyToClipboard(getActivity(), mPresenter.getIssue().getHtmlUrl());
-                return true;
-            case R.id.action_issue_toggle:
-                showToggleIssueWarning();
-                return true;
+        if (item.getItemId() == android.R.id.home) {
+            editBn.setVisibility(View.GONE);
+            supportFinishAfterTransition();
+            return true;
+        } else if (item.getItemId() == R.id.action_open_in_browser) {
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getIssue().getHtmlUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_share) {
+            AppOpener.shareText(getActivity(), mPresenter.getIssue().getHtmlUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_copy_url) {
+            AppUtils.copyToClipboard(getActivity(), mPresenter.getIssue().getHtmlUrl());
+            return true;
+        } else if (item.getItemId() == R.id.action_issue_toggle) {
+            showToggleIssueWarning();
+            return true;
         }
 
         return super.onOptionsItemSelected(item);

@@ -94,38 +94,30 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
     }
 
     public void onViewClicked(View view) {
-        switch (view.getId()) {
-            case R.id.followers_lay:
-                if(mPresenter.getUser().getFollowers() == 0) return;
-                UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWERS,
-                        mPresenter.getUser().getLogin());
-                break;
-            case R.id.following_lay:
-                if(mPresenter.getUser().getFollowing() == 0) return;
-                UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWING,
-                        mPresenter.getUser().getLogin());
-                break;
-            case R.id.repos_lay:
-                if(mPresenter.getUser().getPublicRepos() == 0) return;
-                RepositoriesFragment.RepositoriesType type =
-                        AppData.INSTANCE.getLoggedUser().getLogin().equals(mPresenter.getUser().getLogin()) ?
-                        RepositoriesFragment.RepositoriesType.OWNED : RepositoriesFragment.RepositoriesType.PUBLIC;
-                RepoListActivity.show(getContext(), type, mPresenter.getUser().getLogin());
-                break;
-            case R.id.gists_lay:
+        if (view.getId() == R.id.followers_lay) {
+            if(mPresenter.getUser().getFollowers() == 0) return;
+            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWERS,
+                    mPresenter.getUser().getLogin());
+        } else if (view.getId() == R.id.following_lay) {
+            if(mPresenter.getUser().getFollowing() == 0) return;
+            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWING,
+                    mPresenter.getUser().getLogin());
+        } else if (view.getId() == R.id.repos_lay) {
+            if(mPresenter.getUser().getPublicRepos() == 0) return;
+            RepositoriesFragment.RepositoriesType type =
+                    AppData.INSTANCE.getLoggedUser().getLogin().equals(mPresenter.getUser().getLogin()) ?
+                    RepositoriesFragment.RepositoriesType.OWNED : RepositoriesFragment.RepositoriesType.PUBLIC;
+            RepoListActivity.show(getContext(), type, mPresenter.getUser().getLogin());
+        } else if (view.getId() == R.id.gists_lay) {
 //                if(mPresenter.getUser().getPublicGists() == 0) return;
-                showInfoToast(getString(R.string.developing));
-                break;
-            case R.id.email:
-                AppOpener.launchEmail(getActivity(), mPresenter.getUser().getEmail());
-                break;
-            case R.id.link:
-                AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getUser().getBlog());
-                break;
-            case R.id.members_lay:
-                UserListActivity.show(getActivity(), UserListFragment.UserListType.ORG_MEMBERS,
-                        mPresenter.getUser().getLogin());
-                break;
+            showInfoToast(getString(R.string.developing));
+        } else if (view.getId() == R.id.email) {
+            AppOpener.launchEmail(getActivity(), mPresenter.getUser().getEmail());
+        } else if (view.getId() == R.id.link) {
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getUser().getBlog());
+        } else if (view.getId() == R.id.members_lay) {
+            UserListActivity.show(getActivity(), UserListFragment.UserListType.ORG_MEMBERS,
+                    mPresenter.getUser().getLogin());
         }
     }
 

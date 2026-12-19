@@ -64,40 +64,30 @@ public class RepositoriesFilter implements Parcelable {
         Sort sort = Sort.Full_name;
         SortDirection sortDirection = SortDirection.Asc;
         if(sortItemId != 0){
-            switch (sortItemId){
-                case R.id.nav_full_name_asc:
-                    sort = Sort.Full_name;
-                    sortDirection = SortDirection.Asc;
-                    break;
-                case R.id.nav_full_name_desc:
-                    sort = Sort.Full_name;
-                    sortDirection = SortDirection.Desc;
-                    break;
-                case R.id.nav_recently_created:
-                    sort = Sort.Created;
-                    sortDirection = SortDirection.Desc;
-                    break;
-                case R.id.nav_previously_created:
-                    sort = Sort.Created;
-                    sortDirection = SortDirection.Asc;
-                    break;
-
-                case R.id.nav_recently_updated:
-                    sort = Sort.Updated;
-                    sortDirection = SortDirection.Desc;
-                    break;
-                case R.id.nav_least_recently_updated:
-                    sort = Sort.Updated;
-                    sortDirection = SortDirection.Asc;
-                    break;
-                case R.id.nav_most_pushed:
-                    sort = Sort.Pushed;
-                    sortDirection = SortDirection.Desc;
-                    break;
-                case R.id.nav_fewest_pushed:
-                    sort = Sort.Pushed;
-                    sortDirection = SortDirection.Asc;
-                    break;
+            if (sortItemId == R.id.nav_full_name_asc) {
+                sort = Sort.Full_name;
+                sortDirection = SortDirection.Asc;
+            } else if (sortItemId == R.id.nav_full_name_desc) {
+                sort = Sort.Full_name;
+                sortDirection = SortDirection.Desc;
+            } else if (sortItemId == R.id.nav_recently_created) {
+                sort = Sort.Created;
+                sortDirection = SortDirection.Desc;
+            } else if (sortItemId == R.id.nav_previously_created) {
+                sort = Sort.Created;
+                sortDirection = SortDirection.Asc;
+            } else if (sortItemId == R.id.nav_recently_updated) {
+                sort = Sort.Updated;
+                sortDirection = SortDirection.Desc;
+            } else if (sortItemId == R.id.nav_least_recently_updated) {
+                sort = Sort.Updated;
+                sortDirection = SortDirection.Asc;
+            } else if (sortItemId == R.id.nav_most_pushed) {
+                sort = Sort.Pushed;
+                sortDirection = SortDirection.Desc;
+            } else if (sortItemId == R.id.nav_fewest_pushed) {
+                sort = Sort.Pushed;
+                sortDirection = SortDirection.Asc;
             }
         }
         filter.sort = sort;

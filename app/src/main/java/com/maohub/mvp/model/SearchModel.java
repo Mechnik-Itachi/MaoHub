@@ -101,57 +101,28 @@ public class SearchModel implements Parcelable {
     }
 
     private void setSortWithSortId(int sortId){
-        switch (sortId){
-            case R.id.action_bast_match:
-                sort = "";
-                break;
-            case R.id.action_most_stars:
-            case R.id.action_fewest_stars:
-                sort = "stars";
-                break;
-            case R.id.action_most_forks:
-            case R.id.action_fewest_forks:
-                sort = "forks";
-                break;
-            case R.id.action_recently_updated:
-            case R.id.action_least_recently_updated:
-                sort = "updated";
-                break;
-
-            case R.id.action_most_followers:
-            case R.id.action_fewest_followers:
-                sort = "followers";
-                break;
-            case R.id.action_most_recently_joined:
-            case R.id.action_least_recently_joined:
-                sort = "joined";
-                break;
-            case R.id.action_most_repositories:
-            case R.id.action_fewest_repositories:
-                sort = "repositories";
-                break;
+        if (sortId == R.id.action_bast_match) {
+            sort = "";
+        } else if (sortId == R.id.action_most_stars || sortId == R.id.action_fewest_stars) {
+            sort = "stars";
+        } else if (sortId == R.id.action_most_forks || sortId == R.id.action_fewest_forks) {
+            sort = "forks";
+        } else if (sortId == R.id.action_recently_updated || sortId == R.id.action_least_recently_updated) {
+            sort = "updated";
+        } else if (sortId == R.id.action_most_followers || sortId == R.id.action_fewest_followers) {
+            sort = "followers";
+        } else if (sortId == R.id.action_most_recently_joined || sortId == R.id.action_least_recently_joined) {
+            sort = "joined";
+        } else if (sortId == R.id.action_most_repositories || sortId == R.id.action_fewest_repositories) {
+            sort = "repositories";
         }
     }
 
     private void setOrderWithSortId(int sortId){
-        switch (sortId){
-            case R.id.action_bast_match:
-            case R.id.action_most_stars:
-            case R.id.action_most_forks:
-            case R.id.action_recently_updated:
-            case R.id.action_most_followers:
-            case R.id.action_most_recently_joined:
-            case R.id.action_most_repositories:
-                desc = true;
-                break;
-            case R.id.action_fewest_stars:
-            case R.id.action_fewest_forks:
-            case R.id.action_least_recently_updated:
-            case R.id.action_fewest_followers:
-            case R.id.action_least_recently_joined:
-            case R.id.action_fewest_repositories:
-                desc = false;
-                break;
+        if (sortId == R.id.action_bast_match || sortId == R.id.action_most_stars || sortId == R.id.action_most_forks || sortId == R.id.action_recently_updated || sortId == R.id.action_most_followers || sortId == R.id.action_most_recently_joined || sortId == R.id.action_most_repositories) {
+            desc = true;
+        } else if (sortId == R.id.action_fewest_stars || sortId == R.id.action_fewest_forks || sortId == R.id.action_least_recently_updated || sortId == R.id.action_fewest_followers || sortId == R.id.action_least_recently_joined || sortId == R.id.action_fewest_repositories) {
+            desc = false;
         }
     }
 

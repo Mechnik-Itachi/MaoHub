@@ -133,30 +133,22 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        switch (item.getItemId()) {
-            case R.id.action_follow:
-                mPresenter.followUser(!mPresenter.isFollowing());
-                invalidateOptionsMenu();
-                showSuccessToast(mPresenter.isFollowing() ?
-                        getString(R.string.followed) : getString(R.string.unfollowed));
-                break;
-            case R.id.action_bookmark:
-                mPresenter.bookmark(!mPresenter.isBookmarked());
-                invalidateOptionsMenu();
-                showSuccessToast(mPresenter.isBookmarked() ?
-                        getString(R.string.bookmark_saved) : getString(R.string.bookmark_removed));
-                break;
-            case R.id.action_share:
-                AppOpener.shareText(getActivity(), mPresenter.getUser().getHtmlUrl());
-                break;
-            case R.id.action_open_in_browser:
-                AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getUser().getHtmlUrl());
-                break;
-            case R.id.action_copy_url:
-                AppUtils.copyToClipboard(getActivity(), mPresenter.getUser().getHtmlUrl());
-                break;
-            default:
-                break;
+        if (item.getItemId() == R.id.action_follow) {
+            mPresenter.followUser(!mPresenter.isFollowing());
+            invalidateOptionsMenu();
+            showSuccessToast(mPresenter.isFollowing() ?
+                    getString(R.string.followed) : getString(R.string.unfollowed));
+        } else if (item.getItemId() == R.id.action_bookmark) {
+            mPresenter.bookmark(!mPresenter.isBookmarked());
+            invalidateOptionsMenu();
+            showSuccessToast(mPresenter.isBookmarked() ?
+                    getString(R.string.bookmark_saved) : getString(R.string.bookmark_removed));
+        } else if (item.getItemId() == R.id.action_share) {
+            AppOpener.shareText(getActivity(), mPresenter.getUser().getHtmlUrl());
+        } else if (item.getItemId() == R.id.action_open_in_browser) {
+            AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getUser().getHtmlUrl());
+        } else if (item.getItemId() == R.id.action_copy_url) {
+            AppUtils.copyToClipboard(getActivity(), mPresenter.getUser().getHtmlUrl());
         }
         return super.onOptionsItemSelected(item);
     }

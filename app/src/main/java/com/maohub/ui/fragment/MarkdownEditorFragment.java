@@ -87,38 +87,27 @@ public class MarkdownEditorFragment extends BaseFragment
     }
 
     public void onViewClicked(View view) {
-        switch (view.getId()) {
-            case R.id.add_large_head:
-                addKeyWord("#");
-                break;
-            case R.id.add_medium_head:
-                addKeyWord("##");
-                break;
-            case R.id.add_small_head:
-                addKeyWord("###");
-                break;
-            case R.id.add_bold:
-                addKeyWord("****", 2);
-                break;
-            case R.id.add_italic:
-                addKeyWord("__", 1);
-                break;
-            case R.id.add_quote:
-                addKeyWord(">");
-                break;
-            case R.id.insert_code:
-                addKeyWord("``", 1);
-                break;
-            case R.id.add_link:
-                addKeyWord("[](url)", 1);
-                break;
-            case R.id.add_bulleted_list:
-                addKeyWord("-");
-                break;
-            case R.id.add_mention:
-                addKeyWord("@", 1);
-                afterTextChanged(markdownEdit.getText());
-                break;
+        if (view.getId() == R.id.add_large_head) {
+            addKeyWord("#");
+        } else if (view.getId() == R.id.add_medium_head) {
+            addKeyWord("##");
+        } else if (view.getId() == R.id.add_small_head) {
+            addKeyWord("###");
+        } else if (view.getId() == R.id.add_bold) {
+            addKeyWord("****", 2);
+        } else if (view.getId() == R.id.add_italic) {
+            addKeyWord("__", 1);
+        } else if (view.getId() == R.id.add_quote) {
+            addKeyWord(">");
+        } else if (view.getId() == R.id.insert_code) {
+            addKeyWord("``", 1);
+        } else if (view.getId() == R.id.add_link) {
+            addKeyWord("[](url)", 1);
+        } else if (view.getId() == R.id.add_bulleted_list) {
+            addKeyWord("-");
+        } else if (view.getId() == R.id.add_mention) {
+            addKeyWord("@", 1);
+            afterTextChanged(markdownEdit.getText());
         }
     }
 

@@ -247,41 +247,27 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             updateFilter(id);
             return;
         }
-        switch (id) {
-            case R.id.nav_profile:
-                ProfileActivity.show(getActivity(), AppData.INSTANCE.getLoggedUser().getLogin(),
-                        AppData.INSTANCE.getLoggedUser().getAvatarUrl());
-                break;
-            case R.id.nav_issues:
-                IssuesActivity.showForUser(getActivity());
-                break;
-            case R.id.nav_notifications:
-                NotificationsActivity.show(getActivity());
-                break;
-            case R.id.nav_trending:
-                TrendingActivity.show(getActivity());
-                break;
-            case R.id.nav_search:
-                SearchActivity.show(getActivity());
-                break;
-            case R.id.nav_settings:
-                SettingsActivity.show(getActivity(), SETTINGS_REQUEST_CODE);
-                break;
-            case R.id.nav_drafts:
-                DraftsActivity.show(getActivity());
-                break;
-            case R.id.nav_about:
-                AboutActivity.show(getActivity());
-                break;
-
-            case R.id.nav_logout:
-                logout();
-                break;
-            case R.id.nav_add_account:
-                showLoginPage();
-                break;
-            default:
-                break;
+        if (id == R.id.nav_profile) {
+            ProfileActivity.show(getActivity(), AppData.INSTANCE.getLoggedUser().getLogin(),
+                    AppData.INSTANCE.getLoggedUser().getAvatarUrl());
+        } else if (id == R.id.nav_issues) {
+            IssuesActivity.showForUser(getActivity());
+        } else if (id == R.id.nav_notifications) {
+            NotificationsActivity.show(getActivity());
+        } else if (id == R.id.nav_trending) {
+            TrendingActivity.show(getActivity());
+        } else if (id == R.id.nav_search) {
+            SearchActivity.show(getActivity());
+        } else if (id == R.id.nav_settings) {
+            SettingsActivity.show(getActivity(), SETTINGS_REQUEST_CODE);
+        } else if (id == R.id.nav_drafts) {
+            DraftsActivity.show(getActivity());
+        } else if (id == R.id.nav_about) {
+            AboutActivity.show(getActivity());
+        } else if (id == R.id.nav_logout) {
+            logout();
+        } else if (id == R.id.nav_add_account) {
+            showLoginPage();
         }
     }
 
@@ -328,33 +314,32 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
 
     @NonNull
     private Fragment getFragment(int itemId) {
-        switch (itemId) {
-            case R.id.nav_news:
-                return ActivityFragment.create(ActivityFragment.ActivityType.News,
-                        AppData.INSTANCE.getLoggedUser().getLogin());
-            case R.id.nav_public_news:
-                return ActivityFragment.create(ActivityFragment.ActivityType.PublicNews,
-                        AppData.INSTANCE.getLoggedUser().getLogin());
-            case R.id.nav_owned:
-                RepositoriesFragment ownedFragment = RepositoriesFragment.create(
-                        RepositoriesFragment.RepositoriesType.OWNED,
-                        AppData.INSTANCE.getLoggedUser().getLogin());
-                RepositoriesFilter.applySaved(ownedFragment, "MAIN_OWNED");
-                return ownedFragment;
-            case R.id.nav_starred:
-                RepositoriesFragment starredFragment = RepositoriesFragment.create(
-                        RepositoriesFragment.RepositoriesType.STARRED,
-                        AppData.INSTANCE.getLoggedUser().getLogin());
-                RepositoriesFilter.applySaved(starredFragment, "MAIN_STARRED");
-                return starredFragment;
-            case R.id.nav_bookmarks:
-                return BookmarksFragment.create();
-            case R.id.nav_collections:
-                return CollectionsFragment.create();
-            case R.id.nav_topics:
-                return TopicsFragment.create();
-        	case R.id.nav_home:
-                return HomeFragment.create();
+        if (itemId == R.id.nav_news) {
+            return ActivityFragment.create(ActivityFragment.ActivityType.News,
+                    AppData.INSTANCE.getLoggedUser().getLogin());
+        } else if (itemId == R.id.nav_public_news) {
+            return ActivityFragment.create(ActivityFragment.ActivityType.PublicNews,
+                    AppData.INSTANCE.getLoggedUser().getLogin());
+        } else if (itemId == R.id.nav_owned) {
+            RepositoriesFragment ownedFragment = RepositoriesFragment.create(
+                    RepositoriesFragment.RepositoriesType.OWNED,
+                    AppData.INSTANCE.getLoggedUser().getLogin());
+            RepositoriesFilter.applySaved(ownedFragment, "MAIN_OWNED");
+            return ownedFragment;
+        } else if (itemId == R.id.nav_starred) {
+            RepositoriesFragment starredFragment = RepositoriesFragment.create(
+                    RepositoriesFragment.RepositoriesType.STARRED,
+                    AppData.INSTANCE.getLoggedUser().getLogin());
+            RepositoriesFilter.applySaved(starredFragment, "MAIN_STARRED");
+            return starredFragment;
+        } else if (itemId == R.id.nav_bookmarks) {
+            return BookmarksFragment.create();
+        } else if (itemId == R.id.nav_collections) {
+            return CollectionsFragment.create();
+        } else if (itemId == R.id.nav_topics) {
+            return TopicsFragment.create();
+        } else if (itemId == R.id.nav_home) {
+            return HomeFragment.create();
         }
         return null;
     }
