@@ -94,13 +94,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
         buildSymbolBar();
         codeEdit.subscribeEvent(ContentChangeEvent.class, (e, u) -> codeEdit.post(this::updateUndoRedo));
-        }
-    }
-
-    private void updateCursorInfo() {
-        io.github.rosemoe.sora.text.Cursor c = codeEdit.getCursor();
-        cursorInfoView.setText((c.getLeftLine() + 1) + ":" + (c.getLeftColumn() + 1)
-                + " / " + codeEdit.getLineCount());
     }
 
     private void updateUndoRedo() {
