@@ -54,8 +54,16 @@ public class DataAutoAccess {
         }
     }
 
-    @SuppressWarnings("deprecation")
     public static void getData(Object target, Bundle bundle) {
+        if (target instanceof android.app.Activity) {
+            android.content.Intent intent = ((android.app.Activity) target).getIntent();
+            if (intent != null) readFrom(target, intent.getExtras());
+        }
+        readFrom(target, bundle);
+    }
+
+    @SuppressWarnings("deprecation")
+    private static void readFrom(Object target, Bundle bundle) {
         if (target == null || bundle == null) return;
         try {
             for (Field f : fields(target.getClass())) {
