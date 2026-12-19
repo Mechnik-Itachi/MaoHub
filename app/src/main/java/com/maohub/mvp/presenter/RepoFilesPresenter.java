@@ -249,6 +249,7 @@ public class RepoFilesPresenter extends BasePagerPresenter<IRepoFilesContract.Vi
                                     StringUtils.isBlank(dir) ? names.get(i) : dir + "/" + names.get(i),
                                     GitData.jsonString(rb, "sha")}))
                     .toList()
+                    .toObservable()
                     .flatMap(entries -> service.getBranchRef(owner, repoName, encBase)
                             .flatMap(r -> GitData.bodyOrError(r))
                             .map(rb -> GitData.jsonString(rb, "object", "sha"))
