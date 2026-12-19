@@ -4,7 +4,7 @@ import android.app.Activity;
 import android.content.Intent;
 import android.os.Bundle;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.R;
 import com.maohub.mvp.contract.base.IBaseContract;
 import com.maohub.ui.activity.base.SingleFragmentActivity;

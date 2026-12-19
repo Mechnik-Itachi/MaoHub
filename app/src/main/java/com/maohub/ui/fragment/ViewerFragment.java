@@ -16,7 +16,7 @@ import com.afollestad.materialdialogs.MaterialDialog;
 
 import io.github.rosemoe.sora.widget.CodeEditor;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.R;
 import com.maohub.dao.EditDraft;
 import com.maohub.inject.component.AppComponent;

@@ -4,7 +4,7 @@ package com.maohub.mvp.presenter;
 
 import androidx.annotation.NonNull;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.dao.DaoSession;
 import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;

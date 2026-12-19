@@ -1,6 +1,6 @@
 package com.maohub.mvp.presenter;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.AppConfig;
 import com.maohub.common.Event;
 import com.maohub.dao.BookMarkUser;

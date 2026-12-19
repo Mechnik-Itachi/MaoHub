@@ -6,7 +6,7 @@ import android.net.Uri;
 import android.content.ContentResolver;
 import androidx.annotation.NonNull;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.common.SizedMap;
 import com.maohub.dao.DaoSession;
 import com.maohub.dao.EditDraft;

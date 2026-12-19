@@ -129,8 +129,6 @@ dependencies {
 
 //    compile "com.android.support:multidex:${MULTIDEX_VERSION}"
 
-    implementation "com.thirtydegreesray:dataautoaccess:${DATAAUTOACCESS_VERSION}"
-    annotationProcessor "com.thirtydegreesray:dataautoaccess-compiler:${DATAAUTOACCESS_VERSION}"
 
 
     //数据库工具

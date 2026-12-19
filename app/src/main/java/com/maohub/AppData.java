@@ -4,7 +4,7 @@ package com.maohub;
 
 import androidx.annotation.Nullable;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.dao.AuthUser;
 import com.maohub.mvp.model.User;
 

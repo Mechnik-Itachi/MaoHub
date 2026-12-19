@@ -9,7 +9,7 @@ import androidx.annotation.NonNull;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.AppConfig;
 import com.maohub.R;
 import com.maohub.mvp.contract.base.IBaseContract;

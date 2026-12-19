@@ -11,7 +11,7 @@ import androidx.annotation.StringRes;
 import android.view.Menu;
 import android.view.MenuItem;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.R;
 import com.maohub.dao.DaoSession;
 import com.maohub.dao.EditDraft;

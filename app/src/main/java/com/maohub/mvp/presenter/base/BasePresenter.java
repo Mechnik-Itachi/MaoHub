@@ -12,7 +12,7 @@ import androidx.annotation.StringRes;
 import androidx.fragment.app.Fragment;
 
 import com.orhanobut.logger.Logger;
-import com.thirtydegreesray.dataautoaccess.DataAutoAccess;
+import com.maohub.util.DataAutoAccess;
 import com.maohub.AppConfig;
 import com.maohub.AppData;
 import com.maohub.R;

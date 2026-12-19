@@ -4,7 +4,7 @@ package com.maohub.mvp.presenter;
 
 import android.os.Handler;
 
-import com.thirtydegreesray.dataautoaccess.annotation.AutoAccess;
+import com.maohub.util.AutoAccess;
 import com.maohub.AppData;
 import com.maohub.dao.Bookmark;
 import com.maohub.dao.BookmarkDao;
