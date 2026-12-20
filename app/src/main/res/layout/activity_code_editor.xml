@@ -44,6 +44,15 @@
             android:hint="Replacement" android:singleLine="true"/>
     </LinearLayout>
 
+        <TextView
+            android:id="@+id/position_display"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center"
+            android:paddingTop="6dp"
+            android:paddingBottom="6dp"
+            android:textSize="14sp"/>
+
         <io.github.rosemoe.sora.widget.CodeEditor
             android:id="@+id/code_edit"
             android:layout_width="match_parent"
@@ -67,13 +76,4 @@
                 android:orientation="horizontal"/>
         </HorizontalScrollView>
 
-        <TextView
-            android:id="@+id/position_display"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:gravity="center"
-            android:paddingTop="6dp"
-            android:paddingBottom="6dp"
-            android:textSize="14sp"/>
-            
 </LinearLayout>
