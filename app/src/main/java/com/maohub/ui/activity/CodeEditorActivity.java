@@ -341,6 +341,8 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         menu.findItem(R.id.ce_completion_anim).setChecked(true);
         menu.findItem(R.id.ce_soft_kbd).setChecked(codeEdit.isSoftKeyboardEnabled());
         menu.findItem(R.id.ce_hide_kbd_hard).setChecked(codeEdit.isDisableSoftKbdIfHardKbdAvailable());
+        menu.findItem(R.id.ce_whitespace).setChecked(
+            (codeEdit.getNonPrintablePaintingFlags() & CodeEditor.FLAG_DRAW_WHITESPACE_LEADING) != 0);
         updateUndoRedo();
         return true;
     }
@@ -413,6 +415,14 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         if (id == R.id.ce_hide_kbd_hard) {
             codeEdit.setDisableSoftKbdIfHardKbdAvailable(!codeEdit.isDisableSoftKbdIfHardKbdAvailable());
             item.setChecked(codeEdit.isDisableSoftKbdIfHardKbdAvailable());
+            return true;
+        }
+        if (id == R.id.ce_whitespace) {
+            item.setChecked(!item.isChecked());
+            int flags = codeEdit.getNonPrintablePaintingFlags();
+            codeEdit.setNonPrintablePaintingFlags(item.isChecked()
+                    ? flags | CodeEditor.FLAG_DRAW_WHITESPACE_LEADING
+                    : flags & ~CodeEditor.FLAG_DRAW_WHITESPACE_LEADING);
             return true;
         }
         if (id == R.id.ce_switch_language) { chooseLanguage(); return true; }
