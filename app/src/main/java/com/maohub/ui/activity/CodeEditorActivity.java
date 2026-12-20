@@ -69,7 +69,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     private String initialText = "";
     private MenuItem undoItem;
     private MenuItem redoItem;
-    private android.widget.PopupMenu searchMenu;
+    private androidx.appcompat.widget.PopupMenu searchMenu;
     private io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions searchOptions =
         new io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions(false, false);
 
@@ -106,7 +106,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
             public void afterTextChanged(android.text.Editable s) { commitSearch(); }
         });
-        searchMenu = new android.widget.PopupMenu(this, findViewById(R.id.search_options));
+        searchMenu = new androidx.appcompat.widget.PopupMenu(this, findViewById(R.id.search_options));
         searchMenu.inflate(R.menu.menu_search_options);
         searchMenu.setOnMenuItemClickListener(mi -> {
             mi.setChecked(!mi.isChecked());
@@ -185,6 +185,16 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         symbolBar.addSymbols(SYMBOLS, SYMBOL_INSERT_TEXT);
         symbolBar.setTextColor(fg);
         symbolBar.forEachButton(b -> b.setTypeface(codeEdit.getTypefaceText()));
+            findViewById(R.id.search_panel).setBackgroundColor(bg);
+        for (int id : new int[]{R.id.search_editor, R.id.replace_editor}) {
+            android.widget.EditText et = findViewById(id);
+            et.setTextColor(fg);
+            et.setHintTextColor(scheme.getColor(EditorColorScheme.LINE_NUMBER));
+        }
+        for (int id : new int[]{R.id.btn_goto_prev, R.id.btn_goto_next, R.id.btn_replace,
+                R.id.btn_replace_all, R.id.search_options}) {
+            ((android.widget.Button) findViewById(id)).setTextColor(fg);
+        }
     }
 
     private static final String[] SYMBOLS = {"->", "{", "}", "(", ")", ",", ".", ";", "\"", "?",
@@ -197,6 +207,15 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         getMenuInflater().inflate(R.menu.menu_code_editor, menu);
         undoItem = menu.findItem(R.id.action_undo);
         redoItem = menu.findItem(R.id.action_redo);
+        menu.findItem(R.id.ce_wordwrap).setChecked(codeEdit.isWordwrap());
+        menu.findItem(R.id.ce_line_number).setChecked(codeEdit.isLineNumberEnabled());
+        menu.findItem(R.id.ce_pin_line_number).setChecked(codeEdit.isLineNumberPinned());
+        menu.findItem(R.id.ce_magnifier).setChecked(
+                codeEdit.getComponent(io.github.rosemoe.sora.widget.component.Magnifier.class).isEnabled());
+        menu.findItem(R.id.ce_icu).setChecked(codeEdit.getProps().useICULibToSelectWords);
+        menu.findItem(R.id.ce_completion_anim).setChecked(true);
+        menu.findItem(R.id.ce_soft_kbd).setChecked(codeEdit.isSoftKeyboardEnabled());
+        menu.findItem(R.id.ce_hide_kbd_hard).setChecked(codeEdit.isDisableSoftKbdIfHardKbdAvailable());
         updateUndoRedo();
         return true;
     }
@@ -207,7 +226,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             codeEdit.getSearcher().stopSearch();
             codeEdit.beginSearchMode();
             return true;
-    }
+        }
         if (item.getItemId() == R.id.action_search_panel) {
             android.view.View panel = findViewById(R.id.search_panel);
             boolean show = panel.getVisibility() != android.view.View.VISIBLE;
@@ -217,7 +236,60 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             panel.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
             item.setChecked(show);
             return true;
-    }
+        }
+        int id = item.getItemId();
+        if (id == R.id.ce_goto_end) {
+            int last = codeEdit.getText().getLineCount() - 1;
+            codeEdit.setSelection(last, codeEdit.getText().getColumnCount(last));
+            return true;
+        }
+        if (id == R.id.ce_move_up) { codeEdit.moveSelection(io.github.rosemoe.sora.widget.SelectionMovement.UP); return true; }
+        if (id == R.id.ce_move_down) { codeEdit.moveSelection(io.github.rosemoe.sora.widget.SelectionMovement.DOWN); return true; }
+        if (id == R.id.ce_move_left) { codeEdit.moveSelection(io.github.rosemoe.sora.widget.SelectionMovement.LEFT); return true; }
+        if (id == R.id.ce_move_right) { codeEdit.moveSelection(io.github.rosemoe.sora.widget.SelectionMovement.RIGHT); return true; }
+        if (id == R.id.ce_home) { codeEdit.moveSelection(io.github.rosemoe.sora.widget.SelectionMovement.LINE_START); return true; }
+        if (id == R.id.ce_end) { codeEdit.moveSelection(io.github.rosemoe.sora.widget.SelectionMovement.LINE_END); return true; }
+        if (id == R.id.ce_wordwrap) {
+            item.setChecked(!item.isChecked());
+            codeEdit.setWordwrap(item.isChecked());
+            return true;
+        }
+        if (id == R.id.ce_line_number) {
+            codeEdit.setLineNumberEnabled(!codeEdit.isLineNumberEnabled());
+            item.setChecked(codeEdit.isLineNumberEnabled());
+            return true;
+        }
+        if (id == R.id.ce_pin_line_number) {
+            codeEdit.setPinLineNumber(!codeEdit.isLineNumberPinned());
+            item.setChecked(codeEdit.isLineNumberPinned());
+            return true;
+        }
+        if (id == R.id.ce_magnifier) {
+            item.setChecked(!item.isChecked());
+            codeEdit.getComponent(io.github.rosemoe.sora.widget.component.Magnifier.class).setEnabled(item.isChecked());
+            return true;
+        }
+        if (id == R.id.ce_icu) {
+            item.setChecked(!item.isChecked());
+            codeEdit.getProps().useICULibToSelectWords = item.isChecked();
+            return true;
+        }
+        if (id == R.id.ce_completion_anim) {
+            item.setChecked(!item.isChecked());
+            codeEdit.getComponent(io.github.rosemoe.sora.widget.component.EditorAutoCompletion.class)
+                    .setEnabledAnimation(item.isChecked());
+            return true;
+        }
+        if (id == R.id.ce_soft_kbd) {
+            codeEdit.setSoftKeyboardEnabled(!codeEdit.isSoftKeyboardEnabled());
+            item.setChecked(codeEdit.isSoftKeyboardEnabled());
+            return true;
+        }
+        if (id == R.id.ce_hide_kbd_hard) {
+            codeEdit.setDisableSoftKbdIfHardKbdAvailable(!codeEdit.isDisableSoftKbdIfHardKbdAvailable());
+            item.setChecked(codeEdit.isDisableSoftKbdIfHardKbdAvailable());
+            return true;
+        }
         if (item.getItemId() == R.id.action_commit) {
             Intent data = new Intent();
             data.putExtra("text", codeEdit.getText().toString());
