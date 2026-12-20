@@ -21,13 +21,8 @@
         android:icon="@drawable/ic_done_title"
         app:showAsAction="ifRoom"/>
 
-    <item android:id="@+id/search_text" android:title="Search Text">
-        <menu>
-            <item android:id="@+id/action_search" android:title="Action Mode"/>
-            <item android:id="@+id/action_search_panel" android:title="Search Panel"
-                android:checkable="true"/>
-        </menu>
-    </item>
+       <item android:id="@+id/action_search_panel" android:title="@string/search"
+        android:icon="@drawable/ic_search_title" app:showAsAction="ifRoom"/>
 
     <item android:title="Cursor Actions">
         <menu>
