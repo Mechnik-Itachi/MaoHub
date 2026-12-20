@@ -12,11 +12,13 @@ import com.maohub.dao.DaoSession;
 import com.maohub.dao.EditDraft;
 import com.maohub.http.RepoService;
 import com.maohub.http.core.HttpObserver;
+import com.maohub.http.core.HttpProgressSubscriber;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.http.model.ContentsRequestModel;
 import com.maohub.http.model.PullRequestRequestModel;
 import com.maohub.http.model.RefRequestModel;
 import com.maohub.mvp.contract.IViewerContract;
+import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.CommitFile;
 import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.Repository;
@@ -150,6 +152,84 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
 
     public String getExtension(){
         return GitHubHelper.getExtension(fileModel.getUrl());
+    }
+
+    private java.util.ArrayList<Branch> branchList;
+
+    public String getCurrentRef() {
+        return fileModel == null ? null : Uri.parse(fileModel.getUrl()).getQueryParameter("ref");
+    }
+
+    public void loadBranches() {
+        if (branchList != null) {
+            mView.showBranches(branchList, getCurrentRef());
+            return;
+        }
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final java.util.ArrayList<Branch> all = new java.util.ArrayList<>();
+        HttpProgressSubscriber<java.util.ArrayList<Branch>> subscriber = new HttpProgressSubscriber<>(
+                mView.getProgressDialog(getLoadTip()),
+                new HttpObserver<java.util.ArrayList<Branch>>() {
+                    @Override
+                    public void onError(Throwable error) {
+                        mView.showErrorToast(getErrorTip(error));
+                    }
+
+                    @Override
+                    public void onSuccess(HttpResponse<java.util.ArrayList<Branch>> response) {
+                        for (Branch b : response.body()) b.setBranch(false);
+                        all.addAll(response.body());
+                        branchList = all;
+                        mView.showBranches(branchList, getCurrentRef());
+                    }
+                });
+        Observable<Response<java.util.ArrayList<Branch>>> observable =
+                getRepoService().getBranches(owner, repo).flatMap(r -> {
+                    all.addAll(r.body());
+                    return getRepoService().getTags(owner, repo);
+                });
+        generalRxHttpExecute(observable, subscriber);
+    }
+
+    public void switchRef(final String ref) {
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final String path = Uri.encode(fileModel.getPath(), "/");
+        HttpObserver<ResponseBody> observer = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                try {
+                    JSONObject json = new JSONObject(response.body().string());
+                    fileModel.setSha(json.getString("sha"));
+                    fileModel.setUrl(json.getString("url"));
+                    fileModel.setHtmlUrl(json.getString("html_url"));
+                    fileModel.setDownloadUrl(json.isNull("download_url") ? null : json.getString("download_url"));
+                    editBaseSha = null;
+                } catch (Exception e) {
+                    mView.hideLoading();
+                    mView.showErrorToast(String.valueOf(e.getMessage()));
+                    return;
+                }
+                mView.onRefSwitched(ref);
+                load(true);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().getContentInfo(owner, repo, path, ref);
+            }
+        }, observer, false);
+        mView.showLoading();
     }
 
     public FileModel getFileModel() {
