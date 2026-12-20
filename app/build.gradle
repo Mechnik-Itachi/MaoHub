@@ -103,7 +103,7 @@ repositories {
     mavenCentral()
     maven { url "https://jitpack.io" }
     maven {
-        url "https://raw.githubusercontent.com/<mechnik-itachi>/sora-editor-MH/maven/"
+        url "https://raw.githubusercontent.com/mechnik-itachi/sora-editor-MH/maven/"
         content { includeGroup "io.github.rosemoe" }
     }
     flatDir {
