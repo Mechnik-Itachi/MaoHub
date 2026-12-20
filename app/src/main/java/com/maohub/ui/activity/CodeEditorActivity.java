@@ -69,6 +69,10 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     private String initialText = "";
     private MenuItem undoItem;
     private MenuItem redoItem;
+    private android.widget.PopupMenu searchMenu;
+    private io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions searchOptions =
+        new io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions(false, false);
+
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
@@ -93,12 +97,75 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
         buildSymbolBar();
+        codeEdit.getSearcher().setReplaceOptions(
+        new io.github.rosemoe.sora.widget.EditorSearcher.ReplaceOptions(true));
+        android.widget.EditText searchEditor = findViewById(R.id.search_editor);
+        android.widget.EditText replaceEditor = findViewById(R.id.replace_editor);
+        searchEditor.addTextChangedListener(new android.text.TextWatcher() {
+            public void beforeTextChanged(CharSequence s, int a, int b, int c) {}
+            public void onTextChanged(CharSequence s, int a, int b, int c) {}
+            public void afterTextChanged(android.text.Editable s) { commitSearch(); }
+        });
+        searchMenu = new android.widget.PopupMenu(this, findViewById(R.id.search_options));
+        searchMenu.inflate(R.menu.menu_search_options);
+        searchMenu.setOnMenuItemClickListener(mi -> {
+            mi.setChecked(!mi.isChecked());
+            if (mi.isChecked()) {
+                if (mi.getItemId() == R.id.search_option_regex)
+                    searchMenu.getMenu().findItem(R.id.search_option_whole_word).setChecked(false);
+                else if (mi.getItemId() == R.id.search_option_whole_word)
+                    searchMenu.getMenu().findItem(R.id.search_option_regex).setChecked(false);
+            }
+            computeSearchOptions();
+            commitSearch();
+            return true;
+        });
+        findViewById(R.id.search_options).setOnClickListener(v -> searchMenu.show());
+        findViewById(R.id.btn_goto_prev).setOnClickListener(v -> codeEdit.getSearcher().gotoPrevious());
+        findViewById(R.id.btn_goto_next).setOnClickListener(v -> codeEdit.getSearcher().gotoNext());
+        findViewById(R.id.btn_replace).setOnClickListener(v ->
+                codeEdit.getSearcher().replaceCurrentMatch(replaceEditor.getText().toString()));
+        findViewById(R.id.btn_replace_all).setOnClickListener(v ->
+                codeEdit.getSearcher().replaceAll(replaceEditor.getText().toString()));
+        codeEdit.subscribeEvent(io.github.rosemoe.sora.event.PublishSearchResultEvent.class,
+                (e, u) -> codeEdit.post(this::updateSearchInfo));
+        computeSearchOptions();
         codeEdit.subscribeEvent(ContentChangeEvent.class, (e, u) -> codeEdit.post(this::updateUndoRedo));
     }
 
     private void updateUndoRedo() {
         setItemEnabled(undoItem, codeEdit.canUndo());
         setItemEnabled(redoItem, codeEdit.canRedo());
+    }
+
+    private void computeSearchOptions() {
+        boolean ci = !searchMenu.getMenu().findItem(R.id.search_option_match_case).isChecked();
+        int type = io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions.TYPE_NORMAL;
+        if (searchMenu.getMenu().findItem(R.id.search_option_regex).isChecked())
+            type = io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions.TYPE_REGULAR_EXPRESSION;
+        if (searchMenu.getMenu().findItem(R.id.search_option_whole_word).isChecked())
+            type = io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions.TYPE_WHOLE_WORD;
+        searchOptions = new io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions(
+                type, ci, io.github.rosemoe.sora.util.regex.RegexBackrefGrammar.DEFAULT);
+    }
+
+    private void commitSearch() {
+        CharSequence q = ((android.widget.EditText) findViewById(R.id.search_editor)).getText();
+        if (q.length() > 0) {
+            try {
+                codeEdit.getSearcher().search(q.toString(), searchOptions);
+            } catch (java.util.regex.PatternSyntaxException ignored) {}
+        } else {
+            codeEdit.getSearcher().stopSearch();
+        }
+    }
+
+    private void updateSearchInfo() {
+        io.github.rosemoe.sora.widget.EditorSearcher s = codeEdit.getSearcher();
+        if (!s.hasQuery()) { setToolbarTitle(""); return; }
+        int idx = s.getCurrentMatchedPositionIndex(), count = s.getMatchedPositionCount();
+        String m = count == 0 ? "no match" : count == 1 ? "1 match" : count + " matches";
+        setToolbarTitle(idx == -1 ? "(" + m + ")" : "(" + (idx + 1) + " of " + m + ")");
     }
 
     private void setItemEnabled(MenuItem item, boolean enabled) {
@@ -136,6 +203,21 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
 
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
+        if (item.getItemId() == R.id.action_search) {
+            codeEdit.getSearcher().stopSearch();
+            codeEdit.beginSearchMode();
+            return true;
+    }
+    if (item.getItemId() == R.id.action_search_panel) {
+        android.view.View panel = findViewById(R.id.search_panel);
+        boolean show = panel.getVisibility() != android.view.View.VISIBLE;
+        ((android.widget.EditText) findViewById(R.id.search_editor)).setText("");
+        ((android.widget.EditText) findViewById(R.id.replace_editor)).setText("");
+        codeEdit.getSearcher().stopSearch();
+        panel.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
+        item.setChecked(show);
+        return true;
+    }
         if (item.getItemId() == R.id.action_commit) {
             Intent data = new Intent();
             data.putExtra("text", codeEdit.getText().toString());
