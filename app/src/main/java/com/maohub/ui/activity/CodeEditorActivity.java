@@ -208,15 +208,15 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             codeEdit.beginSearchMode();
             return true;
     }
-    if (item.getItemId() == R.id.action_search_panel) {
-        android.view.View panel = findViewById(R.id.search_panel);
-        boolean show = panel.getVisibility() != android.view.View.VISIBLE;
-        ((android.widget.EditText) findViewById(R.id.search_editor)).setText("");
-        ((android.widget.EditText) findViewById(R.id.replace_editor)).setText("");
-        codeEdit.getSearcher().stopSearch();
-        panel.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
-        item.setChecked(show);
-        return true;
+        if (item.getItemId() == R.id.action_search_panel) {
+            android.view.View panel = findViewById(R.id.search_panel);
+            boolean show = panel.getVisibility() != android.view.View.VISIBLE;
+            ((android.widget.EditText) findViewById(R.id.search_editor)).setText("");
+            ((android.widget.EditText) findViewById(R.id.replace_editor)).setText("");
+            codeEdit.getSearcher().stopSearch();
+            panel.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
+            item.setChecked(show);
+            return true;
     }
         if (item.getItemId() == R.id.action_commit) {
             Intent data = new Intent();
