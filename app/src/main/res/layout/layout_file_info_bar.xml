@@ -41,8 +41,7 @@
             android:maxWidth="120dp"
             android:singleLine="true"
             android:ellipsize="end"
-            android:textColor="?attr/colorAccent"
-            android:textSize="12sp"/>
+            android:textSize="13sp"/>
     </LinearLayout>
 
     <TextView
