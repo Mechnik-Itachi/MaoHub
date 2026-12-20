@@ -106,7 +106,11 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             public void onTextChanged(CharSequence s, int a, int b, int c) {}
             public void afterTextChanged(android.text.Editable s) { commitSearch(); }
         });
-        searchMenu = new androidx.appcompat.widget.PopupMenu(this, findViewById(R.id.search_options));
+        android.util.TypedValue tv = new android.util.TypedValue();
+        getTheme().resolveAttribute(R.attr.popup_theme, tv, true);
+        searchMenu = new androidx.appcompat.widget.PopupMenu(
+            new android.view.ContextThemeWrapper(this, tv.resourceId),
+            findViewById(R.id.search_options));
         searchMenu.inflate(R.menu.menu_search_options);
         searchMenu.setOnMenuItemClickListener(mi -> {
             mi.setChecked(!mi.isChecked());
