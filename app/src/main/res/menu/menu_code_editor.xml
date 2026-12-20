@@ -54,6 +54,12 @@
         </menu>
     </item>
 
+    <item android:id="@+id/ce_switch_language" android:title="Switch Language"/>
+    
+    <item android:id="@+id/ce_switch_colors" android:title="Switch Color Scheme"/>
+    
+    <item android:id="@+id/ce_switch_typeface" android:title="Switch Typeface"/>
+
     <item
         android:id="@+id/action_changes"
         android:title="@string/changes"
