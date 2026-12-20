@@ -7,6 +7,43 @@
 
     <include layout="@layout/layout_appbar"/>
 
+    <LinearLayout
+        android:id="@+id/search_panel"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:visibility="gone">
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btn_goto_prev" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="Prev"/>
+            <Button android:id="@+id/btn_goto_next" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="Next"/>
+            <Button android:id="@+id/btn_replace" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="Rep"/>
+            <Button android:id="@+id/btn_replace_all" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="1" android:text="All"/>
+            <Button android:id="@+id/search_options" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="wrap_content"
+                android:layout_weight="0.5" android:minWidth="0dp" android:text="⋮"/>
+        </LinearLayout>
+
+        <EditText android:id="@+id/search_editor"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="Text to search" android:singleLine="true"/>
+        <EditText android:id="@+id/replace_editor"
+            android:layout_width="match_parent" android:layout_height="wrap_content"
+            android:hint="Replacement" android:singleLine="true"/>
+    </LinearLayout>
+
         <io.github.rosemoe.sora.widget.CodeEditor
             android:id="@+id/code_edit"
             android:layout_width="match_parent"
