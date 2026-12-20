@@ -1,4 +1,4 @@
-package com.maohub.ui.activity;
+,package com.maohub.ui.activity;
 
 import com.maohub.databinding.ActivityCodeEditorBinding;
 
@@ -453,10 +453,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             data.putExtra("text", codeEdit.getText().toString());
             setResult(RESULT_OK, data);
             finish();
-            return true;
-        }
-        if (item.getItemId() == R.id.action_changes) {
-            showChanges();
             return true;
         }
         if (item.getItemId() == R.id.action_undo) {
