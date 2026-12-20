@@ -322,6 +322,7 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
             @Override
             public void onError(Throwable error) {
                 mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
                 mView.onCommitResult(false, text);
             }
 
