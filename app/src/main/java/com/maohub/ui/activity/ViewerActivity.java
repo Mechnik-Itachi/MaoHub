@@ -117,15 +117,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
-        String title;
-        if(ViewerType.RepoFile.equals(viewerType)){
-            title = fileModel.getName();
-        } else if(ViewerType.DiffFile.equals(viewerType)){
-            title = commitFile.getShortFileName();
-        } else {
-            title = this.title;
-        }
-        setToolbarTitle(title);
+        setToolbarTitle("");
     }
 
     @Override
@@ -198,5 +190,11 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode != RESULT_OK || requestCode != EDIT_FILE_REQUEST_CODE) return;
         getFragment().onFileEdited(data.getStringExtra("text"));
+    }
+    
+    public String getViewerTitle() {
+        if (ViewerType.RepoFile.equals(viewerType)) return fileModel.getName();
+        if (ViewerType.DiffFile.equals(viewerType)) return commitFile.getShortFileName();
+        return title;
     }
 }
