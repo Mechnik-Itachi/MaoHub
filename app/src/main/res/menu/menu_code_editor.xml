@@ -29,6 +29,31 @@
         </menu>
     </item>
 
+    <item android:title="Cursor Actions">
+        <menu>
+            <item android:id="@+id/ce_goto_end" android:title="Go to End"/>
+            <item android:id="@+id/ce_move_up" android:title="Move Up"/>
+            <item android:id="@+id/ce_move_down" android:title="Move Down"/>
+            <item android:id="@+id/ce_move_left" android:title="Move Left"/>
+            <item android:id="@+id/ce_move_right" android:title="Move Right"/>
+            <item android:id="@+id/ce_home" android:title="Home"/>
+            <item android:id="@+id/ce_end" android:title="End"/>
+        </menu>
+    </item>
+    
+    <item android:title="Feature Switches">
+        <menu>
+            <item android:id="@+id/ce_wordwrap" android:checkable="true" android:title="Wordwrap"/>
+            <item android:id="@+id/ce_line_number" android:checkable="true" android:title="Line number visibility"/>
+            <item android:id="@+id/ce_pin_line_number" android:checkable="true" android:title="Pin line number"/>
+            <item android:id="@+id/ce_magnifier" android:checkable="true" android:title="Magnifier"/>
+            <item android:id="@+id/ce_icu" android:checkable="true" android:title="Use ICU library"/>
+            <item android:id="@+id/ce_completion_anim" android:checkable="true" android:title="Completion window animation"/>
+            <item android:id="@+id/ce_soft_kbd" android:checkable="true" android:title="Enable soft keyboard"/>
+            <item android:id="@+id/ce_hide_kbd_hard" android:checkable="true" android:title="Hide soft keyboard if hardware keyboard available"/>
+        </menu>
+    </item>
+
     <item
         android:id="@+id/action_changes"
         android:title="@string/changes"
