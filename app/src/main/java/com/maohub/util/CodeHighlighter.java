@@ -68,9 +68,7 @@ public final class CodeHighlighter {
         editor.setTypefaceText(font);
         editor.getProps().stickyScroll = true;
         editor.setLineSpacing(2f, 1.1f);
-        editor.setNonPrintablePaintingFlags(CodeEditor.FLAG_DRAW_WHITESPACE_LEADING
-                | CodeEditor.FLAG_DRAW_LINE_SEPARATOR
-                | CodeEditor.FLAG_DRAW_WHITESPACE_IN_SELECTION
+        editor.setNonPrintablePaintingFlags(CodeEditor.FLAG_DRAW_LINE_SEPARATOR
                 | CodeEditor.FLAG_DRAW_SOFT_WRAP);
         editor.getComponent(EditorAutoCompletion.class).setEnabledAnimation(true);
         if (HANDLED.add(editor)) new EditorSpanInteractionHandler(editor);
