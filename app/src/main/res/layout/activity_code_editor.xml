@@ -8,6 +8,40 @@
     <include layout="@layout/layout_appbar"/>
 
     <LinearLayout
+        android:id="@+id/file_info_bar"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:gravity="center_vertical"
+        android:orientation="horizontal"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:paddingTop="4dp"
+        android:paddingBottom="4dp">
+        <TextView
+            android:id="@+id/file_name"
+            android:layout_width="0dp"
+            android:layout_height="wrap_content"
+            android:layout_weight="1"
+            android:singleLine="true"
+            android:ellipsize="start"
+            android:textSize="13sp"/>
+        <TextView
+            android:id="@+id/position_display"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:layout_marginStart="12dp"
+            android:textSize="13sp"/>
+        <ImageView
+            android:id="@+id/edit_marker"
+            android:layout_width="18dp"
+            android:layout_height="18dp"
+            android:layout_marginStart="8dp"
+            android:contentDescription="@string/changes"
+            android:src="@drawable/ic_edit_marker"
+            android:visibility="gone"/>
+    </LinearLayout>
+
+    <LinearLayout
         android:id="@+id/search_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
