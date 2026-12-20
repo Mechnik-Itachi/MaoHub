@@ -128,14 +128,55 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         findViewById(R.id.btn_replace_all).setOnClickListener(v ->
                 codeEdit.getSearcher().replaceAll(replaceEditor.getText().toString()));
         codeEdit.subscribeEvent(io.github.rosemoe.sora.event.PublishSearchResultEvent.class,
-                (e, u) -> codeEdit.post(this::updateSearchInfo));
+                (e, u) -> codeEdit.post(this::updatePositionText));
+        codeEdit.subscribeEvent(io.github.rosemoe.sora.event.SelectionChangeEvent.class,
+                (e, u) -> codeEdit.post(this::updatePositionText));
+        updatePositionText();
         computeSearchOptions();
-        codeEdit.subscribeEvent(ContentChangeEvent.class, (e, u) -> codeEdit.post(this::updateUndoRedo));
+        codeEdit.subscribeEvent(ContentChangeEvent.class, (e, u) -> codeEdit.post(() -> {
+            updateUndoRedo();
+            updatePositionText();
+        }));
     }
 
     private void updateUndoRedo() {
         setItemEnabled(undoItem, codeEdit.canUndo());
         setItemEnabled(redoItem, codeEdit.canRedo());
+    }
+
+    private void updatePositionText() {
+        io.github.rosemoe.sora.text.Cursor cursor = codeEdit.getCursor();
+        StringBuilder sb = new StringBuilder();
+        sb.append(cursor.getLeftLine() + 1).append(':').append(cursor.getLeftColumn())
+                .append(';').append(cursor.getLeft()).append(' ');
+        if (cursor.isSelected()) {
+            sb.append('(').append(cursor.getRight() - cursor.getLeft()).append(" chars)");
+        } else {
+            io.github.rosemoe.sora.text.Content content = codeEdit.getText();
+            int line = cursor.getLeftLine();
+            int col = cursor.getLeftColumn();
+            if (content.getColumnCount(line) == col) {
+                io.github.rosemoe.sora.text.LineSeparator ls = content.getLine(line).getLineSeparator();
+                sb.append("(<").append(ls == io.github.rosemoe.sora.text.LineSeparator.NONE ? "EOF" : ls.name()).append(">)");
+            } else {
+                String ch = new String(Character.toChars(Character.codePointAt(content.getLine(line), col)));
+                switch (ch) {
+                    case "\n": ch = "\\n"; break;
+                    case "\t": ch = "\\t"; break;
+                    case "\r": ch = "\\r"; break;
+                    case " ": ch = "<ws>"; break;
+                    default: break;
+                }
+                sb.append('(').append(ch).append(')');
+            }
+        }
+        io.github.rosemoe.sora.widget.EditorSearcher s = codeEdit.getSearcher();
+        if (s.hasQuery()) {
+            int idx = s.getCurrentMatchedPositionIndex(), count = s.getMatchedPositionCount();
+            String m = count == 0 ? "no match" : count == 1 ? "1 match" : count + " matches";
+            sb.append(idx == -1 ? "(" + m + ")" : "(" + (idx + 1) + " of " + m + ")");
+        }
+        ((android.widget.TextView) findViewById(R.id.position_display)).setText(sb);
     }
 
     private void computeSearchOptions() {
@@ -158,14 +199,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         } else {
             codeEdit.getSearcher().stopSearch();
         }
-    }
-
-    private void updateSearchInfo() {
-        io.github.rosemoe.sora.widget.EditorSearcher s = codeEdit.getSearcher();
-        if (!s.hasQuery()) { setToolbarTitle(""); return; }
-        int idx = s.getCurrentMatchedPositionIndex(), count = s.getMatchedPositionCount();
-        String m = count == 0 ? "no match" : count == 1 ? "1 match" : count + " matches";
-        setToolbarTitle(idx == -1 ? "(" + m + ")" : "(" + (idx + 1) + " of " + m + ")");
     }
 
     private void setItemEnabled(MenuItem item, boolean enabled) {
@@ -195,6 +228,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                 R.id.btn_replace_all, R.id.search_options}) {
             ((android.widget.Button) findViewById(id)).setTextColor(fg);
         }
+                ((android.widget.TextView) findViewById(R.id.position_display)).setTextColor(fg);
     }
 
     private static final String[] SYMBOLS = {"->", "{", "}", "(", ")", ",", ".", ";", "\"", "?",
