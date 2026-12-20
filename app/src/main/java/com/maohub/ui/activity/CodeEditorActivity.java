@@ -99,6 +99,12 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         buildSymbolBar();
         String path = draftPath == null ? "" : draftPath;
         ((android.widget.TextView) findViewById(R.id.file_name)).setText(path.substring(path.lastIndexOf('/') + 1));
+        android.widget.TextView branchName = findViewById(R.id.branch_name);
+        if (draftBranch == null || draftBranch.isEmpty()) {
+            findViewById(R.id.branch_chip).setVisibility(android.view.View.GONE);
+        } else {
+            branchName.setText(draftBranch);
+        }
         findViewById(R.id.edit_marker).setOnClickListener(v -> showChanges());
         codeEdit.getSearcher().setReplaceOptions(
         new io.github.rosemoe.sora.widget.EditorSearcher.ReplaceOptions(true));
