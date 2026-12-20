@@ -1,10 +1,7 @@
 package com.maohub.util;
 
 import android.content.Context;
-
-import java.util.HashMap;
-import java.util.Locale;
-import java.util.Map;
+import android.graphics.Typeface;
 
 import io.github.rosemoe.sora.langs.textmate.TextMateColorScheme;
 import io.github.rosemoe.sora.langs.textmate.TextMateLanguage;
@@ -14,7 +11,13 @@ import io.github.rosemoe.sora.langs.textmate.registry.ThemeRegistry;
 import io.github.rosemoe.sora.langs.textmate.registry.model.ThemeModel;
 import io.github.rosemoe.sora.langs.textmate.registry.provider.AssetsFileResolver;
 import io.github.rosemoe.sora.widget.CodeEditor;
+import io.github.rosemoe.sora.widget.component.EditorAutoCompletion;
+import io.github.rosemoe.sora.widget.ext.EditorSpanInteractionHandler;
 import org.eclipse.tm4e.core.registry.IThemeSource;
+
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 public final class CodeHighlighter {
 
@@ -22,6 +25,9 @@ public final class CodeHighlighter {
     private static final String THEME_LIGHT = "quietlight";
     private static final Map<String, String> SCOPES = new HashMap<>();
     private static boolean inited = false;
+    private static Typeface font;
+    private static final java.util.Set<CodeEditor> HANDLED =
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     static {
         put("source.java", "java");
@@ -52,12 +58,22 @@ public final class CodeHighlighter {
     private CodeHighlighter() {}
 
     private static void applyStyle(CodeEditor editor) {
-        editor.setLineSpacing(0f, PrefUtils.getCodeLineSpacing());
-        editor.setTextLetterSpacing(PrefUtils.getCodeLetterSpacing());
-        android.graphics.Typeface tf = PrefUtils.isCodeMonospace()
-                ? android.graphics.Typeface.MONOSPACE : android.graphics.Typeface.DEFAULT;
-        editor.setTypefaceText(tf);
-        editor.setTypefaceLineNumber(tf);
+        if (font == null) {
+            try {
+                font = Typeface.createFromAsset(editor.getContext().getAssets(), "JetBrainsMono-Regular.ttf");
+            } catch (RuntimeException e) {
+                font = Typeface.MONOSPACE;
+            }
+        }
+        editor.setTypefaceText(font);
+        editor.getProps().stickyScroll = true;
+        editor.setLineSpacing(2f, 1.1f);
+        editor.setNonPrintablePaintingFlags(CodeEditor.FLAG_DRAW_WHITESPACE_LEADING
+                | CodeEditor.FLAG_DRAW_LINE_SEPARATOR
+                | CodeEditor.FLAG_DRAW_WHITESPACE_IN_SELECTION
+                | CodeEditor.FLAG_DRAW_SOFT_WRAP);
+        editor.getComponent(EditorAutoCompletion.class).setEnabledAnimation(true);
+        if (HANDLED.add(editor)) new EditorSpanInteractionHandler(editor);
     }
 
     private static synchronized void init(Context context) {
@@ -96,7 +112,7 @@ public final class CodeHighlighter {
             ThemeRegistry.getInstance().setTheme(night ? THEME_DARK : THEME_LIGHT);
             editor.setColorScheme(TextMateColorScheme.create(ThemeRegistry.getInstance()));
             String scope = scopeFor(fileName);
-            editor.setEditorLanguage(scope == null ? null : TextMateLanguage.create(scope, false));
+            editor.setEditorLanguage(scope == null ? null : TextMateLanguage.create(scope, true));
         } catch (Exception e) {
             e.printStackTrace();
         }
