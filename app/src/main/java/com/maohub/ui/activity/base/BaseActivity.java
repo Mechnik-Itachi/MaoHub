@@ -174,7 +174,8 @@ BaseActivity<P extends IBaseContract.Presenter>
             androidx.core.graphics.Insets bars = insets.getInsets(
                     androidx.core.view.WindowInsetsCompat.Type.systemBars()
                             | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
-            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            androidx.core.graphics.Insets ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime());
+            v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
             statusBg.getLayoutParams().height = bars.top;
             statusBg.requestLayout();
             return androidx.core.view.WindowInsetsCompat.CONSUMED;
