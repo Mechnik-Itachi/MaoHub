@@ -202,6 +202,93 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     private static final String[] SYMBOL_INSERT_TEXT = {"\t", "{}", "}", "(", ")", ",", ".", ";", "\"", "?",
             "+", "-", "*", "/", "<", ">", "[", "]", ":"};
 
+    private void ensureTextmateTheme() {
+        if (!(codeEdit.getColorScheme() instanceof io.github.rosemoe.sora.langs.textmate.TextMateColorScheme)) {
+            codeEdit.setColorScheme(io.github.rosemoe.sora.langs.textmate.TextMateColorScheme.create(
+                    io.github.rosemoe.sora.langs.textmate.registry.ThemeRegistry.getInstance()));
+        }
+    }
+
+    private void chooseTheme() {
+        String[] themes = {"Default", "GitHub", "Eclipse", "Darcula", "VS2019", "NotepadXX",
+                "QuietLight for TM(VSCode)", "Darcula for TM", "Ayu Dark for VSCode",
+                "Solarized(Dark) for TM(VSCode)"};
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Color scheme")
+                .setSingleChoiceItems(themes, -1, (dialog, which) -> {
+                    try {
+                        switch (which) {
+                            case 0: codeEdit.setColorScheme(new EditorColorScheme()); break;
+                            case 1: codeEdit.setColorScheme(new io.github.rosemoe.sora.widget.schemes.SchemeGitHub()); break;
+                            case 2: codeEdit.setColorScheme(new io.github.rosemoe.sora.widget.schemes.SchemeEclipse()); break;
+                            case 3: codeEdit.setColorScheme(new io.github.rosemoe.sora.widget.schemes.SchemeDarcula()); break;
+                            case 4: codeEdit.setColorScheme(new io.github.rosemoe.sora.widget.schemes.SchemeVS2019()); break;
+                            case 5: codeEdit.setColorScheme(new io.github.rosemoe.sora.widget.schemes.SchemeNotepadXX()); break;
+                            default:
+                                String[] tm = {"quietlight", "darcula", "ayu-dark", "solarized_dark"};
+                                ensureTextmateTheme();
+                                io.github.rosemoe.sora.langs.textmate.registry.ThemeRegistry.getInstance()
+                                        .setTheme(tm[which - 6]);
+                        }
+                        codeEdit.setColorScheme(codeEdit.getColorScheme());
+                        buildSymbolBar();
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void chooseTypeface() {
+        String[] fonts = {"JetBrains Mono", "Ubuntu", "Roboto"};
+        String[] paths = {"JetBrainsMono-Regular.ttf", "Ubuntu-Regular.ttf", "Roboto-Regular.ttf"};
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setSingleChoiceItems(fonts, -1, (dialog, which) -> {
+                    try {
+                        codeEdit.setTypefaceText(android.graphics.Typeface.createFromAsset(getAssets(), paths[which]));
+                        symbolBar.forEachButton(b -> b.setTypeface(codeEdit.getTypefaceText()));
+                    } catch (RuntimeException e) {
+                        showInfoToast("Font not found: " + paths[which]);
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
+    private void chooseLanguage() {
+        String[] names = {"TextMate Java", "TextMate Kotlin", "TextMate Python", "TextMate Html",
+                "TextMate JavaScript", "TextMate MarkDown", "Text"};
+        String[] scopes = {"source.java", "source.kotlin", "source.python", "text.html.basic",
+                "source.js", "text.html.markdown", null};
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle("Switch Language")
+                .setSingleChoiceItems(names, -1, (dialog, which) -> {
+                    try {
+                        if (scopes[which] == null) {
+                            codeEdit.setEditorLanguage(new io.github.rosemoe.sora.lang.EmptyLanguage());
+                        } else {
+                            ensureTextmateTheme();
+                            io.github.rosemoe.sora.lang.Language cur = codeEdit.getEditorLanguage();
+                            if (cur instanceof io.github.rosemoe.sora.langs.textmate.TextMateLanguage) {
+                                ((io.github.rosemoe.sora.langs.textmate.TextMateLanguage) cur).updateLanguage(scopes[which]);
+                                codeEdit.setEditorLanguage(cur);
+                            } else {
+                                codeEdit.setEditorLanguage(
+                                        io.github.rosemoe.sora.langs.textmate.TextMateLanguage.create(scopes[which], true));
+                            }
+                        }
+                    } catch (Exception e) {
+                        e.printStackTrace();
+                    }
+                    dialog.dismiss();
+                })
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
         getMenuInflater().inflate(R.menu.menu_code_editor, menu);
@@ -290,6 +377,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             item.setChecked(codeEdit.isDisableSoftKbdIfHardKbdAvailable());
             return true;
         }
+        if (id == R.id.ce_switch_language) { chooseLanguage(); return true; }
+        if (id == R.id.ce_switch_colors) { chooseTheme(); return true; }
+        if (id == R.id.ce_switch_typeface) { chooseTypeface(); return true; }
         if (item.getItemId() == R.id.action_commit) {
             Intent data = new Intent();
             data.putExtra("text", codeEdit.getText().toString());
