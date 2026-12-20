@@ -46,6 +46,7 @@
             <item android:id="@+id/ce_completion_anim" android:checkable="true" android:title="Completion window animation"/>
             <item android:id="@+id/ce_soft_kbd" android:checkable="true" android:title="Enable soft keyboard"/>
             <item android:id="@+id/ce_hide_kbd_hard" android:checkable="true" android:title="Hide soft keyboard if hardware keyboard available"/>
+            <item android:id="@+id/ce_whitespace" android:checkable="true" android:title="Show leading whitespace"/>
         </menu>
     </item>
 
