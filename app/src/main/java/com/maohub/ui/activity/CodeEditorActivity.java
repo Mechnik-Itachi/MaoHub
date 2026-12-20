@@ -72,7 +72,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     private androidx.appcompat.widget.PopupMenu searchMenu;
     private io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions searchOptions =
         new io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions(false, false);
-
+    private final Runnable editMarkerTask = this::updateEditMarker;
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
@@ -97,6 +97,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
         buildSymbolBar();
+        String path = draftPath == null ? "" : draftPath;
+        ((android.widget.TextView) findViewById(R.id.file_name)).setText(path.substring(path.lastIndexOf('/') + 1));
+        findViewById(R.id.edit_marker).setOnClickListener(v -> showChanges());
         codeEdit.getSearcher().setReplaceOptions(
         new io.github.rosemoe.sora.widget.EditorSearcher.ReplaceOptions(true));
         android.widget.EditText searchEditor = findViewById(R.id.search_editor);
@@ -140,12 +143,31 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.subscribeEvent(ContentChangeEvent.class, (e, u) -> codeEdit.post(() -> {
             updateUndoRedo();
             updatePositionText();
+            codeEdit.removeCallbacks(editMarkerTask);
+            codeEdit.postDelayed(editMarkerTask, 250);
         }));
     }
 
     private void updateUndoRedo() {
         setItemEnabled(undoItem, codeEdit.canUndo());
         setItemEnabled(redoItem, codeEdit.canRedo());
+    }
+
+    private void updateEditMarker() {
+        boolean changed = !initialText.contentEquals(codeEdit.getText());
+        findViewById(R.id.edit_marker).setVisibility(changed ? android.view.View.VISIBLE : android.view.View.GONE);
+    }
+    
+    private void showChanges() {
+        String patch = LineDiff.unified(initialText, codeEdit.getText().toString());
+        if (patch.isEmpty()) {
+            showInfoToast(getString(R.string.no_changes));
+        } else {
+            CommitFile file = new CommitFile();
+            file.setFileName(draftPath != null ? draftPath : getString(R.string.changes));
+            file.setPatch(patch);
+            ViewerActivity.showForDiff(getActivity(), file);
+        }
     }
 
     private void updatePositionText() {
@@ -232,7 +254,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                 R.id.btn_replace_all, R.id.search_options}) {
             ((android.widget.Button) findViewById(id)).setTextColor(fg);
         }
+                findViewById(R.id.file_info_bar).setBackgroundColor(bg);
                 ((android.widget.TextView) findViewById(R.id.position_display)).setTextColor(fg);
+                ((android.widget.TextView) findViewById(R.id.file_name)).setTextColor(fg);
     }
 
     private static final String[] SYMBOLS = {"->", "{", "}", "(", ")", ",", ".", ";", "\"", "?",
@@ -426,15 +450,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             return true;
         }
         if (item.getItemId() == R.id.action_changes) {
-            String patch = LineDiff.unified(initialText, codeEdit.getText().toString());
-            if (patch.isEmpty()) {
-                showInfoToast(getString(R.string.no_changes));
-            } else {
-                CommitFile file = new CommitFile();
-                file.setFileName(draftPath != null ? draftPath : getString(R.string.changes));
-                file.setPatch(patch);
-                ViewerActivity.showForDiff(getActivity(), file);
-            }
+            showChanges();
             return true;
         }
         if (item.getItemId() == R.id.action_undo) {
