@@ -1,4 +1,4 @@
-,package com.maohub.ui.activity;
+package com.maohub.ui.activity;
 
 import com.maohub.databinding.ActivityCodeEditorBinding;
 
