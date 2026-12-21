@@ -96,7 +96,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
-        buildSymbolBar();
+        applyEditorTheme();
         String path = draftPath == null ? "" : draftPath;
         ((android.widget.TextView) findViewById(R.id.file_name)).setText(path.substring(path.lastIndexOf('/') + 1));
         android.widget.TextView branchName = findViewById(R.id.branch_name);
@@ -179,34 +179,15 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     private void updatePositionText() {
         io.github.rosemoe.sora.text.Cursor cursor = codeEdit.getCursor();
         StringBuilder sb = new StringBuilder();
-        sb.append(cursor.getLeftLine() + 1).append(':').append(cursor.getLeftColumn())
-                .append(';').append(cursor.getLeft()).append(' ');
+        sb.append(cursor.getLeftLine() + 1).append(':').append(cursor.getLeftColumn()).append(' ');
         if (cursor.isSelected()) {
-            sb.append('(').append(cursor.getRight() - cursor.getLeft()).append(" chars)");
-        } else {
-            io.github.rosemoe.sora.text.Content content = codeEdit.getText();
-            int line = cursor.getLeftLine();
-            int col = cursor.getLeftColumn();
-            if (content.getColumnCount(line) == col) {
-                io.github.rosemoe.sora.text.LineSeparator ls = content.getLine(line).getLineSeparator();
-                sb.append("(<").append(ls == io.github.rosemoe.sora.text.LineSeparator.NONE ? "EOF" : ls.name()).append(">)");
-            } else {
-                String ch = new String(Character.toChars(Character.codePointAt(content.getLine(line), col)));
-                switch (ch) {
-                    case "\n": ch = "\\n"; break;
-                    case "\t": ch = "\\t"; break;
-                    case "\r": ch = "\\r"; break;
-                    case " ": ch = "<ws>"; break;
-                    default: break;
-                }
-                sb.append('(').append(ch).append(')');
-            }
+            sb.append('[').append(getString(R.string.editor_selected, cursor.getRight() - cursor.getLeft())).append(']');
         }
         io.github.rosemoe.sora.widget.EditorSearcher s = codeEdit.getSearcher();
         if (s.hasQuery()) {
             int idx = s.getCurrentMatchedPositionIndex(), count = s.getMatchedPositionCount();
-            String m = count == 0 ? "no match" : count == 1 ? "1 match" : count + " matches";
-            sb.append(idx == -1 ? "(" + m + ")" : "(" + (idx + 1) + " of " + m + ")");
+            sb.append(" [").append(idx == -1 ? getString(R.string.editor_found, count)
+                    : getString(R.string.editor_found_position, idx + 1, count)).append(']');
         }
         ((android.widget.TextView) findViewById(R.id.position_display)).setText(sb);
     }
@@ -239,7 +220,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         if (item.getIcon() != null) item.getIcon().mutate().setAlpha(enabled ? 255 : 90);
     }
 
-    private void buildSymbolBar() {
+    private void applyEditorTheme() {
         EditorColorScheme scheme = codeEdit.getColorScheme();
         int bg = scheme.getColor(EditorColorScheme.WHOLE_BACKGROUND);
         int fg = scheme.getColor(EditorColorScheme.TEXT_NORMAL);
@@ -260,9 +241,13 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                 R.id.btn_replace_all, R.id.search_options}) {
             ((android.widget.Button) findViewById(id)).setTextColor(fg);
         }
-                findViewById(R.id.file_info_bar).setBackgroundColor(bg);
-                ((android.widget.TextView) findViewById(R.id.position_display)).setTextColor(fg);
-                ((android.widget.TextView) findViewById(R.id.file_name)).setTextColor(fg);
+        android.util.TypedValue tv = new android.util.TypedValue();
+        getTheme().resolveAttribute(android.R.attr.colorPrimary, tv, true);
+        findViewById(R.id.file_info_bar).setBackgroundColor(tv.data);
+        getTheme().resolveAttribute(R.attr.title_color, tv, true);
+        for (int id : new int[]{R.id.position_display, R.id.file_name, R.id.branch_name}) {
+            ((android.widget.TextView) findViewById(id)).setTextColor(tv.data);
+        }
     }
 
     private static final String[] SYMBOLS = {"->", "{", "}", "(", ")", ",", ".", ";", "\"", "?",
@@ -299,7 +284,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                                         .setTheme(tm[which - 6]);
                         }
                         codeEdit.setColorScheme(codeEdit.getColorScheme());
-                        buildSymbolBar();
+                        applyEditorTheme();
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
