@@ -134,11 +134,26 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             return true;
         });
         findViewById(R.id.search_options).setOnClickListener(v -> searchMenu.show());
-        findViewById(R.id.btn_goto_prev).setOnClickListener(v -> codeEdit.getSearcher().gotoPrevious());
-        findViewById(R.id.btn_goto_next).setOnClickListener(v -> codeEdit.getSearcher().gotoNext());
-        findViewById(R.id.btn_replace).setOnClickListener(v ->
-                codeEdit.getSearcher().replaceCurrentMatch(replaceEditor.getText().toString()));
-        findViewById(R.id.btn_replace_all).setOnClickListener(v ->
+        findViewById(R.id.btn_goto_prev).setOnClickListener(v -> {
+            if (codeEdit.getSearcher().hasQuery()) codeEdit.getSearcher().gotoPrevious();
+        });
+        findViewById(R.id.btn_goto_next).setOnClickListener(v -> {
+            if (codeEdit.getSearcher().hasQuery()) codeEdit.getSearcher().gotoNext();
+        });
+        findViewById(R.id.btn_replace).setOnClickListener(v -> {
+            if (replaceEditor.getVisibility() != android.view.View.VISIBLE) {
+                replaceEditor.setVisibility(android.view.View.VISIBLE);
+                findViewById(R.id.btn_replace_all).setVisibility(android.view.View.VISIBLE);
+                replaceEditor.requestFocus();
+            } else if (codeEdit.getSearcher().hasQuery()) {
+                codeEdit.getSearcher().replaceCurrentMatch(replaceEditor.getText().toString());
+            }
+        });
+        findViewById(R.id.btn_replace_all).setOnClickListener(v -> {
+            if (codeEdit.getSearcher().hasQuery())
+                codeEdit.getSearcher().replaceAll(replaceEditor.getText().toString());
+        });
+        findViewById(R.id.btn_search_close).setOnClickListener(v -> toggleSearchPanel());
                 codeEdit.getSearcher().replaceAll(replaceEditor.getText().toString()));
         codeEdit.subscribeEvent(io.github.rosemoe.sora.event.PublishSearchResultEvent.class,
                 (e, u) -> codeEdit.post(this::updatePositionText));
@@ -238,7 +253,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             et.setHintTextColor(scheme.getColor(EditorColorScheme.LINE_NUMBER));
         }
         for (int id : new int[]{R.id.btn_goto_prev, R.id.btn_goto_next, R.id.btn_replace,
-                R.id.btn_replace_all, R.id.search_options}) {
+                R.id.btn_replace_all, R.id.search_options, R.id.btn_search_close}) {
             ((android.widget.Button) findViewById(id)).setTextColor(fg);
         }
         android.util.TypedValue tv = new android.util.TypedValue();
@@ -363,20 +378,10 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_search_panel) {
-            android.view.View panel = findViewById(R.id.search_panel);
-            boolean show = panel.getVisibility() != android.view.View.VISIBLE;
-            android.widget.EditText se = findViewById(R.id.search_editor);
-            se.setText("");
-            ((android.widget.EditText) findViewById(R.id.replace_editor)).setText("");
-            codeEdit.getSearcher().stopSearch();
-            panel.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
-            if (show) {
-                se.requestFocus();
-                se.post(() -> ((android.view.inputmethod.InputMethodManager)
-                        getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(se, 0));
-            }
+            toggleSearchPanel();
             return true;
         }
+        
         int id = item.getItemId();
         if (id == R.id.ce_goto_end) {
             int last = codeEdit.getText().getLineCount() - 1;
@@ -449,6 +454,24 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void toggleSearchPanel() {
+        android.view.View panel = findViewById(R.id.search_panel);
+        boolean show = panel.getVisibility() != android.view.View.VISIBLE;
+        android.widget.EditText se = findViewById(R.id.search_editor);
+        se.setText("");
+        android.widget.EditText re = findViewById(R.id.replace_editor);
+        re.setText("");
+        re.setVisibility(android.view.View.GONE);
+        findViewById(R.id.btn_replace_all).setVisibility(android.view.View.GONE);
+        codeEdit.getSearcher().stopSearch();
+        panel.setVisibility(show ? android.view.View.VISIBLE : android.view.View.GONE);
+        if (show) {
+            se.requestFocus();
+            se.post(() -> ((android.view.inputmethod.InputMethodManager)
+                    getSystemService(INPUT_METHOD_SERVICE)).showSoftInput(se, 0));
+        }
     }
 
     private boolean saveDraftIfChanged() {
