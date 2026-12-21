@@ -235,9 +235,6 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         codeView.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
         codeView.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeView, "f." + extension, AppUtils.isNightMode());
-        EditorColorScheme scheme = codeView.getColorScheme();
-        infoBar.setBackgroundColor(scheme.getColor(EditorColorScheme.WHOLE_BACKGROUND));
-        fileNameView.setTextColor(scheme.getColor(EditorColorScheme.TEXT_NORMAL));
         loader.setVisibility(View.GONE);
         getActivity().invalidateOptionsMenu();
     }
