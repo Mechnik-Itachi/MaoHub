@@ -13,14 +13,14 @@
     android:icon="@drawable/ic_redo_title"
     app:showAsAction="always"/>
 
-    <item android:id="@+id/action_commit"
-    android:title="@string/commit"
-    android:icon="@drawable/ic_commit_title"
-    app:showAsAction="always"/>
-
     <item android:id="@+id/action_search_panel"
     android:title="@string/search"
     android:icon="@drawable/ic_search_title"
+    app:showAsAction="always"/>
+
+    <item android:id="@+id/action_commit"
+    android:title="@string/commit"
+    android:icon="@drawable/ic_commit_title"
     app:showAsAction="always"/>
 
     <item android:title="Cursor Actions">
