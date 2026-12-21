@@ -154,7 +154,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                 codeEdit.getSearcher().replaceAll(replaceEditor.getText().toString());
         });
         findViewById(R.id.btn_search_close).setOnClickListener(v -> toggleSearchPanel());
-                codeEdit.getSearcher().replaceAll(replaceEditor.getText().toString()));
         codeEdit.subscribeEvent(io.github.rosemoe.sora.event.PublishSearchResultEvent.class,
                 (e, u) -> codeEdit.post(this::updatePositionText));
         codeEdit.subscribeEvent(io.github.rosemoe.sora.event.SelectionChangeEvent.class,
