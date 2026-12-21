@@ -324,6 +324,8 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
                 mView.hideLoading();
                 mView.showErrorToast(getErrorTip(error));
                 mView.onCommitResult(false, text);
+                String detail = error.getClass().getSimpleName() + ": " + error.getMessage();
+                mView.showErrorToast(detail);
             }
 
             @Override
