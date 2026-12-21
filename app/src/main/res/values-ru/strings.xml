@@ -521,4 +521,8 @@
     <string name="home_tiles_list">Список</string>
     <string name="home_tiles_add">Добавить</string>
     <string name="home_tiles_last">Нужна хотя бы одна кнопка</string>
+
+    <string name="editor_selected">Выделено: %1$d</string>
+    <string name="editor_found">Найдено: %1$d</string>
+    <string name="editor_found_position">Найдено: %1$d/%2$d</string>
 </resources>
