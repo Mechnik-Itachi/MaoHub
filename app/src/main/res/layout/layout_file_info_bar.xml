@@ -9,7 +9,8 @@
     android:paddingStart="12dp"
     android:paddingEnd="12dp"
     android:paddingTop="4dp"
-    android:paddingBottom="4dp">
+    android:paddingBottom="4dp"
+    android:background="?attr/colorPrimary">
 
     <TextView
         android:id="@+id/file_name"
@@ -18,7 +19,8 @@
         android:layout_weight="1"
         android:singleLine="true"
         android:ellipsize="start"
-        android:textSize="13sp"/>
+        android:textSize="13sp"
+        android:textColor="?attr/title_color"/>
 
     <LinearLayout
         android:id="@+id/branch_chip"
@@ -41,7 +43,8 @@
             android:maxWidth="120dp"
             android:singleLine="true"
             android:ellipsize="end"
-            android:textSize="13sp"/>
+            android:textSize="13sp"
+            android:textColor="?attr/title_color"/>
     </LinearLayout>
 
     <TextView
