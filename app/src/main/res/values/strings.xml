@@ -556,4 +556,8 @@
     <string name="home_tiles_list">List</string>
     <string name="home_tiles_add">Add</string>
     <string name="home_tiles_last">Keep at least one button</string>
+
+    <string name="editor_selected">Selected: %1$d</string>
+    <string name="editor_found">Found: %1$d</string>
+    <string name="editor_found_position">Found: %1$d/%2$d</string>
 </resources>
