@@ -292,14 +292,18 @@ public abstract class BasePresenter<V extends IBaseContract.View> implements IBa
                 } else if(response.getOriResponse().code() == 401){
                     onError(new UnauthorizedError());
                 } else {
+                okhttp3.Request req = response.getOriResponse().raw().request();
                     String detail = "";
                     try {
                         if (response.getOriResponse().errorBody() != null) {
-                            detail = response.getOriResponse().errorBody().string();
+                            detail = response.getOriResponse().errorBody().string().trim();
                         }
                     } catch (Exception ignored) {}
-                    onError(new Error("HTTP " + response.getOriResponse().code() + " "
-                            + response.getOriResponse().message() + " " + detail));
+                    if (!detail.startsWith("{")) detail = "";
+                    long bodyLen = -1;
+                    try { if (req.body() != null) bodyLen = req.body().contentLength(); } catch (Exception ignored) {}
+                    onError(new Error("HTTP " + response.getOriResponse().code() + " " + req.method()
+                            + " " + req.url() + " body=" + bodyLen + " " + detail));
                 }
 
             }
