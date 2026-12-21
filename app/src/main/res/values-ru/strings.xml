@@ -525,4 +525,9 @@
     <string name="editor_selected">Выделено: %1$d</string>
     <string name="editor_found">Найдено: %1$d</string>
     <string name="editor_found_position">Найдено: %1$d/%2$d</string>
+
+    <string name="editor_find_hint">Найти</string>
+    <string name="editor_replace_hint">Заменить на</string>
+    <string name="editor_replace">Заменить</string>
+    <string name="editor_replace_all">Все</string>
 </resources>
