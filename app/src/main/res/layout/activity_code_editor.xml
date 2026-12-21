@@ -6,7 +6,12 @@
     android:layout_height="match_parent">
 
     <include layout="@layout/layout_appbar"/>
-    
+
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+                android:background="?android:attr/listDivider"/>
+
     <include layout="@layout/layout_file_info_bar"/>
 
     <LinearLayout
