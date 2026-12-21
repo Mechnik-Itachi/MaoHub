@@ -6,11 +6,12 @@
     android:layout_height="match_parent">
 
     <include layout="@layout/layout_appbar"/>
-
+    
     <View
         android:layout_width="match_parent"
         android:layout_height="1dp"
-                android:background="?android:attr/listDivider"/>
+        android:alpha="0.25"
+        android:background="?attr/title_color"/>
 
     <include layout="@layout/layout_file_info_bar"/>
 
