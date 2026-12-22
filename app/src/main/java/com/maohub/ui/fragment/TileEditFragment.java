@@ -85,10 +85,19 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
     }
     
     private void render() {
-        BottomBar.fill(bar, barIds, avatar.isChecked(), barIds.indexOf("home"));
-        for (int i = 0; i < barIds.size(); i++) {
-            bindDrag(bar.getChildAt(i), barIds.get(i));
-        }
+        TileGrid.fill(getLayoutInflater(), bar, barIds, 5, (tile, id) -> {
+            bindDrag(tile, id);
+            if ("profile".equals(id) && avatar.isChecked()) {
+                ImageView icon = tile.findViewById(R.id.tile_icon);
+                androidx.core.widget.ImageViewCompat.setImageTintList(icon, null);
+                com.maohub.common.GlideApp.with(this)
+                        .load(com.maohub.AppData.INSTANCE.getLoggedUser().getAvatarUrl())
+                        .onlyRetrieveFromCache(!com.maohub.util.PrefUtils.isLoadImageEnable())
+                        .placeholder(R.drawable.ic_menu_person)
+                        .circleCrop()
+                        .into(icon);
+            }
+        });
         TileGrid.fill(getLayoutInflater(), list, tiles, columns(), this::bindDrag);
     }
 
