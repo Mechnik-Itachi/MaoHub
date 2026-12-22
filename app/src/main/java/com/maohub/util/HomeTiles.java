@@ -106,7 +106,7 @@ public class HomeTiles {
             case "search": return R.drawable.ic_search_title;
             case "home": return R.drawable.ic_menu_home;
             case "profile": return R.drawable.ic_menu_person;
-            case "history": return R.drawable.ic_menu_trace;
+            case "history": return R.drawable.ic_history_clock;
             case "pinned": return R.drawable.ic_menu_repo;
             default: return R.drawable.ic_edit;
         }
