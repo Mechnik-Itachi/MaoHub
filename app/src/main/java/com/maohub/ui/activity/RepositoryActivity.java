@@ -7,19 +7,28 @@ import com.maohub.databinding.ActivityRepositoryBinding;
 import android.content.Context;
 import android.content.DialogInterface;
 import android.content.Intent;
+import android.content.res.ColorStateList;
+import android.content.res.TypedArray;
+import android.graphics.RenderEffect;
+import android.graphics.Shader;
+import android.graphics.drawable.Drawable;
+import android.graphics.drawable.LayerDrawable;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import androidx.fragment.app.Fragment;
-import androidx.appcompat.app.AlertDialog;
-import androidx.recyclerview.widget.LinearLayoutManager;
-import androidx.recyclerview.widget.RecyclerView;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ImageView;
 import android.widget.ProgressBar;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.fragment.app.Fragment;
+import androidx.appcompat.app.AlertDialog;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.google.android.material.tabs.TabLayout;
+
 
 import com.maohub.AppData;
 import com.maohub.R;
@@ -46,6 +55,7 @@ import com.maohub.util.BundleHelper;
 import com.maohub.util.PinnedRepos;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
+import com.maohub.util.ViewUtils;
 
 import java.util.ArrayList;
 import java.util.Locale;
@@ -138,6 +148,9 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         toolbarTitleContainer.setOnClickListener(v -> {
             if (mPresenter.getRepository() != null) mPresenter.loadBranchesAndTags();
         });
+        float blur = 3 * getResources().getDisplayMetrics().density;
+        userImageViewBg.setRenderEffect(
+                RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP));
     }
 
     @Override
@@ -225,6 +238,7 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             tabLayout.setVisibility(View.VISIBLE);
             tabLayout.setupWithViewPager(viewPager);
             viewPager.setAdapter(pagerAdapter);
+            setupTabs();
             showFirstPager();
 
             GlideApp.with(getActivity())
@@ -326,6 +340,28 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             if(pagerModel.getFragment() instanceof RepositoryListener){
                 ((RepositoryListener)pagerModel.getFragment()).onRepositoryInfoUpdated(repository);
             }
+        }
+    }
+
+    private void setupTabs() {
+        TabLayout tabs = findViewById(R.id.tab_layout);
+        int[] icons = {R.drawable.ic_info_title, R.drawable.ic_folder, R.drawable.ic_commit,
+                R.drawable.ic_menu_news, R.drawable.ic_run_play};
+        TypedArray a = obtainStyledAttributes(new int[]{android.R.attr.textColorSecondary});
+        int normal = a.getColor(0, 0);
+        a.recycle();
+        int selected = ViewUtils.getAccentColor(this);
+    
+        tabs.setTabTextColors(normal, selected);
+        tabs.setTabIconTint(new ColorStateList(
+                new int[][]{{android.R.attr.state_selected}, {}},
+                new int[]{selected, normal}));
+    
+        int size = Math.round(16 * getResources().getDisplayMetrics().density);
+        for (int i = 0; i < icons.length && i < tabs.getTabCount(); i++) {
+            LayerDrawable icon = new LayerDrawable(new Drawable[]{getDrawable(icons[i]).mutate()});
+            icon.setLayerSize(0, size, size);
+            tabs.getTabAt(i).setIcon(icon);
         }
     }
 
