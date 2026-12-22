@@ -35,11 +35,15 @@ public class PinEditActivity extends
         return true;
     }
 
+    private boolean editing;
+    
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
-        if (item.getItemId() == R.id.action_save) {
-            getFragment().save();
-            finish();
+        if (item.getItemId() == R.id.action_edit) {
+            editing = !editing;
+            if (!editing) getFragment().save();
+            getFragment().setEditing(editing);
+            item.setIcon(editing ? R.drawable.ic_done_title : R.drawable.ic_edit);
             return true;
         }
         return super.onOptionsItemSelected(item);
