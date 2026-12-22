@@ -68,7 +68,7 @@
             android:title="@string/search"/>
         <item
             android:id="@+id/nav_trace"
-            android:icon="@drawable/ic_menu_trace"
+            android:icon="@drawable/ic_history_clock"
             android:title="@string/trace"/>
         <item
             android:id="@+id/nav_trending"
