@@ -14,7 +14,7 @@ public class HomeTiles {
     /** все доступные кнопки */
     public static final List<String> ALL = Arrays.asList(
             "issues", "trending", "repos", "starred", "notifications", "bookmarks",
-            "drafts", "news", "search", "home", "profile");
+            "drafts", "news", "search", "history", "pinned", "home", "profile"););
 
     private static final List<String> DEFAULT_BAR = Arrays.asList(
             "home", "news", "search", "notifications", "profile");
