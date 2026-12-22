@@ -1,8 +1,4 @@
-
-
 package com.maohub.ui.activity;
-
-import com.maohub.databinding.ActivityRepositoryBinding;
 
 import android.content.Context;
 import android.content.DialogInterface;
@@ -29,10 +25,10 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.material.tabs.TabLayout;
 
-
 import com.maohub.AppData;
 import com.maohub.R;
 import com.maohub.common.GlideApp;
+import com.maohub.databinding.ActivityRepositoryBinding;
 import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerActivityComponent;
 import com.maohub.inject.module.ActivityModule;
