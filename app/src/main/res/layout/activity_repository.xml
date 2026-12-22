@@ -39,7 +39,7 @@
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
                 app:layout_collapseMode="parallax"
-                android:background="?color_primary_blur"
+                android:background="@drawable/bg_header_fade"
                 android:fitsSystemWindows="true"/>
 
             <RelativeLayout
@@ -48,7 +48,7 @@
                 android:layout_gravity="start|top"
                 android:paddingStart="@dimen/spacing_normal"
                 android:paddingEnd="@dimen/spacing_normal"
-                android:paddingBottom="@dimen/spacing_normal"
+                android:paddingBottom="64dp"
                 android:layout_marginTop="86dp">
 
                 <TextView
@@ -79,6 +79,7 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
+                android:layout_marginBottom="56dp"
                 app:layout_collapseMode="pin"
                 app:popupTheme="?popup_theme">
 
@@ -113,20 +114,23 @@
 
             </androidx.appcompat.widget.Toolbar>
 
-        </com.google.android.material.appbar.CollapsingToolbarLayout>
+            <com.google.android.material.tabs.TabLayout
+                android:id="@+id/tab_layout"
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="8dp"
+                android:background="@drawable/bg_tab_panel"
+                app:tabMode="scrollable"
+                app:tabInlineLabel="true"
+                app:tabIndicator="@drawable/tab_indicator"
+                app:tabIndicatorGravity="stretch"
+                app:tabIndicatorColor="@color/tab_pill"
+                app:tabTextAppearance="@style/TextAppearance.Design.Tab" />
 
-        <com.google.android.material.tabs.TabLayout
-            android:id="@+id/tab_layout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:paddingStart="@dimen/spacing_normal"
-            android:paddingEnd="@dimen/spacing_normal"
-            android:clipToPadding="false"
-            app:tabMode="scrollable"
-            app:tabPaddingStart="@dimen/spacing_normal"
-            app:tabPaddingEnd="@dimen/spacing_normal"
-            app:tabTextAppearance="@style/TextAppearance.Design.Tab"
-            app:tabSelectedTextColor="?title_color"/>
+        </com.google.android.material.appbar.CollapsingToolbarLayout>
 
     </com.google.android.material.appbar.AppBarLayout>
 
