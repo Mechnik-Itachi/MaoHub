@@ -569,4 +569,8 @@
     <string name="home_tiles_bar">Bottom bar</string>
     <string name="home_tiles_home">Home screen</string>
     <string name="home_tiles_pinned">This item stays in the bar</string>
+
+    <string name="home_tiles_columns">Columns</string>
+    <string name="home_tiles_avatar">Avatar instead of profile icon</string>
+    <string name="home_tiles_only">This item is for tiles only</string>
 </resources>
