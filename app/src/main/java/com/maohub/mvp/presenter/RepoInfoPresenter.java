@@ -9,12 +9,14 @@ import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.http.error.HttpPageNoFoundError;
 import com.maohub.mvp.contract.IRepoInfoContract;
+import com.maohub.mvp.model.Branch;
+import com.maohub.mvp.model.Release;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.presenter.base.BasePagerPresenter;
 import com.maohub.util.StringUtils;
 
 import java.io.IOException;
-
+import java.util.ArrayList;
 import javax.inject.Inject;
 
 import okhttp3.ResponseBody;
@@ -45,6 +47,7 @@ public class RepoInfoPresenter extends BasePagerPresenter<IRepoInfoContract.View
     @Override
     protected void loadData() {
         mView.showRepoInfo(repository);
+        loadReleases();,
         if(readmeSource == null){
             loadReadMe();
         }
@@ -114,5 +117,50 @@ public class RepoInfoPresenter extends BasePagerPresenter<IRepoInfoContract.View
     public void setCurBranch(String curBranch) {
         this.curBranch = curBranch;
         readmeSource = null;
+    }
+    
+    private void loadReleases() {
+        HttpObserver<ArrayList<Release>> observer = new HttpObserver<ArrayList<Release>>() {
+            @Override
+            public void onError(Throwable error) {}
+    
+            @Override
+            public void onSuccess(HttpResponse<ArrayList<Release>> response) {
+                for (Release release : response.body()) {
+                    if (!release.isDraft() && !release.isPreRelease()) {
+                        mView.showReleases(release, 0);
+                        return;
+                    }
+                }
+                if (response.body().isEmpty()) loadTags();
+                else mView.showReleases(response.body().get(0), 0);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ArrayList<Release>>() {
+            @Override
+            public Observable<Response<ArrayList<Release>>> createObservable(boolean forceNetWork) {
+                return getRepoService().getReleases(forceNetWork,
+                        repository.getOwner().getLogin(), repository.getName(), 1);
+            }
+        }, observer, false);
+    }
+    
+    private void loadTags() {
+        HttpObserver<ArrayList<Branch>> observer = new HttpObserver<ArrayList<Branch>>() {
+            @Override
+            public void onError(Throwable error) {}
+    
+            @Override
+            public void onSuccess(HttpResponse<ArrayList<Branch>> response) {
+                mView.showReleases(null, response.body().size());
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ArrayList<Branch>>() {
+            @Override
+            public Observable<Response<ArrayList<Branch>>> createObservable(boolean forceNetWork) {
+                return getRepoService().getTags(
+                        repository.getOwner().getLogin(), repository.getName());
+            }
+        }, observer, false);
     }
 }
