@@ -44,34 +44,53 @@ public class HomeTiles {
         return bar;
     }
 
+    public static boolean canBeBar(String id) {
+        return !"history".equals(id) && !"pinned".equals(id);
+    }
+    
     public static List<String> getAll() {
         List<String> bar = getBar();
         List<String> list = read("homeTiles_");
         for (int i = list.size() - 1; i >= 0; i--) {
-            if (!canBeTile(list.get(i)) || bar.contains(list.get(i))) list.remove(i);
+            String id = list.get(i);
+            if (!canBeTile(id) || bar.contains(id)
+                    || "history".equals(id) && isHistoryShown()
+                    || "pinned".equals(id) && isPinnedShown()) list.remove(i);
         }
         if (list.isEmpty()) {
             for (String id : ALL) {
-                if (list.size() < 4 && canBeTile(id) && !bar.contains(id)) list.add(id);
+                if (list.size() < 4 && canBeTile(id) && canBeBar(id) && !bar.contains(id)) list.add(id);
             }
         }
         return list;
     }
-
-    public static boolean isGrid() {
-        return PrefUtils.getDefaultSp().getBoolean(key("homeTilesGrid_"), true);
+    
+    public static int getColumns() {
+        boolean grid = PrefUtils.getDefaultSp().getBoolean(key("homeTilesGrid_"), true);
+        return PrefUtils.getDefaultSp().getInt(key("homeColumns_"), grid ? 2 : 1);
     }
-
+    
     public static boolean isAvatar() {
         return PrefUtils.getDefaultSp().getBoolean(key("barAvatar_"), true);
     }
-
-    public static void save(List<String> tiles, boolean grid, List<String> bar, boolean avatar) {
+    
+    public static boolean isHistoryShown() {
+        return PrefUtils.getDefaultSp().getBoolean(key("showHistory_"), true);
+    }
+    
+    public static boolean isPinnedShown() {
+        return PrefUtils.getDefaultSp().getBoolean(key("showPinned_"), true);
+    }
+    
+    public static void save(List<String> tiles, int columns, List<String> bar,
+                            boolean avatar, boolean history, boolean pinned) {
         PrefUtils.getDefaultSp().edit()
                 .putString(key("homeTiles_"), TextUtils.join("\n", tiles))
                 .putString(key("bottomBar_"), TextUtils.join("\n", bar))
-                .putBoolean(key("homeTilesGrid_"), grid)
+                .putInt(key("homeColumns_"), columns)
                 .putBoolean(key("barAvatar_"), avatar)
+                .putBoolean(key("showHistory_"), history)
+                .putBoolean(key("showPinned_"), pinned)
                 .apply();
     }
 
@@ -87,6 +106,8 @@ public class HomeTiles {
             case "search": return R.drawable.ic_search_title;
             case "home": return R.drawable.ic_menu_home;
             case "profile": return R.drawable.ic_menu_person;
+            case "history": return R.drawable.ic_menu_trace;
+            case "pinned": return R.drawable.ic_menu_repo;
             default: return R.drawable.ic_edit;
         }
     }
@@ -103,6 +124,8 @@ public class HomeTiles {
             case "search": return R.string.search;
             case "home": return R.string.home;
             case "profile": return R.string.profile;
+            case "history": return R.string.trace;
+            case "pinned": return R.string.pinned;
             default: return R.string.drafts;
         }
     }
