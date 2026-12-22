@@ -109,15 +109,17 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
 //        repoCreatedInfoText.setText(String.format(Locale.getDefault(), "Language %s, size %s",
 //                language, StringUtils.getSizeString(repository.getSize() * 1024)));
 
-        String createStr = (repository.isFork() ? getString(R.string.forked_at)
-                : getString(R.string.created_at)) + " " + StringUtils.getDateStr(repository.getCreatedAt());
-        if(repository.getPushedAt() != null){
-            String updateStr = getString(R.string.latest_commit) + ": "
+        String language = StringUtils.isBlank(repository.getLanguage()) ?
+                getString(R.string.unknown) : repository.getLanguage();
+        String text = "● " + language + " · "
+                + StringUtils.getSizeString(repository.getSize() * 1024) + "\n"
+                + (repository.isFork() ? getString(R.string.forked_at) : getString(R.string.created_at))
+                + " " + StringUtils.getDateStr(repository.getCreatedAt());
+        if (repository.getPushedAt() != null) {
+            text += " · " + getString(R.string.latest_commit) + ": "
                     + StringUtils.getNewsTimeStr(getActivity(), repository.getPushedAt());
-            repoCreatedInfoText.setText(String.format("%s\n%s", createStr, updateStr));
-        } else {
-            repoCreatedInfoText.setText(createStr);
         }
+        repoCreatedInfoText.setText(text);
 
         if (repository.isFork() && repository.getParent() != null) {
             forkInfoText.setVisibility(View.VISIBLE);
@@ -262,18 +264,19 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         repoTitleText = binding.repoTitleText;
         forkInfoText = binding.forkInfoText;
         repoCreatedInfoText = binding.repoCreatedInfoText;
-        issuesNumText = binding.issuesNumText;
-        issueLay = binding.issuesLay;
-        stargazersNumText = binding.stargazersNumText;
-        forksNumText = binding.forksNumText;
-        watchersNumText = binding.watchersNumText;
+        android.app.Activity act = getActivity();
+        issuesNumText = act.findViewById(R.id.issues_num_text);
+        issueLay = act.findViewById(R.id.issues_lay);
+        stargazersNumText = act.findViewById(R.id.stargazers_num_text);
+        forksNumText = act.findViewById(R.id.forks_num_text);
+        watchersNumText = act.findViewById(R.id.watchers_num_text);
+        for (int id : new int[]{R.id.issues_lay, R.id.stargazers_lay,
+                R.id.froks_lay, R.id.watchers_lay}) {
+            act.findViewById(id).setOnClickListener(this::onViewClicked);
+        }
         readmeTitle = binding.readmeTitle;
         readmeLoader = binding.readmeLoader;
         webView = binding.webView;
-        binding.issuesLay.setOnClickListener(v -> onViewClicked(v));
-        binding.stargazersLay.setOnClickListener(v -> onViewClicked(v));
-        binding.froksLay.setOnClickListener(v -> onViewClicked(v));
-        binding.watchersLay.setOnClickListener(v -> onViewClicked(v));
         binding.forkInfoText.setOnClickListener(v -> onViewClicked(v));
     }
 }
