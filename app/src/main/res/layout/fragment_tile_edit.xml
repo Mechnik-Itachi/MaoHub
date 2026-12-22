@@ -8,13 +8,6 @@
         android:orientation="vertical"
         android:padding="6dp">
 
-        <View
-            android:layout_width="match_parent"
-            android:layout_height="1dp"
-            android:layout_marginTop="12dp"
-            android:layout_marginBottom="4dp"
-            android:background="#408A8A8A"/>
-
         <TextView
             android:layout_width="wrap_content"
             android:layout_height="wrap_content"
@@ -78,67 +71,72 @@
             android:layout_height="wrap_content"
             android:orientation="vertical"/>
     
-    <View
-        android:layout_width="match_parent"
-        android:layout_height="1dp"
-        android:layout_marginTop="10dp"
-        android:layout_marginBottom="6dp"
-        android:background="#408A8A8A"/>
+            <View
+                android:layout_width="match_parent"
+                android:layout_height="1dp"
+                android:layout_marginTop="10dp"
+                android:layout_marginBottom="6dp"
+                android:background="#408A8A8A"/>
     
-    <androidx.appcompat.widget.SwitchCompat
-        xmlns:app="http://schemas.android.com/apk/res-auto"
-        android:id="@+id/tile_history"
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:layout_margin="4dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:background="@drawable/bg_home_card"
-        android:text="@string/trace"
-        android:textColor="?title_color"
-        app:trackTint="#6B6C6F"/>
+            <androidx.appcompat.widget.SwitchCompat
+                xmlns:app="http://schemas.android.com/apk/res-auto"
+                android:id="@+id/tile_history"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_margin="4dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:background="@drawable/bg_home_card"
+                android:text="@string/trace"
+                android:textColor="?title_color"
+                app:trackTint="#6B6C6F"/>
+            
+            <androidx.appcompat.widget.SwitchCompat
+                xmlns:app="http://schemas.android.com/apk/res-auto"
+                android:id="@+id/tile_pinned"
+                android:layout_width="match_parent"
+                android:layout_height="40dp"
+                android:layout_margin="4dp"
+                android:paddingStart="12dp"
+                android:paddingEnd="12dp"
+                android:background="@drawable/bg_home_card"
+                android:text="@string/home_pinned"
+                android:textColor="?title_color"
+                app:trackTint="#6B6C6F"/>
     
-    <androidx.appcompat.widget.SwitchCompat
-        xmlns:app="http://schemas.android.com/apk/res-auto"
-        android:id="@+id/tile_pinned"
-        android:layout_width="match_parent"
-        android:layout_height="40dp"
-        android:layout_margin="4dp"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:background="@drawable/bg_home_card"
-        android:text="@string/home_pinned"
-        android:textColor="?title_color"
-        app:trackTint="#6B6C6F"/>
-    
-    
-        <TextView
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:padding="8dp"
-            android:text="@string/home_tiles_bar"
-            android:textColor="?subtitle_color"
-            android:textStyle="bold"/>
-
-        <LinearLayout
-            android:id="@+id/tile_bar"
-            android:layout_width="match_parent"
-            android:layout_height="56dp"
-            android:layout_margin="4dp"
-            android:background="@drawable/bg_bottom_bar"/>
-
-        <androidx.appcompat.widget.SwitchCompat
-            xmlns:app="http://schemas.android.com/apk/res-auto"
-            android:id="@+id/tile_avatar"
-            android:layout_width="match_parent"
-            android:layout_height="40dp"
-            android:layout_margin="4dp"
-            android:paddingStart="12dp"
-            android:paddingEnd="12dp"
-            android:background="@drawable/bg_home_card"
-            android:text="@string/home_tiles_avatar"
-            android:textColor="?title_color"
-            app:trackTint="#6B6C6F"/>
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="1dp"
+                    android:layout_marginTop="12dp"
+                    android:layout_marginBottom="4dp"
+                    android:background="#408A8A8A"/>
+            
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:padding="8dp"
+                    android:text="@string/home_tiles_bar"
+                    android:textColor="?subtitle_color"
+                    android:textStyle="bold"/>
+        
+                <LinearLayout
+                    android:id="@+id/tile_bar"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"/>
+        
+                <androidx.appcompat.widget.SwitchCompat
+                    xmlns:app="http://schemas.android.com/apk/res-auto"
+                    android:id="@+id/tile_avatar"
+                    android:layout_width="match_parent"
+                    android:layout_height="40dp"
+                    android:layout_margin="4dp"
+                    android:paddingStart="12dp"
+                    android:paddingEnd="12dp"
+                    android:background="@drawable/bg_home_card"
+                    android:text="@string/home_tiles_avatar"
+                    android:textColor="?title_color"
+                    app:trackTint="#6B6C6F"/>
     
     </LinearLayout>
 </ScrollView>
