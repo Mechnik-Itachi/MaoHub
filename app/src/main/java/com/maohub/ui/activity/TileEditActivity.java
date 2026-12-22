@@ -31,7 +31,7 @@ public class TileEditActivity extends
 
     @Override
     public boolean onCreateOptionsMenu(Menu menu) {
-        getMenuInflater().inflate(R.menu.menu_pin_edit, menu);
+        getMenuInflater().inflate(R.menu.menu_tile_edit, menu);
         return true;
     }
 
