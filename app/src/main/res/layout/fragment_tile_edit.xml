@@ -1,61 +1,95 @@
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    xmlns:app="http://schemas.android.com/apk/res-auto"
+<ScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:orientation="vertical"
-    android:padding="6dp">
+    android:layout_height="match_parent">
 
-    <RadioGroup
-        android:id="@+id/tile_mode"
-        android:layout_width="match_parent"
-        android:layout_height="48dp"
-        android:orientation="horizontal">
-
-        <RadioButton
-            android:id="@+id/tile_grid"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_margin="4dp"
-            android:button="@null"
-            android:gravity="center"
-            android:text="@string/home_tiles_grid"
-            android:textColor="?title_color"
-            android:background="@drawable/bg_tile_mode"/>
-
-        <RadioButton
-            android:id="@+id/tile_linear"
-            android:layout_width="0dp"
-            android:layout_height="match_parent"
-            android:layout_weight="1"
-            android:layout_margin="4dp"
-            android:button="@null"
-            android:gravity="center"
-            android:text="@string/home_tiles_list"
-            android:textColor="?title_color"
-            android:background="@drawable/bg_tile_mode"/>
-    </RadioGroup>>
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/tile_list"
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"/>
-
-    <TextView
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:paddingStart="8dp"
-        android:paddingTop="12dp"
-        android:text="@string/home_tiles_add"
-        android:textColor="?subtitle_color"
-        android:textSize="13sp"
-        android:textStyle="bold"/>
+        android:orientation="vertical"
+        android:padding="6dp">
 
-    <com.google.android.material.chip.ChipGroup
-        android:id="@+id/tile_add"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:padding="4dp"
-        app:chipSpacing="8dp"/>
-</LinearLayout>
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:text="@string/home_tiles_bar"
+            android:textColor="?subtitle_color"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:id="@+id/tile_bar"
+            android:layout_width="match_parent"
+            android:layout_height="56dp"
+            android:layout_margin="4dp"
+            android:background="@drawable/bg_bottom_bar"/>
+
+        <View
+            android:layout_width="match_parent"
+            android:layout_height="1dp"
+            android:layout_marginTop="12dp"
+            android:layout_marginBottom="4dp"
+            android:background="#408A8A8A"/>
+
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:padding="8dp"
+            android:text="@string/home_tiles_home"
+            android:textColor="?subtitle_color"
+            android:textStyle="bold"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="48dp">
+
+            <RadioGroup
+                android:id="@+id/tile_mode"
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <RadioButton
+                    android:id="@+id/tile_grid"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_margin="4dp"
+                    android:button="@null"
+                    android:gravity="center"
+                    android:text="@string/home_tiles_grid"
+                    android:textColor="?title_color"
+                    android:background="@drawable/bg_tile_mode"/>
+
+                <RadioButton
+                    android:id="@+id/tile_linear"
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:layout_margin="4dp"
+                    android:button="@null"
+                    android:gravity="center"
+                    android:text="@string/home_tiles_list"
+                    android:textColor="?title_color"
+                    android:background="@drawable/bg_tile_mode"/>
+            </RadioGroup>
+
+            <TextView
+                android:id="@+id/tile_add"
+                android:layout_width="48dp"
+                android:layout_height="match_parent"
+                android:layout_margin="4dp"
+                android:gravity="center"
+                android:text="+"
+                android:textSize="22sp"
+                android:textColor="?title_color"
+                android:background="@drawable/bg_home_card"/>
+        </LinearLayout>
+
+        <LinearLayout
+            android:id="@+id/tile_list"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"/>
+    </LinearLayout>
+</ScrollView>
