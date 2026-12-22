@@ -1,0 +1,6 @@
+<inset xmlns:android="http://schemas.android.com/apk/res/android" android:inset="4dp">
+    <shape>
+        <solid android:color="@color/tab_pill" />
+        <corners android:radius="8dp" />
+    </shape>
+</inset>
