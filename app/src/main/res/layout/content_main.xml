@@ -15,6 +15,6 @@
         android:id="@+id/frame_layout_content"
         android:layout_width="match_parent"
         android:layout_height="match_parent"
-        android:paddingBottom="72dp"/>
+        android:paddingBottom="74dp"/>
 
 </androidx.constraintlayout.widget.ConstraintLayout>
