@@ -68,6 +68,8 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     ProgressBar readmeLoader;
     CodeWebView webView;
 
+    private FragmentRepoInfoBinding binding;
+
     private boolean isReadmeSetted = false;
 
     @Override
@@ -262,7 +264,7 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     @Override
     protected void onBindViews(android.view.View root) {
         super.onBindViews(root);
-        FragmentRepoInfoBinding binding = FragmentRepoInfoBinding.bind(root);
+        binding = FragmentRepoInfoBinding.bind(root);
         nestedScrollView = binding.scrollView;
         repoTitleText = binding.repoTitleText;
         forkInfoText = binding.forkInfoText;
