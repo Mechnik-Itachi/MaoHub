@@ -1,21 +1,26 @@
 package com.maohub.ui.activity;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import com.google.android.material.tabs.TabLayout;
-import androidx.fragment.app.Fragment;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.AppCompatImageView;
-import androidx.appcompat.widget.Toolbar;
+import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.tabs.TabLayout;
 
 import com.maohub.util.AutoAccess;
 import com.maohub.AppData;
@@ -133,7 +138,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
-
+        initBottomBar();
         setToolbarScrollAble(true);
         updateStartDrawerContent(R.menu.activity_main_drawer);
         removeEndDrawer();
@@ -245,6 +250,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             updateTitle(id);
             loadFragment(id);
             updateFilter(id);
+            updateBottomBar();
             return;
         }
         if (id == R.id.nav_profile) {
@@ -469,5 +475,42 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         toolbar = root.findViewById(R.id.toolbar);
         tabLayout = root.findViewById(R.id.tab_layout);
         frameLayoutContent = root.findViewById(R.id.frame_layout_content);
+    }
+    
+    private void initBottomBar() {
+        bindBarItem(R.id.bar_home, R.id.nav_home);
+        bindBarItem(R.id.bar_news, R.id.nav_news);
+        bindBarItem(R.id.bar_search, R.id.nav_search);
+        bindBarItem(R.id.bar_notifications, R.id.nav_notifications);
+        bindBarItem(R.id.bar_profile, R.id.nav_profile);
+    
+        GlideApp.with(getActivity())
+                .load(AppData.INSTANCE.getLoggedUser().getAvatarUrl())
+                .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
+                .placeholder(R.drawable.ic_menu_person)
+                .circleCrop()
+                .into((ImageView) findViewById(R.id.bar_profile));
+    }
+    
+    private void bindBarItem(int viewId, int navId) {
+        findViewById(viewId).setOnClickListener(v -> {
+            updateFragmentByNavId(navId);
+            if (FRAGMENT_NAV_ID_LIST.contains(navId)) navViewStart.setCheckedItem(navId);
+        });
+    }
+    
+    private void updateBottomBar() {
+        tintBarItem(R.id.bar_home, selectedPage == R.id.nav_home);
+        tintBarItem(R.id.bar_news, selectedPage == R.id.nav_news);
+    }
+    
+    private void tintBarItem(int viewId, boolean active) {
+        TypedValue value = new TypedValue();
+        getTheme().resolveAttribute(active ? androidx.appcompat.R.attr.colorAccent
+                : R.attr.subtitle_color, value, true);
+        int color = value.resourceId != 0
+                ? ContextCompat.getColor(this, value.resourceId) : value.data;
+        ImageViewCompat.setImageTintList((ImageView) findViewById(viewId),
+                ColorStateList.valueOf(color));
     }
 }
