@@ -534,4 +534,8 @@
     <string name="home_tiles_bar">Нижняя панель</string>
     <string name="home_tiles_home">Главный экран</string>
     <string name="home_tiles_pinned">Этот пункт остаётся в панели</string>
+
+    <string name="home_tiles_columns">Колонки</string>
+    <string name="home_tiles_avatar">Аватар вместо значка профиля</string>
+    <string name="home_tiles_only">Этот пункт только для плиток</string>
 </resources>
