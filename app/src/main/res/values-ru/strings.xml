@@ -530,4 +530,8 @@
     <string name="editor_replace_hint">Заменить на</string>
     <string name="editor_replace">Заменить</string>
     <string name="editor_replace_all">Все</string>
+
+    <string name="home_tiles_bar">Нижняя панель</string>
+    <string name="home_tiles_home">Главный экран</string>
+    <string name="home_tiles_pinned">Этот пункт остаётся в панели</string>
 </resources>
