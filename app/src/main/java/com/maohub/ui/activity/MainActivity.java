@@ -532,4 +532,11 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         super.onResume();
         updateBottomBar();
     }
+    
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        String tab = intent.getStringExtra("tab");
+        if (tab != null) openTab(tab);
+    }
 }
