@@ -23,6 +23,19 @@
             android:layout_margin="4dp"
             android:background="@drawable/bg_bottom_bar"/>
 
+        <androidx.appcompat.widget.SwitchCompat
+            xmlns:app="http://schemas.android.com/apk/res-auto"
+            android:id="@+id/tile_avatar"
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:layout_margin="4dp"
+            android:paddingStart="12dp"
+            android:paddingEnd="12dp"
+            android:background="@drawable/bg_home_card"
+            android:text="@string/home_tiles_avatar"
+            android:textColor="?title_color"
+            app:trackTint="#6B6C6F"/>
+
         <View
             android:layout_width="match_parent"
             android:layout_height="1dp"
@@ -40,56 +53,91 @@
 
         <LinearLayout
             android:layout_width="match_parent"
-            android:layout_height="48dp">
-
+            android:layout_height="46dp">
+        
+            <TextView
+                android:layout_width="0dp"
+                android:layout_height="match_parent"
+                android:layout_weight="1"
+                android:layout_margin="4dp"
+                android:gravity="center"
+                android:text="@string/home_tiles_columns"
+                android:textColor="?title_color"
+                android:background="@drawable/bg_home_card"/>
+        
             <RadioGroup
                 android:id="@+id/tile_mode"
                 android:layout_width="0dp"
                 android:layout_height="match_parent"
-                android:layout_weight="1"
-                android:orientation="horizontal">
-
-                <RadioButton
-                    android:id="@+id/tile_grid"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:layout_margin="4dp"
-                    android:button="@null"
-                    android:gravity="center"
-                    android:text="@string/home_tiles_grid"
-                    android:textColor="?title_color"
-                    android:background="@drawable/bg_tile_mode"/>
-
-                <RadioButton
-                    android:id="@+id/tile_linear"
-                    android:layout_width="0dp"
-                    android:layout_height="match_parent"
-                    android:layout_weight="1"
-                    android:layout_margin="4dp"
-                    android:button="@null"
-                    android:gravity="center"
-                    android:text="@string/home_tiles_list"
-                    android:textColor="?title_color"
-                    android:background="@drawable/bg_tile_mode"/>
+                android:layout_weight="1.4"
+                android:layout_margin="4dp"
+                android:orientation="horizontal"
+                android:background="@drawable/bg_home_card">
+        
+                <RadioButton android:id="@+id/tile_col1" android:text="1"
+                    android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:button="@null" android:gravity="center"
+                    android:textColor="?title_color" android:background="@drawable/bg_tile_mode"/>
+                <RadioButton android:id="@+id/tile_col2" android:text="2"
+                    android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:button="@null" android:gravity="center"
+                    android:textColor="?title_color" android:background="@drawable/bg_tile_mode"/>
+                <RadioButton android:id="@+id/tile_col5" android:text="5"
+                    android:layout_width="0dp" android:layout_height="match_parent"
+                    android:layout_weight="1" android:button="@null" android:gravity="center"
+                    android:textColor="?title_color" android:background="@drawable/bg_tile_mode"/>
             </RadioGroup>
-
+        
             <TextView
                 android:id="@+id/tile_add"
-                android:layout_width="48dp"
+                android:layout_width="38dp"
                 android:layout_height="match_parent"
                 android:layout_margin="4dp"
                 android:gravity="center"
                 android:text="+"
-                android:textSize="22sp"
+                android:textSize="20sp"
                 android:textColor="?title_color"
                 android:background="@drawable/bg_home_card"/>
         </LinearLayout>
-
+        
         <LinearLayout
             android:id="@+id/tile_list"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"/>
     </LinearLayout>
+    
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:layout_marginTop="10dp"
+        android:layout_marginBottom="6dp"
+        android:background="#408A8A8A"/>
+    
+    <androidx.appcompat.widget.SwitchCompat
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/tile_history"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_margin="4dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:background="@drawable/bg_home_card"
+        android:text="@string/trace"
+        android:textColor="?title_color"
+        app:trackTint="#6B6C6F"/>
+    
+    <androidx.appcompat.widget.SwitchCompat
+        xmlns:app="http://schemas.android.com/apk/res-auto"
+        android:id="@+id/tile_pinned"
+        android:layout_width="match_parent"
+        android:layout_height="40dp"
+        android:layout_margin="4dp"
+        android:paddingStart="12dp"
+        android:paddingEnd="12dp"
+        android:background="@drawable/bg_home_card"
+        android:text="@string/home_pinned"
+        android:textColor="?title_color"
+        app:trackTint="#6B6C6F"/>
+    
 </ScrollView>
