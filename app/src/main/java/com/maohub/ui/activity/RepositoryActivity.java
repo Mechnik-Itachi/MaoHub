@@ -409,4 +409,23 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         return mPresenter.getRepository().getOwner().getLogin()
                 + "/" + mPresenter.getRepository().getName();
     }
+    
+    @Override
+    protected boolean drawBehindStatusBar() {
+        return true;
+    }
+    
+    @Override
+    protected void onStatusBarInset(int top) {
+        setTopMargin(findViewById(R.id.toolbar), top);
+        setTopMargin(findViewById(R.id.header_text),
+                top + Math.round(86 * getResources().getDisplayMetrics().density));
+    }
+    
+    private void setTopMargin(View view, int margin) {
+        android.view.ViewGroup.MarginLayoutParams lp =
+                (android.view.ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        lp.topMargin = margin;
+        view.setLayoutParams(lp);
+    }
 }
