@@ -223,10 +223,7 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
 //        setToolbarTitle(repo.getFullName(), repo.getDefaultBranch());
         desc.setText(repo.getDescription());
         setBranchTitle(repo.getDefaultBranch());
-        String language = StringUtils.isBlank(repo.getLanguage()) ?
-                getString(R.string.unknown) : repo.getLanguage();
-        info.setText(String.format(Locale.getDefault(), "Language %s, size %s",
-               language, StringUtils.getSizeString(repo.getSize() * 1024)));
+        info.setVisibility(View.GONE);
 
         if (pagerAdapter.getCount() == 0) {
             pagerAdapter.setPagerList(FragmentPagerModel
@@ -358,6 +355,12 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             LayerDrawable icon = new LayerDrawable(new Drawable[]{getDrawable(icons[i]).mutate()});
             icon.setLayerSize(0, size, size);
             tabs.getTabAt(i).setIcon(icon);
+        }
+        for (int id : new int[]{R.id.stargazers_lay, R.id.froks_lay,
+                R.id.watchers_lay, R.id.issues_lay}) {
+            android.view.ViewGroup g = findViewById(id);
+            ((android.widget.ImageView) g.getChildAt(0)).setColorFilter(normal);
+            ((android.widget.TextView) g.getChildAt(1)).setTextColor(normal);
         }
     }
 
