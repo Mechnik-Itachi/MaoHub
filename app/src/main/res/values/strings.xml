@@ -565,4 +565,8 @@
     <string name="editor_replace_hint">Replace with</string>
     <string name="editor_replace">Replace</string>
     <string name="editor_replace_all">All</string>
+
+    <string name="home_tiles_bar">Bottom bar</string>
+    <string name="home_tiles_home">Home screen</string>
+    <string name="home_tiles_pinned">This item stays in the bar</string>
 </resources>
