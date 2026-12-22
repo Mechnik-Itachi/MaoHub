@@ -88,7 +88,10 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         historyAll = root.findViewById(R.id.home_history_all);
         historyEmpty = root.findViewById(R.id.home_history_empty);
         historyAll.setOnClickListener(v -> TraceActivity.show(getActivity()));
+        historySection = root.findViewById(R.id.home_history_section);
     }
+
+    private View historySection;
 
     @Override
     protected void initFragment(Bundle savedInstanceState) {
@@ -104,35 +107,14 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
     }
 
     private void loadTiles() {
-        tiles.removeAllViews();
-        boolean grid = HomeTiles.isGrid();
-        LinearLayout row = null;
-        for (String id : HomeTiles.getAll()) {
-            if (row == null || !grid || row.getChildCount() == 2) {
-                row = new LinearLayout(getActivity());
-                tiles.addView(row);
-            }
-            addTile(row, id);
-        }
-        if (grid && row != null && row.getChildCount() == 1) {
-            row.addView(new View(getActivity()), new LinearLayout.LayoutParams(0, 0, 1));
-            // отступы пустой половины как у плитки
-            LinearLayout.LayoutParams lp = (LinearLayout.LayoutParams) row.getChildAt(1).getLayoutParams();
-            lp.setMargins(((LinearLayout.LayoutParams) row.getChildAt(0).getLayoutParams()).leftMargin, 0,
-                    ((LinearLayout.LayoutParams) row.getChildAt(0).getLayoutParams()).rightMargin, 0);
-        }
-    }
-
-    private void addTile(LinearLayout row, String id) {
-        View tile = getLayoutInflater().inflate(R.layout.item_home_tile, row, false);
-        ((ImageView) tile.findViewById(R.id.tile_icon)).setImageResource(HomeTiles.icon(id));
-        ((TextView) tile.findViewById(R.id.tile_title)).setText(HomeTiles.title(id));
-        tile.setOnClickListener(v -> openTile(id));
-        tile.setOnLongClickListener(v -> {
-            TileEditActivity.show(getActivity());
-            return true;
-        });
-        row.addView(tile);
+        com.maohub.util.TileGrid.fill(getLayoutInflater(), tiles, HomeTiles.getAll(),
+                HomeTiles.getColumns(), (tile, id) -> {
+                    tile.setOnClickListener(v -> openTile(id));
+                    tile.setOnLongClickListener(v -> {
+                        TileEditActivity.show(getActivity());
+                        return true;
+                    });
+                });
     }
 
     private void openTile(String id) {
@@ -149,6 +131,8 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
             case "drafts": DraftsActivity.show(getActivity()); break;
             case "news": ((com.maohub.ui.activity.MainActivity) getActivity()).openTab("news"); break;
             case "search": com.maohub.ui.activity.SearchActivity.show(getActivity()); break;
+            case "history": TraceActivity.show(getActivity()); break;
+            case "pinned": PinEditActivity.show(getActivity()); break;
         }
     }
     
@@ -187,6 +171,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         }
         historyAll.setVisibility(traces.isEmpty() ? View.GONE : View.VISIBLE);
         historyEmpty.setVisibility(count == 0 ? View.VISIBLE : View.GONE);
+        historySection.setVisibility(HomeTiles.isHistoryShown() ? View.VISIBLE : View.GONE);
     }
 
     private void addChip(int icon, String title, Runnable action) {
@@ -211,6 +196,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
             row.setOnClickListener(v -> RepositoryActivity.show(getActivity(), owner, repo));
             pinnedList.addView(row);
         }
-        pinnedSection.setVisibility(pinnedList.getChildCount() == 0 ? View.GONE : View.VISIBLE);
+        pinnedSection.setVisibility(HomeTiles.isPinnedShown() && pinnedList.getChildCount() > 0
+                ? View.VISIBLE : View.GONE);
     }
 }
