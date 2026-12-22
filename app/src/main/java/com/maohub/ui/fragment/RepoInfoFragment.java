@@ -23,6 +23,7 @@ import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IRepoInfoContract;
 import com.maohub.mvp.model.Branch;
+import com.maohub.mvp.model.Release;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.RepositoryPermissions;
 import com.maohub.mvp.presenter.RepoInfoPresenter;
@@ -280,5 +281,36 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         readmeLoader = binding.readmeLoader;
         webView = binding.webView;
         binding.forkInfoText.setOnClickListener(v -> onViewClicked(v));
+    }
+    
+    @Override
+    public void showReleases(Release latest, int tagsCount) {
+        if (binding == null || (latest == null && tagsCount == 0)) return;
+        binding.releasesBtn.setVisibility(View.VISIBLE);
+        binding.releasesIcon.setColorFilter(binding.releasesName.getCurrentTextColor());
+        boolean isLatest = latest != null && !latest.isPreRelease() && !latest.isDraft();
+        binding.releasesLatest.setVisibility(isLatest ? View.VISIBLE : View.GONE);
+        if (latest != null) {
+            binding.releasesName.setText(StringUtils.isBlank(latest.getName())
+                    ? latest.getTagName() : latest.getName());
+            binding.releasesTime.setText(latest.getPublishedAt() == null ? "›"
+                    : android.text.format.DateUtils.getRelativeTimeSpanString(
+                            latest.getPublishedAt().getTime(), System.currentTimeMillis(),
+                            android.text.format.DateUtils.MINUTE_IN_MILLIS,
+                            android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE) + " ›");
+        } else {
+            binding.releasesName.setText("Теги: " + (tagsCount >= 30 ? "30+" : tagsCount));
+            binding.releasesTime.setText("›");
+        }
+        binding.releasesBtn.setOnClickListener(v -> {
+            Repository repo = mPresenter.getRepository();
+            if (latest != null) {
+                com.maohub.ui.activity.ReleasesActivity.show(getActivity(),
+                        repo.getOwner().getLogin(), repo.getName());
+            } else {
+                com.maohub.util.AppOpener.openInBrowser(getActivity(),
+                        "https://github.com/" + repo.getFullName() + "/tags");
+            }
+        });
     }
 }
