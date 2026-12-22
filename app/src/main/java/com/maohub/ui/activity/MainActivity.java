@@ -138,6 +138,21 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+        new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentViewCreated(
+                    @androidx.annotation.NonNull androidx.fragment.app.FragmentManager fm,
+                    @androidx.annotation.NonNull androidx.fragment.app.Fragment f,
+                    @androidx.annotation.NonNull android.view.View v,
+                    android.os.Bundle state) {
+                androidx.recyclerview.widget.RecyclerView list = v.findViewById(R.id.recycler_view);
+                if (list == null) return;
+                list.setClipToPadding(false);
+                list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(),
+                        (int) (76 * getResources().getDisplayMetrics().density));
+            }
+        }, true);
         setToolbarScrollAble(true);
         updateStartDrawerContent(R.menu.activity_main_drawer);
         removeEndDrawer();
