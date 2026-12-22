@@ -8,8 +8,8 @@ import android.widget.LinearLayout;
 import android.widget.RadioGroup;
 import android.widget.TextView;
 import android.widget.Toast;
-
 import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.SwitchCompat;
 import androidx.core.view.ViewCompat;
 
 import com.maohub.R;
@@ -18,6 +18,7 @@ import com.maohub.mvp.contract.base.IBaseContract;
 import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.util.BottomBar;
 import com.maohub.util.HomeTiles;
+import com.maohub.util.TileGrid;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -30,7 +31,9 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
     private View add;
     private List<String> tiles;
     private List<String> barIds;
-    private boolean avatar;
+    private SwitchCompat avatar;
+    private SwitchCompat history;
+    private SwitchCompat pinned;
 
     @Override
     protected int getLayoutId() {
@@ -48,53 +51,45 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
         list = root.findViewById(R.id.tile_list);
         mode = root.findViewById(R.id.tile_mode);
         add = root.findViewById(R.id.tile_add);
+        avatar = root.findViewById(R.id.tile_avatar);
+        history = root.findViewById(R.id.tile_history);
+        pinned = root.findViewById(R.id.tile_pinned);
     }
 
     @Override
     protected void initFragment(Bundle savedInstanceState) {
         tiles = HomeTiles.getAll();
         barIds = HomeTiles.getBar();
-        avatar = HomeTiles.isAvatar();
-        mode.check(HomeTiles.isGrid() ? R.id.tile_grid : R.id.tile_linear);
+        avatar.setChecked(HomeTiles.isAvatar());
+        history.setChecked(HomeTiles.isHistoryShown());
+        pinned.setChecked(HomeTiles.isPinnedShown());
+        int columns = HomeTiles.getColumns();
+        mode.check(columns == 1 ? R.id.tile_col1 : columns == 5 ? R.id.tile_col5 : R.id.tile_col2);
         mode.setOnCheckedChangeListener((group, id) -> render());
+        avatar.setOnCheckedChangeListener((b, on) -> render());
+        history.setOnCheckedChangeListener((b, on) -> {
+            if (on) tiles.remove("history");
+            render();
+        });
+        pinned.setOnCheckedChangeListener((b, on) -> {
+            if (on) tiles.remove("pinned");
+            render();
+        });
         add.setOnClickListener(v -> showPicker());
         render();
     }
-
+    
+    private int columns() {
+        int id = mode.getCheckedRadioButtonId();
+        return id == R.id.tile_col1 ? 1 : id == R.id.tile_col5 ? 5 : 2;
+    }
+    
     private void render() {
-        BottomBar.fill(bar, barIds, avatar, barIds.indexOf("home"));
+        BottomBar.fill(bar, barIds, avatar.isChecked(), barIds.indexOf("home"));
         for (int i = 0; i < barIds.size(); i++) {
-            View item = bar.getChildAt(i);
-            bindDrag(item, barIds.get(i));
-            if ("profile".equals(barIds.get(i))) {
-                item.setOnClickListener(v -> {
-                    avatar = !avatar;
-                    render();
-                });
-            }
+            bindDrag(bar.getChildAt(i), barIds.get(i));
         }
-
-        list.removeAllViews();
-        boolean grid = mode.getCheckedRadioButtonId() == R.id.tile_grid;
-        int height = (int) (64 * getResources().getDisplayMetrics().density);
-        LinearLayout row = null;
-        for (String id : tiles) {
-            if (row == null || !grid || row.getChildCount() == 2) {
-                row = new LinearLayout(getActivity());
-                list.addView(row);
-            }
-            View tile = getLayoutInflater().inflate(R.layout.item_home_tile, row, false);
-            tile.getLayoutParams().height = height;
-            ((ImageView) tile.findViewById(R.id.tile_icon)).setImageResource(HomeTiles.icon(id));
-            TextView title = tile.findViewById(R.id.tile_title);
-            title.setText(HomeTiles.title(id));
-            title.setMaxLines(2);
-            bindDrag(tile, id);
-            row.addView(tile);
-        }
-        if (grid && row != null && row.getChildCount() == 1) {
-            row.addView(new View(getActivity()), new LinearLayout.LayoutParams(0, 0, 1));
-        }
+        TileGrid.fill(getLayoutInflater(), list, tiles, columns(), this::bindDrag);
     }
 
     private void bindDrag(View view, String id) {
@@ -121,6 +116,10 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
                 Toast.makeText(getActivity(), R.string.home_tiles_pinned, Toast.LENGTH_SHORT).show();
                 return;
             }
+            if (!HomeTiles.canBeBar(inTiles)) {
+                Toast.makeText(getActivity(), R.string.home_tiles_only, Toast.LENGTH_SHORT).show();
+                return;
+            }
             barIds.set(barIds.indexOf(inBar), inTiles);
             tiles.set(tiles.indexOf(inTiles), inBar);
         }
@@ -130,7 +129,9 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
     private void showPicker() {
         List<String> free = new ArrayList<>();
         for (String id : HomeTiles.ALL) {
-            if (HomeTiles.canBeTile(id) && !barIds.contains(id)) free.add(id);
+            if (HomeTiles.canBeTile(id) && !barIds.contains(id)
+                    && !("history".equals(id) && history.isChecked())
+                    && !("pinned".equals(id) && pinned.isChecked())) free.add(id);
         }
         CharSequence[] titles = new CharSequence[free.size()];
         boolean[] checked = new boolean[free.size()];
@@ -158,6 +159,7 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
     }
 
     public void save() {
-        HomeTiles.save(tiles, mode.getCheckedRadioButtonId() == R.id.tile_grid, barIds, avatar);
+        HomeTiles.save(tiles, columns(), barIds,
+                avatar.isChecked(), history.isChecked(), pinned.isChecked());
     }
 }
