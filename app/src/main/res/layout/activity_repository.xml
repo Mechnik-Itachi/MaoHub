@@ -18,6 +18,7 @@
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/toolbar_layout"
+            android:background="?android:attr/windowBackground"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:fitsSystemWindows="true"
@@ -26,21 +27,23 @@
             app:titleEnabled="false"
             android:paddingTop="0dp">
 
-            <androidx.appcompat.widget.AppCompatImageView
-                android:id="@+id/user_avatar_bg"
+            <FrameLayout
+                android:id="@+id/header_bg"
                 android:layout_width="match_parent"
                 android:layout_height="match_parent"
-                app:layout_collapseMode="parallax"
-                app:layout_collapseParallaxMultiplier="0.5"
-                android:fitsSystemWindows="true"
-                android:scaleType="centerCrop"/>
-
-            <androidx.appcompat.widget.AppCompatImageView
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                app:layout_collapseMode="parallax"
-                android:background="@drawable/bg_header_fade"
-                android:fitsSystemWindows="true"/>
+                android:layout_marginBottom="60dp">
+            
+                <androidx.appcompat.widget.AppCompatImageView
+                    android:id="@+id/user_avatar_bg"
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:scaleType="centerCrop" />
+            
+                <View
+                    android:layout_width="match_parent"
+                    android:layout_height="match_parent"
+                    android:background="#66000000" />
+            </FrameLayout>
 
             <RelativeLayout
                 android:id="@+id/header_text"
@@ -49,7 +52,7 @@
                 android:layout_gravity="start|top"
                 android:paddingStart="@dimen/spacing_normal"
                 android:paddingEnd="@dimen/spacing_normal"
-                android:paddingBottom="120dp"
+                android:paddingBottom="124dp"
                 android:layout_marginTop="86dp">
 
                 <TextView
@@ -82,7 +85,7 @@
                 android:layout_gravity="bottom"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
-                android:layout_marginBottom="64dp"
+                android:layout_marginBottom="68dp"
                 android:background="@drawable/bg_tab_panel">
             
                 <LinearLayout android:id="@+id/stargazers_lay" style="@style/RepoCounter">
@@ -149,7 +152,7 @@
                 android:layout_gravity="bottom"
                 android:layout_marginStart="8dp"
                 android:layout_marginEnd="8dp"
-                android:layout_marginBottom="8dp"
+                android:layout_marginBottom="4dp"
                 android:background="@drawable/bg_tab_panel"
                 app:tabMode="scrollable"
                 app:tabInlineLabel="true"
