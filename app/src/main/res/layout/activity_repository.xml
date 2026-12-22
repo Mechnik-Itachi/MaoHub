@@ -49,7 +49,7 @@
                 android:layout_gravity="start|top"
                 android:paddingStart="@dimen/spacing_normal"
                 android:paddingEnd="@dimen/spacing_normal"
-                android:paddingBottom="64dp"
+                android:paddingBottom="120dp"
                 android:layout_marginTop="86dp">
 
                 <TextView
@@ -76,7 +76,34 @@
 
             </RelativeLayout>
 
-                <androidx.appcompat.widget.Toolbar
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="48dp"
+                android:layout_gravity="bottom"
+                android:layout_marginStart="8dp"
+                android:layout_marginEnd="8dp"
+                android:layout_marginBottom="64dp"
+                android:background="@drawable/bg_tab_panel">
+            
+                <LinearLayout android:id="@+id/stargazers_lay" style="@style/RepoCounter">
+                    <ImageView style="@style/RepoCounterIcon" android:src="@drawable/ic_star_title" />
+                    <TextView android:id="@+id/stargazers_num_text" style="@style/RepoCounterText" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/froks_lay" style="@style/RepoCounter">
+                    <ImageView style="@style/RepoCounterIcon" android:src="@drawable/ic_fork" />
+                    <TextView android:id="@+id/forks_num_text" style="@style/RepoCounterText" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/watchers_lay" style="@style/RepoCounter">
+                    <ImageView style="@style/RepoCounterIcon" android:src="@drawable/ic_watch" />
+                    <TextView android:id="@+id/watchers_num_text" style="@style/RepoCounterText" />
+                </LinearLayout>
+                <LinearLayout android:id="@+id/issues_lay" style="@style/RepoCounter">
+                    <ImageView style="@style/RepoCounterIcon" android:src="@drawable/ic_issues" />
+                    <TextView android:id="@+id/issues_num_text" style="@style/RepoCounterText" />
+                </LinearLayout>
+            </LinearLayout>
+
+            <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
