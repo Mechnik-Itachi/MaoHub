@@ -138,7 +138,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
-        initBottomBar();
         setToolbarScrollAble(true);
         updateStartDrawerContent(R.menu.activity_main_drawer);
         removeEndDrawer();
@@ -477,40 +476,45 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         frameLayoutContent = root.findViewById(R.id.frame_layout_content);
     }
     
-    private void initBottomBar() {
-        bindBarItem(R.id.bar_home, R.id.nav_home);
-        bindBarItem(R.id.bar_news, R.id.nav_news);
-        bindBarItem(R.id.bar_search, R.id.nav_search);
-        bindBarItem(R.id.bar_notifications, R.id.nav_notifications);
-        bindBarItem(R.id.bar_profile, R.id.nav_profile);
-    
-        GlideApp.with(getActivity())
-                .load(AppData.INSTANCE.getLoggedUser().getAvatarUrl())
-                .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
-                .placeholder(R.drawable.ic_menu_person)
-                .circleCrop()
-                .into((ImageView) findViewById(R.id.bar_profile));
-    }
-    
-    private void bindBarItem(int viewId, int navId) {
-        findViewById(viewId).setOnClickListener(v -> {
-            updateFragmentByNavId(navId);
-            if (FRAGMENT_NAV_ID_LIST.contains(navId)) navViewStart.setCheckedItem(navId);
-        });
-    }
-    
     private void updateBottomBar() {
-        tintBarItem(R.id.bar_home, selectedPage == R.id.nav_home);
-        tintBarItem(R.id.bar_news, selectedPage == R.id.nav_news);
+        android.widget.LinearLayout bar = findViewById(R.id.bottom_bar);
+        List<String> ids = com.maohub.util.HomeTiles.getBar();
+        int active = -1;
+        for (int i = 0; i < ids.size(); i++) {
+            if (navId(ids.get(i)) == selectedPage) active = i;
+        }
+        com.maohub.util.BottomBar.fill(bar, ids, com.maohub.util.HomeTiles.isAvatar(), active);
+        for (int i = 0; i < ids.size(); i++) {
+            String id = ids.get(i);
+            bar.getChildAt(i).setOnClickListener(v -> openTab(id));
+        }
     }
     
-    private void tintBarItem(int viewId, boolean active) {
-        TypedValue value = new TypedValue();
-        getTheme().resolveAttribute(active ? androidx.appcompat.R.attr.colorAccent
-                : R.attr.subtitle_color, value, true);
-        int color = value.resourceId != 0
-                ? ContextCompat.getColor(this, value.resourceId) : value.data;
-        ImageViewCompat.setImageTintList((ImageView) findViewById(viewId),
-                ColorStateList.valueOf(color));
+    public void openTab(String id) {
+        int navId = navId(id);
+        updateFragmentByNavId(navId);
+        if (FRAGMENT_NAV_ID_LIST.contains(navId)) navViewStart.setCheckedItem(navId);
+    }
+    
+    private int navId(String id) {
+        switch (id) {
+            case "home": return R.id.nav_home;
+            case "news": return R.id.nav_news;
+            case "search": return R.id.nav_search;
+            case "notifications": return R.id.nav_notifications;
+            case "profile": return R.id.nav_profile;
+            case "issues": return R.id.nav_issues;
+            case "trending": return R.id.nav_trending;
+            case "bookmarks": return R.id.nav_bookmarks;
+            case "repos": return R.id.nav_owned;
+            case "starred": return R.id.nav_starred;
+            default: return R.id.nav_drafts;
+        }
+    }
+    
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateBottomBar();
     }
 }
