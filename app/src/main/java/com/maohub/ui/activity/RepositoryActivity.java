@@ -144,7 +144,7 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         toolbarTitleContainer.setOnClickListener(v -> {
             if (mPresenter.getRepository() != null) mPresenter.loadBranchesAndTags();
         });
-        float blur = 3 * getResources().getDisplayMetrics().density;
+        float blur = 12 * getResources().getDisplayMetrics().density;
         userImageViewBg.setRenderEffect(
                 RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP));
     }
