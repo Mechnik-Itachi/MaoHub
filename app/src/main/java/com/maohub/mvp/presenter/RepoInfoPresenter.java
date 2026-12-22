@@ -47,7 +47,7 @@ public class RepoInfoPresenter extends BasePagerPresenter<IRepoInfoContract.View
     @Override
     protected void loadData() {
         mView.showRepoInfo(repository);
-        loadReleases();,
+        loadReleases();
         if(readmeSource == null){
             loadReadMe();
         }
