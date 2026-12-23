@@ -42,25 +42,31 @@ public class FilePathAdapter extends BaseAdapter<FilePathAdapter.ViewHolder, Fil
     @Override
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         super.onBindViewHolder(holder, position);
-        String pathName = data.get(position).getName();
-        holder.arrow.setVisibility(View.VISIBLE);
-        if(pathName.equals("")){
-            holder.path.setText(".");
-        }else{
-            holder.path.setText(data.get(position).getName());
-        }
+        String name = data.get(position).getName();
+        boolean root = name.equals("");
+        boolean last = position == data.size() - 1;
+        holder.path.setVisibility(root ? View.GONE : View.VISIBLE);
+        holder.arrow.setVisibility(root || last ? View.GONE : View.VISIBLE);
+        holder.path.setText(name);
+        holder.path.setBackgroundResource(last ? R.drawable.bg_crumb : 0);
+        if (!last) holder.path.setPadding(0, 0, 0, 0);
+        holder.path.setTextColor(last
+                ? com.maohub.util.ViewUtils.getAccentColor(holder.path.getContext())
+                : holder.normalColor);
 
     }
 
     class ViewHolder extends BaseViewHolder {
         AppCompatImageView arrow;
         TextView path;
-
+        int normalColor;
+        
         public ViewHolder(@NonNull View itemView) {
             super(itemView);
             LayoutItemFilePathBinding binding = LayoutItemFilePathBinding.bind(itemView);
             arrow = binding.arrow;
             path = binding.path;
+            normalColor = path.getCurrentTextColor();
         }
     }
 
