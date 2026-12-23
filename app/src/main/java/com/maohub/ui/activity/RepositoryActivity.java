@@ -351,7 +351,7 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
     private void setupTabs() {
         TabLayout tabs = findViewById(R.id.tab_layout);
         int[] icons = {R.drawable.ic_info_title, R.drawable.ic_folder, R.drawable.ic_commit,
-                R.drawable.ic_menu_news, R.drawable.ic_run_play};
+                R.drawable.ic_activity, R.drawable.ic_run_play};
         TypedArray a = obtainStyledAttributes(new int[]{android.R.attr.textColorSecondary});
         int normal = a.getColor(0, 0);
         a.recycle();
