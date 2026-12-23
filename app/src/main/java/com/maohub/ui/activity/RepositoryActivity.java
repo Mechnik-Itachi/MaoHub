@@ -159,6 +159,25 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         TypedArray bg = obtainStyledAttributes(new int[]{android.R.attr.windowBackground});
         findViewById(R.id.toolbar_layout).setBackground(bg.getDrawable(0));
         bg.recycle();
+        com.google.android.material.appbar.AppBarLayout appBar = findViewById(R.id.app_bar);
+        com.google.android.material.appbar.AppBarLayout.Behavior behavior =
+                new com.google.android.material.appbar.AppBarLayout.Behavior() {
+            @Override
+            public boolean onStartNestedScroll(androidx.coordinatorlayout.widget.CoordinatorLayout parent,
+                    com.google.android.material.appbar.AppBarLayout child, View directTargetChild,
+                    View target, int axes, int type) {
+                return viewPager.getCurrentItem() == 0 && super.onStartNestedScroll(
+                        parent, child, directTargetChild, target, axes, type);
+            }
+        };
+        behavior.setDragCallback(new com.google.android.material.appbar.AppBarLayout.Behavior.DragCallback() {
+            @Override
+            public boolean canDrag(@NonNull com.google.android.material.appbar.AppBarLayout layout) {
+                return viewPager.getCurrentItem() == 0;
+            }
+        });
+        ((androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) appBar.getLayoutParams())
+                .setBehavior(behavior);
     }
 
     @Override
@@ -446,5 +465,12 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
                 (android.view.ViewGroup.MarginLayoutParams) view.getLayoutParams();
         lp.topMargin = margin;
         view.setLayoutParams(lp);
+    }
+    
+    @Override
+    public void onPageSelected(int position) {
+        super.onPageSelected(position);
+        ((com.google.android.material.appbar.AppBarLayout) findViewById(R.id.app_bar))
+                .setExpanded(position == 0, true);
     }
 }
