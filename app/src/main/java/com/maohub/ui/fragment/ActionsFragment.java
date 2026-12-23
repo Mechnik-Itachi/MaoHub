@@ -16,7 +16,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
@@ -32,6 +31,7 @@ import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowRun;
+import com.maohub.mvp.model.RepositoryPermissions;
 import com.maohub.mvp.presenter.ActionsPresenter;
 import com.maohub.ui.activity.CodeEditorActivity;
 import com.maohub.ui.activity.RepositoryActivity;
@@ -69,6 +69,9 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     private View workflowsScrim;
     private View panelProgress;
     private LinearLayout panelRows;
+    private boolean canWrite;
+    private View newRow;
+    private View newDivider;
 
     private final Handler pollHandler = new Handler(Looper.getMainLooper());
 
@@ -79,10 +82,12 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         }
     };
 
-    public static ActionsFragment create(@NonNull String user, @NonNull String repo) {
+    public static ActionsFragment create(@NonNull Repository repository) {
         ActionsFragment fragment = new ActionsFragment();
         fragment.setArguments(BundleHelper.builder()
-                .put("user", user).put("repo", repo).build());
+                .put("user", repository.getOwner().getLogin())
+                .put("repo", repository.getName())
+                .put("info", repository).build());
         return fragment;
     }
 
@@ -135,6 +140,9 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         runButton.setOnClickListener(v -> {
             if (selectedWorkflow != null) mPresenter.prepareRun(selectedWorkflow);
         });
+        newRow = view.findViewById(R.id.workflows_new_row);
+        newDivider = view.findViewById(R.id.workflows_new_divider);
+        updateCanWrite((Repository) getArguments().getParcelable("info"));
         updateBar();
     }
 
@@ -159,6 +167,16 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         int color = selected ? 0xFF06210F : 0xFFA0A4AB;
         runText.setTextColor(color);
         runIcon.setColorFilter(color);
+    }
+
+    private void updateCanWrite(Repository r) {
+        RepositoryPermissions p = r == null ? null : r.getPermissions();
+        if (p != null && (p.isAdmin() || p.isPush())) canWrite = true;
+        if (runButton == null) return;
+        int visibility = canWrite ? View.VISIBLE : View.GONE;
+        runButton.setVisibility(visibility);
+        newRow.setVisibility(visibility);
+        newDivider.setVisibility(visibility);
     }
 
     private void togglePanel() {
@@ -344,6 +362,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     @Override
     public void onRepositoryInfoUpdated(Repository repository) {
         if (branchName == null) branchName = repository.getDefaultBranch();
+        updateCanWrite(repository);
     }
 
     @Override
