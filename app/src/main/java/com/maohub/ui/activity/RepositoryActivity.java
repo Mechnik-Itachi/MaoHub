@@ -156,6 +156,9 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             }
         });
         headerBg.setClipToOutline(true);
+        TypedArray bg = obtainStyledAttributes(new int[]{android.R.attr.windowBackground});
+        findViewById(R.id.toolbar_layout).setBackground(bg.getDrawable(0));
+        bg.recycle();
     }
 
     @Override
