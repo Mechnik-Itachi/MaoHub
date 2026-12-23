@@ -37,6 +37,7 @@
         <item name="appbar_theme">@style/AppbarThemeLight</item>
         <item name="android:contextPopupMenuStyle" tools:targetApi="n">@style/ContextPopupThemeLight</item>
         <item name="popup_menu_theme">@style/PopupMenuLight</item>
+        <item name="ng_icon_color">@color/ng_icon_light</item>
     </style>
 
     <style name="DialogThemeLight" parent="Theme.AppCompat.Light.Dialog.Alert">
