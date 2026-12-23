@@ -138,6 +138,7 @@
         <activity android:name=".ui.activity.DraftsActivity"/>
         <activity android:name=".ui.activity.PinEditActivity"/>
         <activity android:name=".ui.activity.TileEditActivity"/>
+        <activity android:name=".ui.activity.SymbolKeysActivity"/>
 
     </application>
 
