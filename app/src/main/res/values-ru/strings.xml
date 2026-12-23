@@ -562,4 +562,23 @@
     <string name="ce_switch_colors">Сменить цветовую схему</string>
     <string name="ce_switch_typeface">Сменить шрифт</string>
     <string name="ce_symbol_panel">Панель символов</string>
+    
+    <string name="ce_symbol_none">Нет</string>
+    <string name="ce_symbol_insert">Вставить текст</string>
+    <string name="ce_symbol_indent">Увеличить отступ</string>
+    <string name="ce_symbol_unindent">Уменьшить отступ</string>
+    <string name="ce_symbol_copy">Копировать</string>
+    <string name="ce_symbol_cut">Вырезать</string>
+    <string name="ce_symbol_paste">Вставить из буфера</string>
+    <string name="ce_symbol_select_all">Выделить всё</string>
+    <string name="ce_symbol_select_word">Выделить слово</string>
+    <string name="ce_symbol_duplicate">Дублировать строку</string>
+    <string name="ce_symbol_add">Добавить</string>
+    <string name="ce_symbol_edit">Изменить</string>
+    <string name="ce_symbol_delete">Удалить</string>
+    <string name="ce_symbol_name">Название</string>
+    <string name="ce_symbol_click">Нажатие</string>
+    <string name="ce_symbol_long_click">Долгое нажатие</string>
+    <string name="ce_symbol_text">Текст</string>
+    <string name="ce_symbol_help">$$ знак $\n$S начало выделения\n$E конец выделения\n$T выделенный текст</string>
 </resources>
