@@ -57,6 +57,45 @@
             android:tint="?android:attr/colorBackground" />
     </LinearLayout>
 
-    <include layout="@layout/fragment_list"/>
+    <FrameLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1"
+        android:layout_marginTop="4dp">
+    
+        <include layout="@layout/fragment_list"/>
+    
+        <View
+            android:id="@+id/add_scrim"
+            android:layout_width="match_parent"
+            android:layout_height="match_parent"
+            android:background="#A8000000"
+            android:clickable="true"
+            android:focusable="true"
+            android:visibility="gone"/>
+    
+        <LinearLayout
+            android:id="@+id/add_menu"
+            android:layout_width="210dp"
+            android:layout_height="wrap_content"
+            android:layout_gravity="end"
+            android:layout_marginEnd="8dp"
+            android:orientation="vertical"
+            android:paddingTop="4dp"
+            android:paddingBottom="4dp"
+            android:background="@drawable/bg_tab_panel"
+            android:visibility="gone">
+    
+            <LinearLayout android:id="@+id/add_new" style="@style/AddRow">
+                <ImageView style="@style/AddRowIcon" android:src="@drawable/ic_file" />
+                <TextView style="@style/AddRowText" android:text="@string/new_file" />
+            </LinearLayout>
+    
+            <LinearLayout android:id="@+id/add_upload" style="@style/AddRow">
+                <ImageView style="@style/AddRowIcon" android:src="@drawable/ic_upload" />
+                <TextView style="@style/AddRowText" android:text="@string/upload_files" />
+            </LinearLayout>
+        </LinearLayout>
+    </FrameLayout>
 
 </LinearLayout>
