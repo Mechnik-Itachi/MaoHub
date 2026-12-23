@@ -22,6 +22,7 @@
         <item name="colorPrimary">@color/amoled_dark_color_primary</item>
         <item name="colorPrimaryDark">@color/amoled_dark_color_primary_dark</item>
         <item name="colorAccent">@color/amoled_dark_color_accent</item>
+        <item name="android:colorBackground">@color/amoled_dark_color_window_background</item>
         <item name="android:windowBackground">@color/amoled_dark_color_window_background</item>
         <item name="preferenceTheme">@style/PreferenceThemeOverlay.v14.Material</item>
         <item name="android:textColor">#FFFFFF</item>
