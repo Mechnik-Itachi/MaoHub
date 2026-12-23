@@ -27,7 +27,7 @@ public class BottomBar {
                     .inflate(R.layout.item_bar, bar, false);
             view.setContentDescription(context.getString(HomeTiles.title(id)));
             if (avatar && "profile".equals(id)) {
-                int p = (int) (14 * context.getResources().getDisplayMetrics().density);
+                int p = view.getPaddingLeft();
                 view.setPadding(p, p, p, p);
                 GlideApp.with(context)
                         .load(AppData.INSTANCE.getLoggedUser().getAvatarUrl())
