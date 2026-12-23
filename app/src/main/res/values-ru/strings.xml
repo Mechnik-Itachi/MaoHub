@@ -538,4 +538,28 @@
     <string name="home_tiles_columns">Колонки</string>
     <string name="home_tiles_avatar">Аватар вместо значка профиля</string>
     <string name="home_tiles_only">Этот пункт только для плиток</string>
+
+    <string name="ce_undo">Отменить</string>
+    <string name="ce_redo">Повторить</string>
+    <string name="ce_cursor_actions">Действия с курсором</string>
+    <string name="ce_goto_end">В конец файла</string>
+    <string name="ce_move_up">Вверх</string>
+    <string name="ce_move_down">Вниз</string>
+    <string name="ce_move_left">Влево</string>
+    <string name="ce_move_right">Вправо</string>
+    <string name="ce_home">В начало строки</string>
+    <string name="ce_end">В конец строки</string>
+    <string name="ce_feature_switches">Функции</string>
+    <string name="ce_wordwrap">Перенос строк</string>
+    <string name="ce_line_number">Номера строк</string>
+    <string name="ce_pin_line_number">Закрепить номера строк</string>
+    <string name="ce_magnifier">Лупа</string>
+    <string name="ce_icu">Использовать библиотеку ICU</string>
+    <string name="ce_completion_anim">Анимация окна автодополнения</string>
+    <string name="ce_soft_kbd">Экранная клавиатура</string>
+    <string name="ce_hide_kbd_hard">Скрывать экранную клавиатуру при физической</string>
+    <string name="ce_switch_language">Сменить язык</string>
+    <string name="ce_switch_colors">Сменить цветовую схему</string>
+    <string name="ce_switch_typeface">Сменить шрифт</string>
+    <string name="ce_symbol_panel">Панель символов</string>
 </resources>
