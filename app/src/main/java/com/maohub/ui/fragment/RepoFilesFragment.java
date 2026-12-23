@@ -225,15 +225,28 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
     
     private void showAddMenu() {
         View root = getView();
-        boolean show = root.findViewById(R.id.add_menu).getVisibility() != View.VISIBLE;
-        setAddMenuVisible(show);
+        setAddMenuVisible(root.findViewById(R.id.add_scrim).getVisibility() != View.VISIBLE);
     }
     
     private void setAddMenuVisible(boolean visible) {
         View root = getView();
-        int v = visible ? View.VISIBLE : View.GONE;
-        root.findViewById(R.id.add_scrim).setVisibility(v);
-        root.findViewById(R.id.add_menu).setVisibility(v);
+        root.findViewById(R.id.add_scrim).setVisibility(visible ? View.VISIBLE : View.GONE);
+        View menu = root.findViewById(R.id.add_menu);
+        menu.animate().cancel();
+        if (visible) {
+            menu.setAlpha(0f);
+            menu.setScaleX(0.8f);
+            menu.setScaleY(0.8f);
+            menu.setVisibility(View.VISIBLE);
+            menu.post(() -> {
+                menu.setPivotX(menu.getWidth());
+                menu.setPivotY(0);
+                menu.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(160).start();
+            });
+        } else if (menu.getVisibility() == View.VISIBLE) {
+            menu.animate().alpha(0f).scaleX(0.8f).scaleY(0.8f).setDuration(120)
+                    .withEndAction(() -> menu.setVisibility(View.GONE)).start();
+        }
     }
 
     private void pickFiles() {
