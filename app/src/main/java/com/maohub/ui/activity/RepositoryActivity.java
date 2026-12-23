@@ -376,6 +376,8 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         }
         android.view.View counters = (android.view.View) findViewById(R.id.stargazers_lay).getParent();
         counters.getBackground().mutate().setAlpha(140);
+        counters.setClipToOutline(true);
+        tabs.setClipToOutline(true);
     }
 
     public interface RepositoryListener{
