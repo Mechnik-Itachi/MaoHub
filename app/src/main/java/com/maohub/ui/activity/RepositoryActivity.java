@@ -374,6 +374,8 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
             ((android.widget.ImageView) g.getChildAt(0)).setColorFilter(normal);
             ((android.widget.TextView) g.getChildAt(1)).setTextColor(normal);
         }
+        android.view.View counters = (android.view.View) findViewById(R.id.stargazers_lay).getParent();
+        counters.getBackground().mutate().setAlpha(140);
     }
 
     public interface RepositoryListener{
