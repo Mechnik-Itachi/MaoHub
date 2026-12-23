@@ -71,7 +71,6 @@ public class FragmentPagerModel {
                 new FragmentPagerModel(context.getString(R.string.actions),
                         getFragment(fragments, 4,
                                 () -> ActionsFragment.create(repository)))
-                                repository.getName())))
         ));
     }
 
