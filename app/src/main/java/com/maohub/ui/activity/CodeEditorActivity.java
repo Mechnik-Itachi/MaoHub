@@ -444,6 +444,10 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         if (id == R.id.ce_switch_language) { chooseLanguage(); return true; }
         if (id == R.id.ce_switch_colors) { chooseTheme(); return true; }
         if (id == R.id.ce_switch_typeface) { chooseTypeface(); return true; }
+        if (id == R.id.ce_symbol_panel) {
+            startActivity(new Intent(this, SymbolKeysActivity.class));
+            return true;
+        }
         if (item.getItemId() == R.id.action_commit) {
             Intent data = new Intent();
             data.putExtra("text", codeEdit.getText().toString());
@@ -517,5 +521,11 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         symbolBar = binding.symbolBar;
         symbolContainer = binding.symbolContainer;
         symbolDivider = binding.symbolDivider;
+    }
+    
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (codeEdit != null) applyEditorTheme();
     }
 }
