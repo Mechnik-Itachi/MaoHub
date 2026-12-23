@@ -147,7 +147,7 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         float blur = 12 * getResources().getDisplayMetrics().density;
         userImageViewBg.setRenderEffect(
                 RenderEffect.createBlurEffect(blur, blur, Shader.TileMode.CLAMP));
-        final float radius = 24 * getResources().getDisplayMetrics().density;
+        final float radius = 20 * getResources().getDisplayMetrics().density;
         View headerBg = findViewById(R.id.header_bg);
         headerBg.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
