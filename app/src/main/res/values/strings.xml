@@ -597,4 +597,23 @@
     <string name="ce_switch_colors">Switch Color Scheme</string>
     <string name="ce_switch_typeface">Switch Typeface</string>
     <string name="ce_symbol_panel">Symbol Panel</string>
+
+    <string name="ce_symbol_none">None</string>
+    <string name="ce_symbol_insert">Insert text</string>
+    <string name="ce_symbol_indent">Indent</string>
+    <string name="ce_symbol_unindent">Unindent</string>
+    <string name="ce_symbol_copy">Copy</string>
+    <string name="ce_symbol_cut">Cut</string>
+    <string name="ce_symbol_paste">Paste</string>
+    <string name="ce_symbol_select_all">Select all</string>
+    <string name="ce_symbol_select_word">Select word</string>
+    <string name="ce_symbol_duplicate">Duplicate line</string>
+    <string name="ce_symbol_add">Add</string>
+    <string name="ce_symbol_edit">Edit</string>
+    <string name="ce_symbol_delete">Delete</string>
+    <string name="ce_symbol_name">Name</string>
+    <string name="ce_symbol_click">Tap</string>
+    <string name="ce_symbol_long_click">Long press</string>
+    <string name="ce_symbol_text">Text</string>
+    <string name="ce_symbol_help">$$ is $\n$S selection start\n$E selection end\n$T selected text</string>
 </resources>
