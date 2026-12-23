@@ -54,4 +54,6 @@
     
     <item android:id="@+id/ce_switch_typeface" android:title="Switch Typeface"/>
 
+    <item android:id="@+id/ce_symbol_panel" android:title="Symbol Panel"/>
+    
 </menu>
