@@ -54,7 +54,7 @@
             android:background="@drawable/bg_add"
             android:contentDescription="@string/new_file"
             android:src="@drawable/ic_add"
-            android:tint="?android:attr/colorBackground" />
+            android:tint="?attr/ng_icon_color" />
     </LinearLayout>
 
     <FrameLayout
