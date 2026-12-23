@@ -179,6 +179,11 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         });
         ((androidx.coordinatorlayout.widget.CoordinatorLayout.LayoutParams) appBar.getLayoutParams())
                 .setBehavior(behavior);
+        appBar.addOnOffsetChangedListener((layout, offset) -> {
+            int range = layout.getTotalScrollRange();
+            float collapsed = range == 0 ? 0f : (float) -offset / range;
+            toolbar.getBackground().mutate().setAlpha(140 + Math.round(115 * collapsed));
+        });
     }
 
     @Override
