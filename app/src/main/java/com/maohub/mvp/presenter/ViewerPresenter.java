@@ -294,8 +294,9 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
             public void onSuccess(HttpResponse<ResponseBody> response) {
                 mView.hideLoading();
                 try {
-                    editBaseSha = fileModel.getSha();          // ← новая строка
-                    mView.showEditor(response.body().string());
+                    byte[] data = response.body().bytes();
+                    editBaseSha = blobSha(data);
+                    mView.showEditor(new String(data, "UTF-8"));
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -390,6 +391,16 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
     private static String parseSha(ResponseBody rb){
         try {
             return new JSONObject(rb.string()).getJSONObject("object").getString("sha");
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    private static String blobSha(byte[] data){
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+            md.update(("blob " + data.length + "\0").getBytes("UTF-8"));
+            return String.format("%040x", new java.math.BigInteger(1, md.digest(data)));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
