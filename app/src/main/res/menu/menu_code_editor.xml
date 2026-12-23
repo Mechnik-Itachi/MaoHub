@@ -23,37 +23,37 @@
     android:icon="@drawable/ic_commit_title"
     app:showAsAction="always"/>
 
-    <item android:title="Cursor Actions">
+    <item android:title="@string/ce_cursor_actions">
         <menu>
-            <item android:id="@+id/ce_goto_end" android:title="Go to End"/>
-            <item android:id="@+id/ce_move_up" android:title="Move Up"/>
-            <item android:id="@+id/ce_move_down" android:title="Move Down"/>
-            <item android:id="@+id/ce_move_left" android:title="Move Left"/>
-            <item android:id="@+id/ce_move_right" android:title="Move Right"/>
-            <item android:id="@+id/ce_home" android:title="Home"/>
-            <item android:id="@+id/ce_end" android:title="End"/>
+            <item android:id="@+id/ce_goto_end" android:title="@string/ce_goto_end"/>
+            <item android:id="@+id/ce_move_up" android:title="@string/ce_move_up"/>
+            <item android:id="@+id/ce_move_down" android:title="@string/ce_move_down"/>
+            <item android:id="@+id/ce_move_left" android:title="@string/ce_move_left"/>
+            <item android:id="@+id/ce_move_right" android:title="@string/ce_move_right"/>
+            <item android:id="@+id/ce_home" android:title="@string/ce_home"/>
+            <item android:id="@+id/ce_end" android:title="@string/ce_end"/>
         </menu>
     </item>
     
-    <item android:title="Feature Switches">
+    <item android:title="@string/ce_feature_switches">
         <menu>
-            <item android:id="@+id/ce_wordwrap" android:checkable="true" android:title="Wordwrap"/>
-            <item android:id="@+id/ce_line_number" android:checkable="true" android:title="Line number visibility"/>
-            <item android:id="@+id/ce_pin_line_number" android:checkable="true" android:title="Pin line number"/>
-            <item android:id="@+id/ce_magnifier" android:checkable="true" android:title="Magnifier"/>
-            <item android:id="@+id/ce_icu" android:checkable="true" android:title="Use ICU library"/>
-            <item android:id="@+id/ce_completion_anim" android:checkable="true" android:title="Completion window animation"/>
-            <item android:id="@+id/ce_soft_kbd" android:checkable="true" android:title="Enable soft keyboard"/>
-            <item android:id="@+id/ce_hide_kbd_hard" android:checkable="true" android:title="Hide soft keyboard if hardware keyboard available"/>
+            <item android:id="@+id/ce_wordwrap" android:checkable="true" android:title="@string/ce_wordwrap"/>
+            <item android:id="@+id/ce_line_number" android:checkable="true" android:title="@string/ce_line_number"/>
+            <item android:id="@+id/ce_pin_line_number" android:checkable="true" android:title="@string/ce_pin_line_number"/>
+            <item android:id="@+id/ce_magnifier" android:checkable="true" android:title="@string/ce_magnifier"/>
+            <item android:id="@+id/ce_icu" android:checkable="true" android:title="@string/ce_icu"/>
+            <item android:id="@+id/ce_completion_anim" android:checkable="true" android:title="@string/ce_completion_anim"/>
+            <item android:id="@+id/ce_soft_kbd" android:checkable="true" android:title="@string/ce_soft_kbd"/>
+            <item android:id="@+id/ce_hide_kbd_hard" android:checkable="true" android:title="@string/ce_hide_kbd_hard"/>
         </menu>
     </item>
 
-    <item android:id="@+id/ce_switch_language" android:title="Switch Language"/>
+    <item android:id="@+id/ce_switch_language" android:title="@string/ce_switch_language"/>
     
-    <item android:id="@+id/ce_switch_colors" android:title="Switch Color Scheme"/>
+    <item android:id="@+id/ce_switch_colors" android:title="@string/ce_switch_colors"/>
     
-    <item android:id="@+id/ce_switch_typeface" android:title="Switch Typeface"/>
+    <item android:id="@+id/ce_switch_typeface" android:title="@string/ce_switch_typeface"/>
 
-    <item android:id="@+id/ce_symbol_panel" android:title="Symbol Panel"/>
+    <item android:id="@+id/ce_symbol_panel" android:title="@string/ce_symbol_panel"/>
     
 </menu>
