@@ -242,10 +242,19 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         symbolDivider.setBackgroundColor(scheme.getColor(EditorColorScheme.LINE_DIVIDER));
         symbolBar.bindEditor(codeEdit);
         symbolBar.removeSymbols();
-        symbolBar.addSymbols(SYMBOLS, SYMBOL_INSERT_TEXT);
-        symbolBar.getChildAt(1).setOnClickListener(v -> {
-            if (codeEdit.isEditable()) codeEdit.unindentSelection();
-        });
+        java.util.ArrayList<com.maohub.mvp.model.SymbolKey> keys = com.maohub.mvp.model.SymbolKey.load();
+        String[] names = new String[keys.size()];
+        for (int i = 0; i < names.length; i++) names[i] = keys.get(i).name;
+        symbolBar.addSymbols(names, names);
+        for (int i = 0; i < names.length; i++) {
+            com.maohub.mvp.model.SymbolKey key = keys.get(i);
+            android.view.View button = symbolBar.getChildAt(i);
+            button.setOnClickListener(v -> com.maohub.mvp.model.SymbolKey.run(codeEdit, key.action, key.text));
+            if (key.longAction != null) button.setOnLongClickListener(v -> {
+                com.maohub.mvp.model.SymbolKey.run(codeEdit, key.longAction, key.longText);
+                return true;
+            });
+        }
         symbolBar.setTextColor(fg);
         symbolBar.forEachButton(b -> b.setTypeface(codeEdit.getTypefaceText()));
             findViewById(R.id.search_panel).setBackgroundColor(bg);
@@ -266,11 +275,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             ((android.widget.TextView) findViewById(id)).setTextColor(tv.data);
         }
     }
-
-    private static final String[] SYMBOLS = {"->", "<-", "{", "}", "(", ")", ",", ".", ";", "\"", "?",
-        "+", "-", "*", "/", "<", ">", "[", "]", ":"};
-    private static final String[] SYMBOL_INSERT_TEXT = {"\t", "", "{}", "}", "(", ")", ",", ".", ";", "\"", "?",
-        "+", "-", "*", "/", "<", ">", "[", "]", ":"};
 
     private void ensureTextmateTheme() {
         if (!(codeEdit.getColorScheme() instanceof io.github.rosemoe.sora.langs.textmate.TextMateColorScheme)) {
