@@ -156,8 +156,10 @@
                 app:tabMode="scrollable"
                 app:tabInlineLabel="true"
                 app:tabIndicator="@drawable/tab_indicator"
-                app:tabIndicatorGravity="stretch"
-                app:tabIndicatorColor="@color/tab_pill"
+                app:tabIndicatorGravity="bottom"
+                app:tabIndicatorColor="?attr/colorAccent"
+                app:tabIndicatorHeight="3dp"
+                app:tabIndicatorFullWidth="false"
                 app:tabTextAppearance="@style/TextAppearance.Design.Tab" />
 
         </com.google.android.material.appbar.CollapsingToolbarLayout>
