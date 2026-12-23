@@ -254,7 +254,7 @@
     <string name="markdown_editor">Использовать редактор резметки</string>
 
     <string name="created_at">Создано</string>
-    <string name="forked_at">Форк создан:</string>
+    <string name="forked_at">Создан:</string>
     <string name="latest_update">Послденне обновление</string>
     <string name="latest_commit">Последние коммиты</string>
     <string name="issue_title_null_tip">Название задачи не может быть пустым.</string>
