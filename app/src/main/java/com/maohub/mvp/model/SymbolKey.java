@@ -1,102 +1,220 @@
-package com.maohub.mvp.model;
+package com.maohub.ui.activity;
 
-import com.maohub.util.JSONUtils;
+import android.os.Bundle;
+import android.util.TypedValue;
+import android.view.MenuItem;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.EditText;
+import android.widget.LinearLayout;
+import android.widget.ScrollView;
+import android.widget.Spinner;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.appcompat.widget.Toolbar;
+import androidx.recyclerview.widget.ItemTouchHelper;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
+
+import com.maohub.R;
+import com.maohub.mvp.model.SymbolKey;
 import com.maohub.util.PrefUtils;
-import com.google.gson.Gson;
+import com.maohub.util.ThemeHelper;
 
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collections;
 
-import io.github.rosemoe.sora.text.CharPosition;
-import io.github.rosemoe.sora.widget.CodeEditor;
+public class SymbolKeysActivity extends AppCompatActivity {
 
-public class SymbolKey {
+    private static final String[] ACTIONS = {null, "insert", "indent", "unindent", "undo", "redo",
+            "copy", "cut", "paste", "selectAll", "selectWord", "duplicateLine"};
+    private static final String[] TITLES = {"Нет", "Вставить текст", "Увеличить отступ",
+            "Уменьшить отступ", "Отменить", "Повторить", "Копировать", "Вырезать", "Вставить из буфера",
+            "Выделить всё", "Выделить слово", "Дублировать строку"};
 
-    private static final String PREF_KEY = "symbolKeys";
+    private ArrayList<SymbolKey> keys;
+    private RecyclerView.Adapter<RecyclerView.ViewHolder> adapter;
+    private ItemTouchHelper touchHelper;
 
-    public String name;
-    public String action;
-    public String text;
-    public String longAction;
-    public String longText;
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        setTheme(ThemeHelper.getTheme(PrefUtils.getTheme(), PrefUtils.getAccentColor()));
+        super.onCreate(savedInstanceState);
+        keys = SymbolKey.load();
 
-    public SymbolKey(String name, String action, String text) {
-        this.name = name;
-        this.action = action;
-        this.text = text;
-    }
+        Toolbar toolbar = new Toolbar(this);
+        TypedValue color = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.colorPrimary, color, true);
+        toolbar.setBackgroundColor(color.data);
+        toolbar.setTitle("Панель символов");
+        TypedValue back = new TypedValue();
+        getTheme().resolveAttribute(androidx.appcompat.R.attr.homeAsUpIndicator, back, true);
+        toolbar.setNavigationIcon(back.resourceId);
+        toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.getMenu().add("Добавить").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        toolbar.setOnMenuItemClickListener(item -> {
+            edit(-1);
+            return true;
+        });
 
-    public static ArrayList<SymbolKey> load() {
-        String json = PrefUtils.getDefaultSp().getString(PREF_KEY, null);
-        return json == null ? defaults() : JSONUtils.jsonToArrayList(json, SymbolKey.class);
-    }
-
-    public static void save(ArrayList<SymbolKey> keys) {
-        PrefUtils.set(PREF_KEY, new Gson().toJson(keys));
-    }
-
-    private static ArrayList<SymbolKey> defaults() {
-        ArrayList<SymbolKey> keys = new ArrayList<>();
-        keys.add(new SymbolKey("→", "indent", null));
-        keys.add(new SymbolKey("←", "unindent", null));
-        keys.add(new SymbolKey("{", "insert", "{$S$E}"));
-        for (String s : new String[]{"}", "(", ")", ",", ".", ";", "\"", "?",
-                "+", "-", "*", "/", "<", ">", "[", "]", ":"}) {
-            keys.add(new SymbolKey(s, "insert", s));
-        }
-        return keys;
-    }
-
-    public static void run(CodeEditor editor, String action, String text) {
-        if (action == null) return;
-        switch (action) {
-            case "copy": editor.copyText(); return;
-            case "selectAll": editor.selectAll(); return;
-            case "selectWord": editor.selectCurrentWord(); return;
-        }
-        if (!editor.isEditable()) return;
-        switch (action) {
-            case "insert": insert(editor, text); break;
-            case "indent":
-                if (editor.getSnippetController().isInSnippet()) {
-                    editor.getSnippetController().shiftToNextTabStop();
-                } else {
-                    editor.indentOrCommitTab();
-                }
-                break;
-            case "unindent": editor.unindentSelection(); break;
-            case "undo": editor.undo(); break;
-            case "redo": editor.redo(); break;
-            case "cut": editor.cutText(); break;
-            case "paste": editor.pasteText(); break;
-            case "duplicateLine": editor.duplicateLine(); break;
-        }
-    }
-
-    /** $$ = $, $S и $E = начало и конец выделения, $T = выделенный текст */
-    private static void insert(CodeEditor editor, String template) {
-        if (template == null) return;
-        int left = editor.getCursor().getLeft();
-        int right = editor.getCursor().getRight();
-        String selected = editor.getText().subSequence(left, right).toString();
-        StringBuilder out = new StringBuilder();
-        int start = -1, end = -1;
-        for (int i = 0; i < template.length(); i++) {
-            char c = template.charAt(i);
-            if (c == '$' && i + 1 < template.length()) {
-                char n = template.charAt(i + 1);
-                if (n == '$') { out.append('$'); i++; continue; }
-                if (n == 'S') { start = out.length(); i++; continue; }
-                if (n == 'E') { end = out.length(); i++; continue; }
-                if (n == 'T') { out.append(selected); i++; continue; }
+        adapter = new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            @NonNull
+            @Override
+            public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
+                View view = getLayoutInflater().inflate(R.layout.item_symbol_key, parent, false);
+                RecyclerView.ViewHolder holder = new RecyclerView.ViewHolder(view) {};
+                view.setOnClickListener(v -> edit(holder.getBindingAdapterPosition()));
+                holder.itemView.findViewById(R.id.drag_handle).setOnTouchListener((v, event) -> {
+                    if (event.getActionMasked() == android.view.MotionEvent.ACTION_DOWN) {
+                        touchHelper.startDrag(holder);
+                    }
+                    return false;
+                });
+                return holder;
             }
-            out.append(c);
+
+            @Override
+            public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+                SymbolKey key = keys.get(position);
+                ((TextView) holder.itemView.findViewById(R.id.key_name)).setText(key.name);
+                ((TextView) holder.itemView.findViewById(R.id.key_action))
+                        .setText(TITLES[indexOf(key.action)]);
+            }
+
+            @Override
+            public int getItemCount() {
+                return keys.size();
+            }
+        };
+
+        RecyclerView list = new RecyclerView(this);
+        list.setLayoutManager(new LinearLayoutManager(this));
+        list.setAdapter(adapter);
+        touchHelper = new ItemTouchHelper(new ItemTouchHelper.SimpleCallback(
+                ItemTouchHelper.UP | ItemTouchHelper.DOWN, 0) {
+            @Override
+            public boolean onMove(@NonNull RecyclerView view, @NonNull RecyclerView.ViewHolder from,
+                                  @NonNull RecyclerView.ViewHolder to) {
+                int a = from.getBindingAdapterPosition();
+                int b = to.getBindingAdapterPosition();
+                Collections.swap(keys, a, b);
+                adapter.notifyItemMoved(a, b);
+                SymbolKey.save(keys);
+                return true;
+            }
+
+            @Override
+            public void onSwiped(@NonNull RecyclerView.ViewHolder holder, int direction) {
+            }
+        });
+        touchHelper.attachToRecyclerView(list);
+        list.setPadding(dp(8), dp(8), dp(8), dp(8));
+        list.setClipToPadding(false);
+
+        LinearLayout root = new LinearLayout(this);
+        root.setOrientation(LinearLayout.VERTICAL);
+        root.setFitsSystemWindows(true);
+        root.addView(toolbar);
+        root.addView(list);
+        setContentView(root);
+    }
+
+    private static int indexOf(String action) {
+        return Math.max(Arrays.asList(ACTIONS).indexOf(action), 0);
+    }
+
+    private void edit(int position) {
+        SymbolKey key = position < 0 ? null : keys.get(position);
+        LinearLayout form = new LinearLayout(this);
+        form.setOrientation(LinearLayout.VERTICAL);
+        form.setPadding(dp(12), dp(8), dp(12), 0);
+
+        EditText name = field(form, "Название", key == null ? "" : key.name);
+        Spinner action = spinner(form, "Нажатие", key == null ? "insert" : key.action);
+        EditText text = field(form, "Текст", key == null ? "" : key.text);
+        Spinner longAction = spinner(form, "Долгое нажатие", key == null ? null : key.longAction);
+        EditText longText = field(form, "Текст", key == null ? "" : key.longText);
+        TextView help = new TextView(this);
+        help.setText("$$ знак $\n$S начало выделения\n$E конец выделения\n$T выделенный текст");
+        help.setPadding(dp(16), dp(8), dp(16), 0);
+        form.addView(help);
+
+        ScrollView scroll = new ScrollView(this);
+        scroll.addView(form);
+        AlertDialog.Builder dialog = new AlertDialog.Builder(this)
+                .setTitle(key == null ? "Добавить" : "Изменить")
+                .setView(scroll)
+                .setNegativeButton(android.R.string.cancel, null)
+                .setPositiveButton(android.R.string.ok, (d, w) -> {
+                    if (name.length() == 0) return;
+                    SymbolKey result = new SymbolKey(name.getText().toString(),
+                            ACTIONS[action.getSelectedItemPosition()], text.getText().toString());
+                    result.longAction = ACTIONS[longAction.getSelectedItemPosition()];
+                    result.longText = longText.getText().toString();
+                    if (position < 0) keys.add(result);
+                    else keys.set(position, result);
+                    changed();
+                });
+        if (key != null) {
+            dialog.setNeutralButton("Удалить", (d, w) -> {
+                keys.remove(position);
+                changed();
+            });
         }
-        editor.insertText(out.toString(), out.length());
-        if (start < 0 && end < 0) return;
-        if (start < 0) start = end;
-        if (end < start) end = start;
-        CharPosition from = editor.getText().getIndexer().getCharPosition(left + start);
-        CharPosition to = editor.getText().getIndexer().getCharPosition(left + end);
-        editor.setSelectionRegion(from.line, from.column, to.line, to.column);
+        android.view.Window window = dialog.show().getWindow();
+        TypedValue background = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.colorBackground, background, true);
+        android.graphics.drawable.GradientDrawable sheet = new android.graphics.drawable.GradientDrawable();
+        sheet.setColor(background.data);
+        float corner = dp(20);
+        sheet.setCornerRadii(new float[]{corner, corner, corner, corner, 0, 0, 0, 0});
+        window.setBackgroundDrawable(sheet);
+        window.setGravity(android.view.Gravity.BOTTOM);
+        window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+
+    private void changed() {
+        SymbolKey.save(keys);
+        adapter.notifyDataSetChanged();
+    }
+
+    private int dp(int value) {
+        return (int) (value * getResources().getDisplayMetrics().density);
+    }
+
+    private LinearLayout card(LinearLayout form, String label) {
+        LinearLayout card = new LinearLayout(this);
+        card.setOrientation(LinearLayout.VERTICAL);
+        card.setBackgroundResource(R.drawable.bg_home_card);
+        card.setPadding(dp(12), dp(8), dp(12), dp(4));
+        TextView title = new TextView(this);
+        title.setText(label);
+        title.setTextSize(12);
+        card.addView(title);
+        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
+                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        params.setMargins(0, dp(4), 0, dp(4));
+        form.addView(card, params);
+        return card;
+    }
+
+    private EditText field(LinearLayout form, String label, String value) {
+        EditText view = new EditText(this);
+        view.setText(value);
+        card(form, label).addView(view);
+        return view;
+    }
+
+    private Spinner spinner(LinearLayout form, String label, String value) {
+        Spinner view = new Spinner(this);
+        view.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, TITLES));
+        view.setSelection(indexOf(value));
+        card(form, label).addView(view);
+        return view;
     }
 }
