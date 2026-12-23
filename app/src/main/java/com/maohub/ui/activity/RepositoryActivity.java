@@ -158,6 +158,8 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
         headerBg.setClipToOutline(true);
         TypedArray bg = obtainStyledAttributes(new int[]{android.R.attr.windowBackground});
         findViewById(R.id.toolbar_layout).setBackground(bg.getDrawable(0));
+        ((com.google.android.material.appbar.CollapsingToolbarLayout) findViewById(R.id.toolbar_layout))
+                .setContentScrim(bg.getDrawable(0))
         bg.recycle();
         com.google.android.material.appbar.AppBarLayout appBar = findViewById(R.id.app_bar);
         com.google.android.material.appbar.AppBarLayout.Behavior behavior =
