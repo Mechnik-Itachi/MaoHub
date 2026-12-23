@@ -243,6 +243,9 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         symbolBar.bindEditor(codeEdit);
         symbolBar.removeSymbols();
         symbolBar.addSymbols(SYMBOLS, SYMBOL_INSERT_TEXT);
+        symbolBar.getChildAt(1).setOnClickListener(v -> {
+            if (codeEdit.isEditable()) codeEdit.unindentSelection();
+        });
         symbolBar.setTextColor(fg);
         symbolBar.forEachButton(b -> b.setTypeface(codeEdit.getTypefaceText()));
             findViewById(R.id.search_panel).setBackgroundColor(bg);
@@ -264,10 +267,10 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         }
     }
 
-    private static final String[] SYMBOLS = {"->", "{", "}", "(", ")", ",", ".", ";", "\"", "?",
-            "+", "-", "*", "/", "<", ">", "[", "]", ":"};
-    private static final String[] SYMBOL_INSERT_TEXT = {"\t", "{}", "}", "(", ")", ",", ".", ";", "\"", "?",
-            "+", "-", "*", "/", "<", ">", "[", "]", ":"};
+    private static final String[] SYMBOLS = {"->", "<-", "{", "}", "(", ")", ",", ".", ";", "\"", "?",
+        "+", "-", "*", "/", "<", ">", "[", "]", ":"};
+    private static final String[] SYMBOL_INSERT_TEXT = {"\t", "", "{}", "}", "(", ")", ",", ".", ";", "\"", "?",
+        "+", "-", "*", "/", "<", ">", "[", "]", ":"};
 
     private void ensureTextmateTheme() {
         if (!(codeEdit.getColorScheme() instanceof io.github.rosemoe.sora.langs.textmate.TextMateColorScheme)) {
