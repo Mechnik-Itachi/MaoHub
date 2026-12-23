@@ -33,9 +33,19 @@ public class SymbolKeysActivity extends AppCompatActivity {
 
     private static final String[] ACTIONS = {null, "insert", "indent", "unindent", "undo", "redo",
             "copy", "cut", "paste", "selectAll", "selectWord", "duplicateLine"};
-    private static final String[] TITLES = {"Нет", "Вставить текст", "Увеличить отступ",
-            "Уменьшить отступ", "Отменить", "Повторить", "Копировать", "Вырезать", "Вставить из буфера",
-            "Выделить всё", "Выделить слово", "Дублировать строку"};
+    private static final int[] TITLE_IDS = {R.string.ce_symbol_none,
+            R.string.ce_symbol_insert,
+            R.string.ce_symbol_indent,
+            R.string.ce_symbol_unindent,
+            R.string.ce_undo,
+            R.string.ce_redo,
+            R.string.ce_symbol_copy,
+            R.string.ce_symbol_cut,
+            R.string.ce_symbol_paste,
+            R.string.ce_symbol_select_all,
+            R.string.ce_symbol_select_word,
+            R.string.ce_symbol_duplicate};
+    private final String[] titles = new String[TITLE_IDS.length];
 
     private ArrayList<SymbolKey> keys;
     private RecyclerView.Adapter<RecyclerView.ViewHolder> adapter;
@@ -46,17 +56,18 @@ public class SymbolKeysActivity extends AppCompatActivity {
         setTheme(ThemeHelper.getTheme(PrefUtils.getTheme(), PrefUtils.getAccentColor()));
         super.onCreate(savedInstanceState);
         keys = SymbolKey.load();
+        for (int i = 0; i < titles.length; i++) titles[i] = getString(TITLE_IDS[i]);
 
         Toolbar toolbar = new Toolbar(this);
         TypedValue color = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.colorPrimary, color, true);
         toolbar.setBackgroundColor(color.data);
-        toolbar.setTitle("Панель символов");
+        toolbar.setTitle(R.string.ce_symbol_panel);
         TypedValue back = new TypedValue();
         getTheme().resolveAttribute(androidx.appcompat.R.attr.homeAsUpIndicator, back, true);
         toolbar.setNavigationIcon(back.resourceId);
         toolbar.setNavigationOnClickListener(v -> finish());
-        toolbar.getMenu().add("Добавить").setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        toolbar.getMenu().add(R.string.ce_symbol_add).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         toolbar.setOnMenuItemClickListener(item -> {
             edit(-1);
             return true;
@@ -83,7 +94,7 @@ public class SymbolKeysActivity extends AppCompatActivity {
                 SymbolKey key = keys.get(position);
                 ((TextView) holder.itemView.findViewById(R.id.key_name)).setText(key.name);
                 ((TextView) holder.itemView.findViewById(R.id.key_action))
-                        .setText(TITLES[indexOf(key.action)]);
+                        .setText(titles[indexOf(key.action)]);
             }
 
             @Override
@@ -134,20 +145,20 @@ public class SymbolKeysActivity extends AppCompatActivity {
         form.setOrientation(LinearLayout.VERTICAL);
         form.setPadding(dp(12), dp(8), dp(12), 0);
 
-        EditText name = field(form, "Название", key == null ? "" : key.name);
-        Spinner action = spinner(form, "Нажатие", key == null ? "insert" : key.action);
-        EditText text = field(form, "Текст", key == null ? "" : key.text);
-        Spinner longAction = spinner(form, "Долгое нажатие", key == null ? null : key.longAction);
-        EditText longText = field(form, "Текст", key == null ? "" : key.longText);
+        EditText name = field(form, R.string.ce_symbol_name, key == null ? "" : key.name);
+        Spinner action = spinner(form, R.string.ce_symbol_click, key == null ? "insert" : key.action);
+        EditText text = field(form, R.string.ce_symbol_text, key == null ? "" : key.text);
+        Spinner longAction = spinner(form, R.string.ce_symbol_long_click, key == null ? null : key.longAction);
+        EditText longText = field(form, R.string.ce_symbol_text, key == null ? "" : key.longText);
         TextView help = new TextView(this);
-        help.setText("$$ знак $\n$S начало выделения\n$E конец выделения\n$T выделенный текст");
+        help.setText(R.string.ce_symbol_help);
         help.setPadding(dp(16), dp(8), dp(16), 0);
         form.addView(help);
 
         ScrollView scroll = new ScrollView(this);
         scroll.addView(form);
         AlertDialog.Builder dialog = new AlertDialog.Builder(this)
-                .setTitle(key == null ? "Добавить" : "Изменить")
+                .setTitle(key == null ? R.string.ce_symbol_add : R.string.ce_symbol_edit)
                 .setView(scroll)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
@@ -161,7 +172,7 @@ public class SymbolKeysActivity extends AppCompatActivity {
                     changed();
                 });
         if (key != null) {
-            dialog.setNeutralButton("Удалить", (d, w) -> {
+            dialog.setNeutralButton(R.string.ce_symbol_delete, (d, w) -> {
                 keys.remove(position);
                 changed();
             });
@@ -187,7 +198,7 @@ public class SymbolKeysActivity extends AppCompatActivity {
         return (int) (value * getResources().getDisplayMetrics().density);
     }
 
-    private LinearLayout card(LinearLayout form, String label) {
+    private LinearLayout card(LinearLayout form, int label) {
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
         card.setBackgroundResource(R.drawable.bg_home_card);
@@ -203,16 +214,16 @@ public class SymbolKeysActivity extends AppCompatActivity {
         return card;
     }
 
-    private EditText field(LinearLayout form, String label, String value) {
+    private EditText field(LinearLayout form, int label, String value) {
         EditText view = new EditText(this);
         view.setText(value);
         card(form, label).addView(view);
         return view;
     }
 
-    private Spinner spinner(LinearLayout form, String label, String value) {
+    private Spinner spinner(LinearLayout form, int label, String value) {
         Spinner view = new Spinner(this);
-        view.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, TITLES));
+        view.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, titles));
         view.setSelection(indexOf(value));
         card(form, label).addView(view);
         return view;
