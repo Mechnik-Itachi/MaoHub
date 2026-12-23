@@ -573,4 +573,28 @@
     <string name="home_tiles_columns">Columns</string>
     <string name="home_tiles_avatar">Avatar instead of profile icon</string>
     <string name="home_tiles_only">This item is for tiles only</string>
+
+    <string name="ce_undo">Undo</string>
+    <string name="ce_redo">Redo</string>
+    <string name="ce_cursor_actions">Cursor Actions</string>
+    <string name="ce_goto_end">Go to End</string>
+    <string name="ce_move_up">Move Up</string>
+    <string name="ce_move_down">Move Down</string>
+    <string name="ce_move_left">Move Left</string>
+    <string name="ce_move_right">Move Right</string>
+    <string name="ce_home">Home</string>
+    <string name="ce_end">End</string>
+    <string name="ce_feature_switches">Feature Switches</string>
+    <string name="ce_wordwrap">Wordwrap</string>
+    <string name="ce_line_number">Line number visibility</string>
+    <string name="ce_pin_line_number">Pin line number</string>
+    <string name="ce_magnifier">Magnifier</string>
+    <string name="ce_icu">Use ICU library</string>
+    <string name="ce_completion_anim">Completion window animation</string>
+    <string name="ce_soft_kbd">Enable soft keyboard</string>
+    <string name="ce_hide_kbd_hard">Hide soft keyboard if hardware keyboard available</string>
+    <string name="ce_switch_language">Switch Language</string>
+    <string name="ce_switch_colors">Switch Color Scheme</string>
+    <string name="ce_switch_typeface">Switch Typeface</string>
+    <string name="ce_symbol_panel">Symbol Panel</string>
 </resources>
