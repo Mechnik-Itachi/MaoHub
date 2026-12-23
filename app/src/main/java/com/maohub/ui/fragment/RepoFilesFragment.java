@@ -300,5 +300,10 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         FragmentRepoFilesBinding binding = FragmentRepoFilesBinding.bind(root);
         pathRecyclerView = binding.pathRecyclerView;
         newFileButton = binding.newFileButton;
+        binding.homeButton.setOnClickListener(v -> {
+            if (!filePathAdapter.getData().isEmpty()) {
+                mPresenter.loadFiles(filePathAdapter.getData().get(0).getFullPath(), false);
+            }
+        });
     }
 }
