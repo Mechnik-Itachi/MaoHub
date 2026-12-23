@@ -224,12 +224,16 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
     }
     
     private void showAddMenu() {
-        new MaterialDialog.Builder(getActivity())
-                .items(getString(R.string.new_file), getString(R.string.upload_files))
-                .itemsCallback((dialog, view, which, text) -> {
-                    if (which == 0) askNewFileName(); else pickFiles();
-                })
-                .show();
+        View root = getView();
+        boolean show = root.findViewById(R.id.add_menu).getVisibility() != View.VISIBLE;
+        setAddMenuVisible(show);
+    }
+    
+    private void setAddMenuVisible(boolean visible) {
+        View root = getView();
+        int v = visible ? View.VISIBLE : View.GONE;
+        root.findViewById(R.id.add_scrim).setVisibility(v);
+        root.findViewById(R.id.add_menu).setVisibility(v);
     }
 
     private void pickFiles() {
@@ -304,6 +308,15 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
             if (!filePathAdapter.getData().isEmpty()) {
                 mPresenter.loadFiles(filePathAdapter.getData().get(0).getFullPath(), false);
             }
+        });
+        binding.addScrim.setOnClickListener(x -> setAddMenuVisible(false));
+        binding.addNew.setOnClickListener(x -> {
+            setAddMenuVisible(false);
+            askNewFileName();
+        });
+        binding.addUpload.setOnClickListener(x -> {
+            setAddMenuVisible(false);
+            pickFiles();
         });
     }
 }
