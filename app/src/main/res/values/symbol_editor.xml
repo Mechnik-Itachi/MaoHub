@@ -1,0 +1,62 @@
+<resources>
+    <attr name="symbol_sheet_bg" format="color|reference" />
+    <attr name="symbol_field_bg" format="color|reference" />
+
+    <style name="SymbolBox">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:layout_marginBottom">3dp</item>
+        <item name="android:orientation">vertical</item>
+        <item name="android:padding">8dp</item>
+        <item name="android:background">@drawable/bg_symbol_field</item>
+    </style>
+    <style name="SymbolLabel">
+        <item name="android:layout_width">wrap_content</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">12sp</item>
+        <item name="android:textColor">?android:attr/textColorSecondary</item>
+    </style>
+    <style name="SymbolInput">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:textSize">15sp</item>
+        <item name="android:background">@null</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:inputType">textNoSuggestions</item>
+    </style>
+    <style name="SymbolRow">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:gravity">center_vertical</item>
+    </style>
+    <style name="SymbolSpinner">
+        <item name="android:layout_width">0dp</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:layout_weight">1</item>
+        <item name="android:background">@null</item>
+        <item name="android:padding">0dp</item>
+        <item name="android:popupBackground">@drawable/bg_symbol_field</item>
+    </style>
+    <style name="SymbolArrow">
+        <item name="android:layout_width">20dp</item>
+        <item name="android:layout_height">20dp</item>
+        <item name="android:src">@drawable/ic_chevron_down</item>
+    </style>
+    <style name="SymbolChip">
+        <item name="android:layout_width">44dp</item>
+        <item name="android:layout_height">30dp</item>
+        <item name="android:layout_marginTop">3dp</item>
+        <item name="android:layout_marginBottom">3dp</item>
+        <item name="android:layout_marginEnd">6dp</item>
+        <item name="android:gravity">center</item>
+        <item name="android:typeface">monospace</item>
+        <item name="android:textColor">?attr/colorAccent</item>
+        <item name="android:background">@drawable/bg_symbol_field</item>
+    </style>
+
+    <style name="SymbolSheetAnimation">
+        <item name="android:windowEnterAnimation">@anim/symbol_slide_up</item>
+        <item name="android:windowExitAnimation">@anim/symbol_slide_down</item>
+    </style>
+</resources>
