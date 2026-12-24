@@ -57,7 +57,7 @@ public class PathDialog {
         if (name == null) hide(R.id.name_label, R.id.move_name);
         else ((EditText) root.findViewById(R.id.move_name)).setText(name);
         if (message == null) hide(R.id.message_label, R.id.move_message);
-        else ((EditText) root.findViewById(R.id.move_message)).setHint(message);
+        else ((EditText) root.findViewById(R.id.move_message)).setText(message);
         if (loader == null) hide(R.id.folder_label, R.id.move_folder);
         showFolder();
 
