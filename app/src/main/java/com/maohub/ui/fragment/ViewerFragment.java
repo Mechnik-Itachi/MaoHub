@@ -386,11 +386,12 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         final String old = mPresenter.getFileModel().getPath();
         int i = old.lastIndexOf('/');
         new com.maohub.ui.widget.PathDialog(getActivity(), R.string.rename_file,
-                i < 0 ? "" : old.substring(0, i), old.substring(i + 1), "Move " + old,
+                i < 0 ? "" : old.substring(0, i), old.substring(i + 1), "Rename " + old,
                 R.string.move_save, mPresenter::loadDirs, (folder, name, msg) -> {
             String path = folder.isEmpty() ? name : folder + "/" + name;
             if (path.equals(old)) return;
-            mPresenter.renameFile(path, msg.isEmpty() ? "Rename " + old + " to " + path : msg);
+            boolean auto = msg.isEmpty() || msg.equals("Rename " + old);
+            mPresenter.renameFile(path, auto ? "Rename " + old + " to " + path : msg);
         }).show();
     }
 
