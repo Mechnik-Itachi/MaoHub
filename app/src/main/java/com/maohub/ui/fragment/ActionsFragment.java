@@ -414,14 +414,9 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
                 || resultCode != Activity.RESULT_OK || data == null) return;
         final String text = data.getStringExtra("text");
         final String path = newWorkflowPath;
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.commit_message)
-                .input(getString(R.string.commit_message), "Create " + path, false,
-                        (dialog, input) -> mPresenter.createWorkflowFile(
-                                path, text, input.toString(), branchName))
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        new CommitDialog(getActivity(), R.string.workflow_new, path, "Create " + path,
+                R.string.commit_ok,
+                m -> mPresenter.createWorkflowFile(path, text, m, branchName)).show();
     }
 
     @Override
