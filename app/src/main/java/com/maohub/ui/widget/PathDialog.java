@@ -56,7 +56,7 @@ public class PathDialog {
         ((TextView) root.findViewById(R.id.move_save)).setText(okText);
         if (name == null) hide(R.id.name_label, R.id.move_name);
         else ((EditText) root.findViewById(R.id.move_name)).setText(name);
-        if (message == null) hide(R.id.message_label, R.id.move_message);
+        if (message == null) hide(R.id.message_label, R.id.move_message, R.id.commit_desc);
         else ((EditText) root.findViewById(R.id.move_message)).setText(message);
         if (loader == null) hide(R.id.folder_label, R.id.move_folder);
         showFolder();
@@ -150,6 +150,8 @@ public class PathDialog {
             return;
         }
         String message = ((EditText) root.findViewById(R.id.move_message)).getText().toString().trim();
+        String desc = ((EditText) root.findViewById(R.id.commit_desc)).getText().toString().trim();
+        if (!message.isEmpty() && !desc.isEmpty()) message += "\n\n" + desc;
         dialog.dismiss();
         done.run(folder, name, message);
     }
