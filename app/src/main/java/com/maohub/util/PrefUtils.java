@@ -56,6 +56,7 @@ public class PrefUtils {
     public final static String LANGUAGE = "language";
     public final static String LOGOUT = "logout";
     public final static String CODE_WRAP = "codeWrap";
+    public final static String CODE_COLOR_PREVIEW = "codeColorPreview";
     public final static String CUSTOM_TABS_ENABLE = "customTabsEnable";
 
 
@@ -146,6 +147,10 @@ public class PrefUtils {
 
     public static boolean isCodeWrap(){
         return getDefaultSp(AppApplication.get()).getBoolean(CODE_WRAP, false);
+    }
+    
+    public static boolean isCodeColorPreview(){
+        return getDefaultSp(AppApplication.get()).getBoolean(CODE_COLOR_PREVIEW, true);
     }
 
     public static boolean isDoubleClickTitleTipAble(){
