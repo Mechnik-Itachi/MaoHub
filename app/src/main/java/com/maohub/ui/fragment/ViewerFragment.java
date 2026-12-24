@@ -36,6 +36,7 @@ import com.maohub.ui.activity.MarkdownEditorActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.BranchesAdapter;
 import com.maohub.ui.fragment.base.BaseFragment;
+import com.maohub.ui.widget.CommitDialog;
 import com.maohub.ui.widget.webview.CodeWebView;
 import com.maohub.util.AppOpener;
 import com.maohub.util.AppUtils;
