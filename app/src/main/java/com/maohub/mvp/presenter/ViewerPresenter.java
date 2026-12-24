@@ -29,8 +29,8 @@ import com.maohub.util.GitHubHelper;
 import com.maohub.util.StringUtils;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Date;
-
 import javax.inject.Inject;
 
 import org.json.JSONArray;
@@ -512,6 +512,38 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
         if (r.code() == 404) return Observable.just(r);
         return Observable.<Response<ResponseBody>>error(new RuntimeException(
                 r.isSuccessful() ? getString(R.string.rename_target_exists) : r.message()));
+    }
+
+    public interface DirsCallback {
+        void onDirs(ArrayList<String> names);
+    }
+    
+    public void loadDirs(final String path, final DirsCallback callback) {
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final String ref = uri.getQueryParameter("ref");
+        HttpObserver<ArrayList<FileModel>> observer = new HttpObserver<ArrayList<FileModel>>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+    
+            @Override
+            public void onSuccess(HttpResponse<ArrayList<FileModel>> response) {
+                ArrayList<String> names = new ArrayList<>();
+                for (FileModel file : response.body()) {
+                    if (file.isDir()) names.add(file.getName());
+                }
+                callback.onDirs(names);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ArrayList<FileModel>>() {
+            @Override
+            public Observable<Response<ArrayList<FileModel>>> createObservable(boolean forceNetWork) {
+                return getRepoService().getRepoFiles(owner, repo, Uri.encode(path, "/"), ref);
+            }
+        }, observer, false);
     }
 
     public void renameFile(final String newPath, final String message){
