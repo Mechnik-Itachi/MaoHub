@@ -225,10 +225,9 @@ public class RepoFilesPresenter extends BasePagerPresenter<IRepoFilesContract.Vi
     }
     
     public void uploadFiles(final ContentResolver resolver, final List<Uri> uris,
-                            final List<String> names, final String message){
+                            final List<String> names, final String dir, final String message){
         final String owner = repo.getOwner().getLogin();
         final String repoName = repo.getName();
-        final String dir = curPath;
         final String ref = curBranch;
         final String tooLarge = getString(R.string.upload_too_large);
         final RepoService service = getRepoService();
@@ -288,5 +287,30 @@ public class RepoFilesPresenter extends BasePagerPresenter<IRepoFilesContract.Vi
             }
         }, httpObserver, false);
         mView.showLoading();
+    }
+    
+    public void loadDirs(final String path, final ViewerPresenter.DirsCallback callback) {
+        HttpObserver<ArrayList<FileModel>> observer = new HttpObserver<ArrayList<FileModel>>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+    
+            @Override
+            public void onSuccess(HttpResponse<ArrayList<FileModel>> response) {
+                ArrayList<String> names = new ArrayList<>();
+                for (FileModel file : response.body()) {
+                    if (file.isDir()) names.add(file.getName());
+                }
+                callback.onDirs(names);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ArrayList<FileModel>>() {
+            @Override
+            public Observable<Response<ArrayList<FileModel>>> createObservable(boolean forceNetWork) {
+                return getRepoService().getRepoFiles(repo.getOwner().getLogin(),
+                        repo.getName(), Uri.encode(path, "/"), curBranch);
+            }
+        }, observer, false);
     }
 }
