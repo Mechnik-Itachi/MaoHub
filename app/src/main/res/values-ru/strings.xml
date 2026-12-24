@@ -587,4 +587,6 @@
     <string name="move_choose">Выбрать эту папку</string>
     <string name="move_new_folder">Новая папка</string>
     <string name="move_save">Сохранить</string>
+    <string name="save_changes">Сохранить изменения</string>
+    <string name="commit_ok">Закоммитить</string>
 </resources>
