@@ -34,6 +34,6 @@
  
     <dimen name="card_view_horizontal_margin">8dp</dimen>
     <dimen name="card_view_vertical_margin">4dp</dimen>
-    <dimen name="card_view_corner_radius">8dp</dimen>
+    <dimen name="card_view_corner_radius">12dp</dimen>
 
 </resources>
