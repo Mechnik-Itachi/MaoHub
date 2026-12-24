@@ -71,6 +71,13 @@ public class PathDialog {
         });
     }
 
+    public PathDialog note(String text) {
+        TextView view = root.findViewById(R.id.path_note);
+        view.setText(text);
+        view.setVisibility(View.VISIBLE);
+        return this;
+    }
+
     public void show() {
         dialog.show();
         Window window = dialog.getWindow();
