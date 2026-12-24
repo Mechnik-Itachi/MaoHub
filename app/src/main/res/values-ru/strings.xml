@@ -581,4 +581,10 @@
     <string name="ce_symbol_long_click">Долгое нажатие</string>
     <string name="ce_symbol_text">Текст</string>
     <string name="ce_symbol_help">$$ знак $\n$S начало выделения\n$E конец выделения\n$T выделенный текст</string>
+
+    <string name="move_name">Имя файла</string>
+    <string name="move_folder">Папка</string>
+    <string name="move_choose">Выбрать эту папку</string>
+    <string name="move_new_folder">Новая папка</string>
+    <string name="move_save">Сохранить</string>
 </resources>
