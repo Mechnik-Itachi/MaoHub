@@ -209,7 +209,7 @@ public class SymbolKeysActivity extends AppCompatActivity {
         TypedValue background = new TypedValue();
         getTheme().resolveAttribute(android.R.attr.windowBackground, background, true);
         android.graphics.drawable.GradientDrawable sheet = new android.graphics.drawable.GradientDrawable();
-        sheet.setColor(isDark() ? 0xFF23262A : background.data);.
+        sheet.setColor(isDark() ? 0xFF23262A : background.data);
         float corner = dp(20);
         sheet.setCornerRadii(new float[]{corner, corner, corner, corner, 0, 0, 0, 0});
         window.setBackgroundDrawable(sheet);
