@@ -227,6 +227,11 @@ public class SymbolKeysActivity extends AppCompatActivity {
         return (int) (value * getResources().getDisplayMetrics().density);
     }
 
+    private boolean isDark() {
+        TypedValue bg = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.windowBackground, bg, true);
+        return androidx.core.graphics.ColorUtils.calculateLuminance(bg.data) < 0.2;
+    }
     
     private int color(int attr) {
         TypedValue v = new TypedValue();
