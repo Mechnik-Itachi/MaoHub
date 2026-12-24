@@ -25,7 +25,7 @@ import com.google.gson.Gson;
 public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter, JobsFragment> {
 
     public static void show(@NonNull Activity activity, @NonNull String user,
-                            @NonNull String repo, @NonNull WorkflowRun run) {
+                        @NonNull String repo, @NonNull WorkflowRun run, boolean canWrite) {
         activity.startActivity(new Intent(activity, RunActivity.class)
                 .putExtras(BundleHelper.builder()
                         .put("user", user)
@@ -33,6 +33,7 @@ public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter,
                         .put("runId", run.getId())
                         .put("runNumber", run.getRunNumber())
                         .put("runJson", new Gson().toJson(run))
+                        .put("canWrite", canWrite)
                         .build()));
     }
 
@@ -41,6 +42,7 @@ public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter,
     @AutoAccess long runId;
     @AutoAccess int runNumber;
     @AutoAccess String runJson;
+    @AutoAccess boolean canWrite;
 
     @Override
     protected void initView(Bundle savedInstanceState) {
@@ -64,8 +66,9 @@ public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter,
     public boolean onPrepareOptionsMenu(Menu menu) {
         WorkflowRun run = new Gson().fromJson(runJson, WorkflowRun.class);
         boolean completed = run != null && "completed".equals(run.getStatus());
-        menu.findItem(R.id.action_rerun).setVisible(completed);
-        menu.findItem(R.id.action_cancel_run).setVisible(!completed);
+        menu.findItem(R.id.action_rerun).setVisible(canWrite && completed);
+        menu.findItem(R.id.action_cancel_run).setVisible(canWrite && !completed);
+        menu.findItem(R.id.action_delete_run).setVisible(canWrite);
         return super.onPrepareOptionsMenu(menu);
     }
 
