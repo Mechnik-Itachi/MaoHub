@@ -56,7 +56,7 @@
     </style>
 
     <style name="SymbolSheetAnimation">
-        <item name="android:windowEnterAnimation">@anim/symbol_slide_up</item>
+        <item name="android:windowEnterAnimation">@null</item>
         <item name="android:windowExitAnimation">@anim/symbol_slide_down</item>
     </style>
 </resources>
