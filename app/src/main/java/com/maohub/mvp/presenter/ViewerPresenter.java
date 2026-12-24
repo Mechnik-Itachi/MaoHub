@@ -433,7 +433,8 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
                                 ContentsRequestModel.forCommit(message, text, editBaseSha, newBranch)))
                         .flatMap(r -> bodyOrError(r))
                         .flatMap(x -> service.createPullRequest(owner, repo,
-                                PullRequestRequestModel.of(message, newBranch, base, ""))));
+                                PullRequestRequestModel.of(message.split("\n", 2)[0], newBranch, base,
+                                        message.contains("\n") ? message.split("\n", 2)[1].trim() : ""))));
 
         HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
             @Override
