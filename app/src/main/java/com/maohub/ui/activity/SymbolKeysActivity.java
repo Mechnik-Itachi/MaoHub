@@ -206,6 +206,13 @@ public class SymbolKeysActivity extends AppCompatActivity {
         shown.show();
         window.setBackgroundDrawableResource(R.drawable.bg_symbol_sheet);
         window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+        View decor = window.getDecorView();
+        decor.setVisibility(View.INVISIBLE);
+        decor.post(() -> {
+            decor.setTranslationY(decor.getHeight());
+            decor.setVisibility(View.VISIBLE);
+            decor.animate().translationY(0).setDuration(220).start();
+        });
         for (int id : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {
             shown.getButton(id).setTextColor(color(androidx.appcompat.R.attr.colorAccent));
         }
