@@ -38,6 +38,8 @@
         <item name="android:contextPopupMenuStyle" tools:targetApi="n">@style/ContextPopupThemeDark</item>
         <item name="popup_menu_theme">@style/PopupMenuDark</item>
         <item name="ng_icon_color">@color/ng_icon_dark</item>
+        <item name="symbol_sheet_bg">#23262A</item>
+        <item name="symbol_field_bg">#2E3035</item>
     </style>
 
     <style name="DialogThemeDark" parent="Theme.AppCompat.Dialog.Alert">
