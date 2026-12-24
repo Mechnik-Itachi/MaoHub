@@ -38,6 +38,7 @@ import com.maohub.ui.activity.MarkdownEditorActivity;
 import com.maohub.ui.adapter.FilePathAdapter;
 import com.maohub.ui.adapter.RepoFilesAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
+import com.maohub.ui.widget.CommitDialog;
 import com.maohub.util.BundleHelper;
 import com.maohub.util.StringUtils;
 
