@@ -616,4 +616,10 @@
     <string name="ce_symbol_long_click">Long press</string>
     <string name="ce_symbol_text">Text</string>
     <string name="ce_symbol_help">$$ is $\n$S selection start\n$E selection end\n$T selected text</string>
+
+    <string name="move_name">File name</string>
+    <string name="move_folder">Folder</string>
+    <string name="move_choose">Choose this folder</string>
+    <string name="move_new_folder">New folder</string>
+    <string name="move_save">Save</string>
 </resources>
