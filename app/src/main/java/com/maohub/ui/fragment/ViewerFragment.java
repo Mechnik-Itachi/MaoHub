@@ -390,8 +390,11 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
                 R.string.move_save, mPresenter::loadDirs, (folder, name, msg) -> {
             String path = folder.isEmpty() ? name : folder + "/" + name;
             if (path.equals(old)) return;
-            boolean auto = msg.isEmpty() || msg.equals("Rename " + old);
-            mPresenter.renameFile(path, auto ? "Rename " + old + " to " + path : msg);
+            String def = "Rename " + old;
+            if (msg.isEmpty()) msg = def;
+            if (msg.equals(def) || msg.startsWith(def + "\n"))
+                msg = def + " to " + path + msg.substring(def.length());
+            mPresenter.renameFile(path, msg);
         }).show();
     }
 
