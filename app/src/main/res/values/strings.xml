@@ -622,4 +622,6 @@
     <string name="move_choose">Choose this folder</string>
     <string name="move_new_folder">New folder</string>
     <string name="move_save">Save</string>
+    <string name="save_changes">Save changes</string>
+    <string name="commit_ok">Commit</string>
 </resources>
