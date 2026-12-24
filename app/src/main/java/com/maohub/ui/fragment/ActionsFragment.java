@@ -39,6 +39,7 @@ import com.maohub.ui.activity.RunActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.WorkflowRunAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
+import com.maohub.ui.widget.CommitDialog;
 import com.maohub.util.BundleHelper;
 
 import java.util.ArrayList;
