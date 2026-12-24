@@ -1,0 +1,4 @@
+<shape xmlns:android="http://schemas.android.com/apk/res/android">
+    <solid android:color="#F28B82" />
+    <corners android:radius="@dimen/card_view_corner_radius" />
+</shape>
