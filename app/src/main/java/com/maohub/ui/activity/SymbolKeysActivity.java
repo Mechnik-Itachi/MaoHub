@@ -100,6 +100,11 @@ public class SymbolKeysActivity extends AppCompatActivity {
                 ((TextView) holder.itemView.findViewById(R.id.key_name)).setText(key.name);
                 ((TextView) holder.itemView.findViewById(R.id.key_action))
                         .setText(titles[indexOf(key.action)]);
+                TextView longView = holder.itemView.findViewById(R.id.key_long);
+                longView.setVisibility(key.longAction == null ? View.GONE : View.VISIBLE);
+                if (key.longAction != null) {
+                    longView.setText(getString(R.string.ce_symbol_long_click) + ": " + titles[indexOf(key.longAction)]);
+                }
             }
 
             @Override
