@@ -262,7 +262,9 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
                 mPresenter.getCurPath(), null, def, R.string.commit_ok,
                 mPresenter::loadDirs, (folder, name, msg) ->
                 mPresenter.uploadFiles(getActivity().getContentResolver(), uris, names,
-                        folder, msg.isEmpty() ? def : msg)).show();
+                        folder, msg.isEmpty() ? def : msg))
+                .note(android.text.TextUtils.join("\n", names))
+                .show();
     }
 
     private String displayName(Uri uri) {
