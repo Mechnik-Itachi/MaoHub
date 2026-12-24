@@ -38,6 +38,8 @@
         <item name="android:contextPopupMenuStyle" tools:targetApi="n">@style/ContextPopupThemeLightTeal</item>
         <item name="popup_menu_theme">@style/PopupMenuLightTeal</item>
         <item name="ng_icon_color">@color/ng_icon_light</item>
+        <item name="symbol_sheet_bg">?android:attr/windowBackground</item>
+        <item name="symbol_field_bg">?attr/card_background</item>
     </style>
 
     <style name="DialogThemeLightTeal" parent="Theme.AppCompat.Light.Dialog.Alert">
