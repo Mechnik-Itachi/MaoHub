@@ -178,25 +178,14 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
     }
     
     private void askNewFileName() {
-        String cur = mPresenter.getCurPath();
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.new_file)
-                .input(getString(R.string.new_file_name_hint),
-                        StringUtils.isBlank(cur) ? "" : cur + "/", false,
-                        (dialog, input) -> {
-                            String path = input.toString().trim();
-                            if (path.isEmpty() || path.endsWith("/")) {
-                                showWarningToast(getString(R.string.new_file_name_hint));
-                                return;
-                            }
-                            newFilePath = path;
-                            startActivityForResult(
-                                    CodeEditorActivity.createIntent(getActivity(), R.string.new_file, "", null),
-                                    NEW_FILE_REQUEST_CODE);
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        new com.maohub.ui.widget.PathDialog(getActivity(), R.string.new_file,
+                mPresenter.getCurPath(), "", null, android.R.string.ok,
+                mPresenter::loadDirs, (folder, name, msg) -> {
+            newFilePath = folder.isEmpty() ? name : folder + "/" + name;
+            startActivityForResult(
+                    CodeEditorActivity.createIntent(getActivity(), R.string.new_file, "", null),
+                    NEW_FILE_REQUEST_CODE);
+        }).show();
     }
 
     @Override
@@ -268,11 +257,12 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         final ArrayList<String> names = new ArrayList<>();
         for (Uri u : uris) names.add(displayName(u));
 
-        new CommitDialog(getActivity(), R.string.upload_files,
-                android.text.TextUtils.join("\n", names),
-                "Add " + (names.size() == 1 ? names.get(0) : names.size() + " files"),
-                R.string.commit_ok,
-                m -> mPresenter.uploadFiles(getActivity().getContentResolver(), uris, names, m)).show();
+        final String def = "Add " + (names.size() == 1 ? names.get(0) : names.size() + " files");
+        new com.maohub.ui.widget.PathDialog(getActivity(), R.string.upload_files,
+                mPresenter.getCurPath(), null, def, R.string.commit_ok,
+                mPresenter::loadDirs, (folder, name, msg) ->
+                mPresenter.uploadFiles(getActivity().getContentResolver(), uris, names,
+                        folder, msg.isEmpty() ? def : msg)).show();
     }
 
     private String displayName(Uri uri) {
