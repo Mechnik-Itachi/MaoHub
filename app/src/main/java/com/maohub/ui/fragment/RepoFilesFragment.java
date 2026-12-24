@@ -205,13 +205,8 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         if (requestCode == NEW_FILE_REQUEST_CODE) {
             final String text = data.getStringExtra("text");
             final String path = newFilePath;
-            new MaterialDialog.Builder(getActivity())
-                    .title(R.string.commit_message)
-                    .input(getString(R.string.commit_message), "Create " + path, false,
-                            (dialog, input) -> mPresenter.createFile(path, text, input.toString()))
-                    .positiveText(android.R.string.ok)
-                    .negativeText(android.R.string.cancel)
-                    .show();
+            new CommitDialog(getActivity(), R.string.new_file, path, "Create " + path,
+                    R.string.commit_ok, m -> mPresenter.createFile(path, text, m)).show();
         } else if (requestCode == UPLOAD_REQUEST_CODE) {
             onFilesPicked(data);
         }
@@ -272,15 +267,11 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         final ArrayList<String> names = new ArrayList<>();
         for (Uri u : uris) names.add(displayName(u));
 
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.upload_files)
-                .input(getString(R.string.commit_message),
-                        "Add " + (names.size() == 1 ? names.get(0) : names.size() + " files"), false,
-                        (dialog, input) -> mPresenter.uploadFiles(
-                                getActivity().getContentResolver(), uris, names, input.toString()))
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        new CommitDialog(getActivity(), R.string.upload_files,
+                android.text.TextUtils.join("\n", names),
+                "Add " + (names.size() == 1 ? names.get(0) : names.size() + " files"),
+                R.string.commit_ok,
+                m -> mPresenter.uploadFiles(getActivity().getContentResolver(), uris, names, m)).show();
     }
 
     private String displayName(Uri uri) {
