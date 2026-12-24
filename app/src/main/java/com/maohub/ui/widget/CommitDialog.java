@@ -67,7 +67,10 @@ public class CommitDialog {
 
     private void finish(OnMessage action) {
         String message = ((EditText) root.findViewById(R.id.commit_input)).getText().toString().trim();
+        if (message.isEmpty()) message = defaultMessage;
+        String desc = ((EditText) root.findViewById(R.id.commit_desc)).getText().toString().trim();
+        if (!desc.isEmpty()) message += "\n\n" + desc;
         dialog.dismiss();
-        action.run(message.isEmpty() ? defaultMessage : message);
+        action.run(message);
     }
 }
