@@ -28,7 +28,6 @@ import com.maohub.ui.activity.ReleasesActivity;
 import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.adapter.ActivitiesAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
-import com.maohub.ui.widget.CommitDialog;
 import com.maohub.ui.widget.ContextMenuRecyclerView;
 import com.maohub.util.BundleHelper;
 import com.maohub.util.PrefUtils;
