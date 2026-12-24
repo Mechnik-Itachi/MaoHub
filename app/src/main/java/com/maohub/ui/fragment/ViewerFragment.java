@@ -9,7 +9,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ProgressBar;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -410,21 +409,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     }
     
     private void showRenameDialog() {
-        final String oldPath = mPresenter.getFileModel().getPath();
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.rename_file)
-                .input(getString(R.string.new_file_name_hint), oldPath, false,
-                        (dialog, input) -> {
-                            String newPath = input.toString().trim();
-                            if (newPath.isEmpty() || newPath.endsWith("/") || newPath.equals(oldPath)) {
-                                showWarningToast(getString(R.string.new_file_name_hint));
-                                return;
-                            }
-                            mPresenter.renameFile(newPath, "Rename " + oldPath + " to " + newPath);
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        new com.maohub.ui.widget.MoveFileDialog(getActivity(), mPresenter).show();
     }
 
     @Override
