@@ -36,7 +36,7 @@ public class CommitDialog {
         TextView noteView = root.findViewById(R.id.commit_note);
         noteView.setText(note);
         noteView.setVisibility(note == null ? View.GONE : View.VISIBLE);
-        ((EditText) root.findViewById(R.id.commit_input)).setHint(defaultMessage);
+        ((EditText) root.findViewById(R.id.commit_input)).setText(defaultMessage);
 
         TextView ok = root.findViewById(R.id.commit_ok);
         ok.setText(okText);
