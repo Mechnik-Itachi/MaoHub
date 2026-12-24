@@ -161,29 +161,27 @@ public class SymbolKeysActivity extends AppCompatActivity {
 
     private void edit(int position) {
         SymbolKey key = position < 0 ? null : keys.get(position);
-        LinearLayout form = new LinearLayout(this);
-        form.setOrientation(LinearLayout.VERTICAL);
-        form.setPadding(dp(12), dp(8), dp(12), 0);
-
-        EditText name = field(form, R.string.ce_symbol_name, key == null ? "" : key.name);
-        Spinner action = spinner(form, R.string.ce_symbol_click, key == null ? "insert" : key.action);
-        EditText text = field(form, R.string.ce_symbol_text, key == null ? "" : key.text);
-        showTextFor(action, text, chips(form, text));
-        Spinner longAction = spinner(form, R.string.ce_symbol_long_click, key == null ? null : key.longAction);
-        EditText longText = field(form, R.string.ce_symbol_text, key == null ? "" : key.longText);
-        showTextFor(longAction, longText, chips(form, longText));
-        TextView help = new TextView(this);
-        help.setText(R.string.ce_symbol_help);
-        help.setTextSize(12);
-        help.setTextColor(color(android.R.attr.textColorSecondary));
-        help.setPadding(0, dp(6), 0, 0);
-        form.addView(help);
-
-        ScrollView scroll = new ScrollView(this);
-        scroll.addView(form);
+        View form = getLayoutInflater().inflate(R.layout.dialog_symbol_key, null);
+    
+        EditText name = form.findViewById(R.id.name);
+        EditText text = form.findViewById(R.id.text);
+        EditText longText = form.findViewById(R.id.long_text);
+        name.setText(key == null ? "" : key.name);
+        text.setText(key == null ? "" : key.text);
+        longText.setText(key == null ? "" : key.longText);
+    
+        Spinner action = form.findViewById(R.id.action);
+        Spinner longAction = form.findViewById(R.id.long_action);
+        setupSpinner(action, key == null ? "insert" : key.action,
+                form.findViewById(R.id.text_box), form.findViewById(R.id.text_chips));
+        setupSpinner(longAction, key == null ? null : key.longAction,
+                form.findViewById(R.id.long_box), form.findViewById(R.id.long_chips));
+        setupChips(form.findViewById(R.id.text_chips), text);
+        setupChips(form.findViewById(R.id.long_chips), longText);
+    
         AlertDialog.Builder dialog = new AlertDialog.Builder(this)
                 .setTitle(key == null ? R.string.ce_symbol_add : R.string.ce_symbol_edit)
-                .setView(scroll)
+                .setView(form)
                 .setNegativeButton(android.R.string.cancel, null)
                 .setPositiveButton(android.R.string.ok, (d, w) -> {
                     if (name.length() == 0) return;
@@ -201,20 +199,46 @@ public class SymbolKeysActivity extends AppCompatActivity {
                 changed();
             });
         }
-        AlertDialog shown = dialog.show();
+        AlertDialog shown = dialog.create();
+        android.view.Window window = shown.getWindow();
+        window.setWindowAnimations(R.style.SymbolSheetAnimation);
+        window.setGravity(android.view.Gravity.BOTTOM);
+        shown.show();
+        window.setBackgroundDrawableResource(R.drawable.bg_symbol_sheet);
+        window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
         for (int id : new int[]{AlertDialog.BUTTON_POSITIVE, AlertDialog.BUTTON_NEGATIVE, AlertDialog.BUTTON_NEUTRAL}) {
             shown.getButton(id).setTextColor(color(androidx.appcompat.R.attr.colorAccent));
         }
-        android.view.Window window = shown.getWindow();
-        TypedValue background = new TypedValue();
-        getTheme().resolveAttribute(android.R.attr.windowBackground, background, true);
-        android.graphics.drawable.GradientDrawable sheet = new android.graphics.drawable.GradientDrawable();
-        sheet.setColor(isDark() ? 0xFF23262A : background.data);
-        float corner = dp(20);
-        sheet.setCornerRadii(new float[]{corner, corner, corner, corner, 0, 0, 0, 0});
-        window.setBackgroundDrawable(sheet);
-        window.setGravity(android.view.Gravity.BOTTOM);
-        window.setLayout(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
+    }
+    
+    private void setupSpinner(Spinner spinner, String value, View box, View chips) {
+        ArrayAdapter<String> items = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, titles);
+        items.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+        spinner.setAdapter(items);
+        spinner.setSelection(indexOf(value));
+        spinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
+            @Override
+            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
+                int visibility = "insert".equals(ACTIONS[position]) ? View.VISIBLE : View.GONE;
+                box.setVisibility(visibility);
+                chips.setVisibility(visibility);
+            }
+    
+            @Override
+            public void onNothingSelected(android.widget.AdapterView<?> parent) {
+            }
+        });
+    }
+    
+    private void setupChips(ViewGroup row, EditText target) {
+        for (int i = 0; i < row.getChildCount(); i++) {
+            TextView chip = (TextView) row.getChildAt(i);
+            chip.setOnClickListener(v -> {
+                int a = Math.max(target.getSelectionStart(), 0);
+                int b = Math.max(target.getSelectionEnd(), 0);
+                target.getText().replace(Math.min(a, b), Math.max(a, b), chip.getText());
+            });
+        }
     }
 
     private void changed() {
@@ -226,111 +250,11 @@ public class SymbolKeysActivity extends AppCompatActivity {
     private int dp(int value) {
         return (int) (value * getResources().getDisplayMetrics().density);
     }
-
-    private boolean isDark() {
-        TypedValue bg = new TypedValue();
-        getTheme().resolveAttribute(android.R.attr.windowBackground, bg, true);
-        return androidx.core.graphics.ColorUtils.calculateLuminance(bg.data) < 0.2;
-    }
     
     private int color(int attr) {
         TypedValue v = new TypedValue();
         getTheme().resolveAttribute(attr, v, true);
         return v.resourceId != 0 ? androidx.core.content.ContextCompat.getColor(this, v.resourceId) : v.data;
-    }
-    
-    private android.graphics.drawable.GradientDrawable box() {
-        android.graphics.drawable.GradientDrawable box = new android.graphics.drawable.GradientDrawable();
-        box.setColor(isDark() ? 0xFF2E3035 : color(R.attr.card_background));
-        box.setCornerRadius(dp(8));
-        return box;
-    }
-    
-    private LinearLayout card(LinearLayout form, int label) {
-        LinearLayout card = new LinearLayout(this);
-        card.setOrientation(LinearLayout.VERTICAL);
-        card.setBackground(box());
-        card.setPadding(dp(10), dp(5), dp(10), dp(5));
-        TextView title = new TextView(this);
-        title.setText(label);
-        title.setTextSize(12);
-        title.setTextColor(color(android.R.attr.textColorSecondary));
-        card.addView(title);
-        LinearLayout.LayoutParams params = new LinearLayout.LayoutParams(
-                ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        params.setMargins(0, dp(3), 0, dp(3));
-        form.addView(card, params);
-        return card;
-    }
-    
-    private EditText field(LinearLayout form, int label, String value) {
-        EditText view = new EditText(this);
-        view.setText(value);
-        view.setTextSize(15);
-        view.setBackground(null);
-        view.setPadding(0, 0, 0, 0);
-        view.setMinHeight(0);
-        view.setMinimumHeight(0);
-        card(form, label).addView(view, ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        return view;
-    }
-    
-    private Spinner spinner(LinearLayout form, int label, String value) {
-        Spinner view = new Spinner(this);
-        view.setPopupBackgroundDrawable(box());
-        ArrayAdapter<String> items = new ArrayAdapter<>(this, android.R.layout.simple_spinner_item, titles);
-        items.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
-        view.setAdapter(items);
-        view.setSelection(indexOf(value));
-        view.setBackground(null);
-        view.setPadding(0, 0, 0, 0);
-        view.setMinimumHeight(0);
-        android.widget.ImageView arrow = new android.widget.ImageView(this);
-        arrow.setImageResource(R.drawable.ic_chevron_down);
-        arrow.setOnClickListener(v -> view.performClick());
-        LinearLayout row = new LinearLayout(this);
-        row.setGravity(android.view.Gravity.CENTER_VERTICAL);
-        row.addView(view, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1));
-        row.addView(arrow, dp(20), dp(20));
-        card(form, label).addView(row);
-        return view;
-    }
-    
-    private LinearLayout chips(LinearLayout form, EditText target) {
-        LinearLayout row = new LinearLayout(this);
-        for (String s : new String[]{"$S", "$E", "$T", "$$"}) {
-            TextView chip = new TextView(this);
-            chip.setText(s);
-            chip.setTypeface(android.graphics.Typeface.MONOSPACE);
-            chip.setTextColor(color(androidx.appcompat.R.attr.colorAccent));
-            chip.setGravity(android.view.Gravity.CENTER);
-            chip.setBackground(box());
-            chip.setOnClickListener(v -> {
-                int a = Math.max(target.getSelectionStart(), 0);
-                int b = Math.max(target.getSelectionEnd(), 0);
-                target.getText().replace(Math.min(a, b), Math.max(a, b), s);
-            });
-            LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(dp(44), dp(30));
-            p.setMargins(0, dp(3), dp(6), dp(3));
-            row.addView(chip, p);
-        }
-        form.addView(row);
-        return row;
-    }
-    
-    private void showTextFor(Spinner spinner, EditText field, View chips) {
-        spinner.setOnItemSelectedListener(new android.widget.AdapterView.OnItemSelectedListener() {
-            @Override
-            public void onItemSelected(android.widget.AdapterView<?> parent, View view, int position, long id) {
-                int visibility = "insert".equals(ACTIONS[position]) ? View.VISIBLE : View.GONE;
-                ((View) field.getParent()).setVisibility(visibility);
-                chips.setVisibility(visibility);
-            }
-    
-            @Override
-            public void onNothingSelected(android.widget.AdapterView<?> parent) {
-            }
-        });
     }
     
     private void refreshPreview() {
