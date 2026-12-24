@@ -375,24 +375,14 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     // ---------- новый workflow ----------
 
     private void askNewWorkflowName() {
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.workflow_new)
-                .input(getString(R.string.workflow_file_name_hint), "", false,
-                        (dialog, input) -> {
-                            String name = input.toString().trim();
-                            if (name.isEmpty() || name.contains("/")) {
-                                showWarningToast(getString(R.string.workflow_file_name_hint));
-                                return;
-                            }
-                            if (!name.endsWith(".yml") && !name.endsWith(".yaml")) name += ".yml";
-                            newWorkflowPath = ".github/workflows/" + name;
-                            startActivityForResult(CodeEditorActivity.createIntent(getActivity(),
-                                    R.string.new_file, workflowTemplate(name), null),
-                                    NEW_WORKFLOW_REQUEST_CODE);
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        new com.maohub.ui.widget.PathDialog(getActivity(), R.string.workflow_new,
+                "", "", null, android.R.string.ok, null, (folder, name, msg) -> {
+            if (!name.endsWith(".yml") && !name.endsWith(".yaml")) name += ".yml";
+            newWorkflowPath = ".github/workflows/" + name;
+            startActivityForResult(CodeEditorActivity.createIntent(getActivity(),
+                    R.string.new_file, workflowTemplate(name), null),
+                    NEW_WORKFLOW_REQUEST_CODE);
+        }).show();
     }
 
     private String workflowTemplate(String fileName) {
