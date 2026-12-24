@@ -319,28 +319,10 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     }
     public void onFileEdited(final String text) {
         mPresenter.saveDraft(text);
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.commit_message)
-                .input(getString(R.string.commit_message),
-                        "Update " + mPresenter.getFileModel().getName(), false,
-                        new MaterialDialog.InputCallback() {
-                            @Override
-                            public void onInput(@NonNull MaterialDialog dialog, CharSequence input) {
-                                mPresenter.commitFile(text, input.toString());
-                            }
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                
-                .neutralText(R.string.commit_new_branch)
-                .onNeutral(new MaterialDialog.SingleButtonCallback() {
-                    @Override
-                    public void onClick(@NonNull MaterialDialog dialog, @NonNull DialogAction which) {
-                        String m = dialog.getInputEditText().getText().toString().trim();
-                        if (m.isEmpty()) m = "Update " + mPresenter.getFileModel().getName();
-                        mPresenter.commitToNewBranch(text, m);
-                    }
-                })
+        new CommitDialog(getActivity(), R.string.save_changes, mPresenter.getFileModel().getPath(),
+                "Update " + mPresenter.getFileModel().getName(),
+                R.string.commit_ok, m -> mPresenter.commitFile(text, m))
+                .extra(R.string.commit_new_branch, m -> mPresenter.commitToNewBranch(text, m))
                 .show();
     }
 
@@ -378,20 +360,11 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     }
     
     private void showDeleteDialog() {
-        new MaterialDialog.Builder(getActivity())
-            .title(R.string.delete_file)
-            .content(R.string.delete_file_confirm)
-            .input(getString(R.string.commit_message),
-                    "Delete " + mPresenter.getFileModel().getName(), false,
-                    new MaterialDialog.InputCallback() {
-                        @Override
-                        public void onInput(@NonNull MaterialDialog dialog, CharSequence input) {
-                            mPresenter.deleteFile(input.toString());
-                        }
-                    })
-            .positiveText(R.string.delete)
-            .negativeText(android.R.string.cancel)
-            .show();
+        new CommitDialog(getActivity(), R.string.delete_file,
+            getString(R.string.delete_file_confirm) + "\n" + mPresenter.getFileModel().getPath(),
+            "Delete " + mPresenter.getFileModel().getName(),
+            R.string.delete, m -> mPresenter.deleteFile(m))
+            .danger().show();
     }
 
     @Override
