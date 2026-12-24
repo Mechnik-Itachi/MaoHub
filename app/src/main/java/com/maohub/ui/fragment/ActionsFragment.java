@@ -177,6 +177,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         runButton.setVisibility(visibility);
         newRow.setVisibility(visibility);
         newDivider.setVisibility(visibility);
+        adapter.setCanWrite(canWrite);
     }
 
     private void togglePanel() {
@@ -512,6 +513,6 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
         WorkflowRun run = adapter.getData().get(position);
-        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run);
+        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run, canWrite);
     }
 }
