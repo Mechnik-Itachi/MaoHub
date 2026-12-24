@@ -25,6 +25,8 @@ import com.maohub.mvp.model.SymbolKey;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.ThemeHelper;
 
+import io.github.rosemoe.sora.widget.SymbolInputView;
+
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
@@ -50,6 +52,7 @@ public class SymbolKeysActivity extends AppCompatActivity {
     private ArrayList<SymbolKey> keys;
     private RecyclerView.Adapter<RecyclerView.ViewHolder> adapter;
     private ItemTouchHelper touchHelper;
+    private SymbolInputView preview;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -67,7 +70,9 @@ public class SymbolKeysActivity extends AppCompatActivity {
         getTheme().resolveAttribute(androidx.appcompat.R.attr.homeAsUpIndicator, back, true);
         toolbar.setNavigationIcon(back.resourceId);
         toolbar.setNavigationOnClickListener(v -> finish());
-        toolbar.getMenu().add(R.string.ce_symbol_add).setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        toolbar.getMenu().add(R.string.ce_symbol_add)
+                .setIcon(R.drawable.ic_add)
+                .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         toolbar.setOnMenuItemClickListener(item -> {
             edit(-1);
             return true;
@@ -115,6 +120,7 @@ public class SymbolKeysActivity extends AppCompatActivity {
                 int b = to.getBindingAdapterPosition();
                 Collections.swap(keys, a, b);
                 adapter.notifyItemMoved(a, b);
+                refreshPreview();
                 SymbolKey.save(keys);
                 return true;
             }
@@ -131,6 +137,15 @@ public class SymbolKeysActivity extends AppCompatActivity {
         root.setOrientation(LinearLayout.VERTICAL);
         root.setFitsSystemWindows(true);
         root.addView(toolbar);
+        preview = new SymbolInputView(this);
+        TypedValue card = new TypedValue();
+        getTheme().resolveAttribute(R.attr.card_background, card, true);
+        android.widget.HorizontalScrollView strip = new android.widget.HorizontalScrollView(this);
+        strip.setBackgroundColor(card.data);
+        preview.setBackgroundColor(card.data);
+        strip.addView(preview, new ViewGroup.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, dp(44)));
+        root.addView(strip);
+        refreshPreview();
         root.addView(list);
         setContentView(root);
     }
@@ -179,7 +194,7 @@ public class SymbolKeysActivity extends AppCompatActivity {
         }
         android.view.Window window = dialog.show().getWindow();
         TypedValue background = new TypedValue();
-        getTheme().resolveAttribute(android.R.attr.colorBackground, background, true);
+        getTheme().resolveAttribute(android.R.attr.windowBackground, background, true);
         android.graphics.drawable.GradientDrawable sheet = new android.graphics.drawable.GradientDrawable();
         sheet.setColor(background.data);
         float corner = dp(20);
@@ -191,6 +206,7 @@ public class SymbolKeysActivity extends AppCompatActivity {
 
     private void changed() {
         SymbolKey.save(keys);
+        refreshPreview();
         adapter.notifyDataSetChanged();
     }
 
@@ -223,9 +239,26 @@ public class SymbolKeysActivity extends AppCompatActivity {
 
     private Spinner spinner(LinearLayout form, int label, String value) {
         Spinner view = new Spinner(this);
+        TypedValue bg = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.windowBackground, bg, true);
+        view.setPopupBackgroundDrawable(new android.graphics.drawable.ColorDrawable(bg.data));
         view.setAdapter(new ArrayAdapter<>(this, android.R.layout.simple_spinner_dropdown_item, titles));
         view.setSelection(indexOf(value));
         card(form, label).addView(view);
         return view;
+    }
+    
+    private void refreshPreview() {
+        String[] names = new String[keys.size()];
+        for (int i = 0; i < names.length; i++) names[i] = keys.get(i).name;
+        preview.removeSymbols();
+        preview.addSymbols(names, names);
+        for (int i = 0; i < names.length; i++) {
+            final int position = i;
+            preview.getChildAt(i).setOnClickListener(v -> edit(position));
+        }
+        TypedValue text = new TypedValue();
+        getTheme().resolveAttribute(android.R.attr.textColorPrimary, text, true);
+        preview.setTextColor(androidx.core.content.ContextCompat.getColor(this, text.resourceId));
     }
 }
