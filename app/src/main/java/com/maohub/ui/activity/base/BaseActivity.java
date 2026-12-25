@@ -72,9 +72,10 @@ BaseActivity<P extends IBaseContract.Presenter>
         if((AppData.INSTANCE.getAuthUser() == null || AppData.INSTANCE.getLoggedUser() == null)
                 && !this.getClass().equals(SplashActivity.class)
                 && !this.getClass().equals(LoginActivity.class)){
-            super.onCreate(savedInstanceState);
+            super.onCreate(null);
             startActivity(new Intent(this, SplashActivity.class)
                     .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            finish();
             return;
         }
 
