@@ -121,3 +121,12 @@ public static java.lang.String TABLENAME;
 -keep class retrofit2.adapter.rxjava.** { *; }
 -keep class retrofit2.converter.** { *; }
 -keep,allowobfuscation,allowshrinking interface retrofit2.Call
+-dontobfuscate
+-keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod
+-keep class com.maohub.** { *; }
+-keep class retrofit2.** { *; }
+-keep class io.reactivex.rxjava3.core.** { *; }
+-keep class org.simpleframework.xml.** { *; }
+-keep class io.github.rosemoe.** { *; }
+-keep class org.eclipse.tm4e.** { *; }
+-keep class org.joni.** { *; }
