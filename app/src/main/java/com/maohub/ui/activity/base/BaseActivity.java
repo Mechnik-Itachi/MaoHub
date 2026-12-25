@@ -73,8 +73,8 @@ BaseActivity<P extends IBaseContract.Presenter>
                 && !this.getClass().equals(SplashActivity.class)
                 && !this.getClass().equals(LoginActivity.class)){
             super.onCreate(savedInstanceState);
-            finishAffinity();
-            startActivity(new Intent(getActivity(), SplashActivity.class));
+            startActivity(new Intent(this, SplashActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
             return;
         }
 
