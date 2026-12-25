@@ -125,7 +125,7 @@ public static java.lang.String TABLENAME;
 -keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod
 -keep class com.maohub.** { *; }
 -keep class retrofit2.** { *; }
--keep class io.reactivex.rxjava3.core.** { *; }
+-keep,allowobfuscation,allowshrinking class io.reactivex.rxjava3.core.**
 -keep class org.simpleframework.xml.** { *; }
 -keep class io.github.rosemoe.** { *; }
 -keep class org.eclipse.tm4e.** { *; }
