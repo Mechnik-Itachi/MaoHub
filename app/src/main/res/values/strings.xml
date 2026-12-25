@@ -626,4 +626,6 @@
     <string name="commit_ok">Commit</string>
     <string name="commit_desc">Description (optional)</string>
     <string name="ce_color_preview">Highlight color codes</string>
+    <string name="theme_system">Follow system</string>
+    <string name="language_default">Default</string>
 </resources>
