@@ -30,6 +30,9 @@ public class ColorCodeEditor extends CodeEditor {
             protected void patchHighlightedDelimiters(Canvas canvas, float textOffset) {
                 HighlightTextContainer highlights = getHighlightTexts();
                 if (highlights != null) {
+                    boolean bold = getProps().boldMatchingDelimiters;
+                    getProps().boldMatchingDelimiters = false;
+
                     int first = getFirstVisibleLine(), last = getLastVisibleLine();
                     for (HighlightTextContainer.HighlightText h : highlights.asList()) {
                         int line = h.getStartLine();
@@ -41,6 +44,7 @@ public class ColorCodeEditor extends CodeEditor {
                                 getText().getCharIndex(h.getEndLine(), h.getEndColumn()),
                                 fg, 0, 0);
                     }
+                    getProps().boldMatchingDelimiters = bold;
                 }
                 super.patchHighlightedDelimiters(canvas, textOffset);
             }
