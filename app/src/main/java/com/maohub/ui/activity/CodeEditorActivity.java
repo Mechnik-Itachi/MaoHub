@@ -107,8 +107,8 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                     int c = android.graphics.Color.parseColor(m.group());
                     container.add(new io.github.rosemoe.sora.lang.styling.HighlightTextContainer.HighlightText(
                             line, m.start(), line, m.end(),
-                            new io.github.rosemoe.sora.lang.styling.color.ConstColor((c & 0x00FFFFFF) | 0x80000000),
-                            new io.github.rosemoe.sora.lang.styling.color.ConstColor(c | 0xFF000000)));
+                                new io.github.rosemoe.sora.lang.styling.color.ConstColor(c | 0xFF000000),
+                                new io.github.rosemoe.sora.lang.styling.color.ConstColor(c | 0xFF000000)));
                 }
             }
         });
