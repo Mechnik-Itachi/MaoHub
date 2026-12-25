@@ -590,4 +590,5 @@
     <string name="save_changes">Сохранить изменения</string>
     <string name="commit_ok">Закоммитить</string>
     <string name="commit_desc">Описание (необязательно)</string>
+    <string name="ce_color_preview">Подсветка кодов цветов</string>
 </resources>
