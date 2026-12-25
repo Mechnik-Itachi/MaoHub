@@ -69,13 +69,12 @@ public class PrefUtils {
     public final static String ACTIVITY_LONG_CLICK_TIP_ABLE = "activityLongClickTipAble";
     public final static String RELEASES_LONG_CLICK_TIP_ABLE = "releasesLongClickTipAble";
     public final static String LANGUAGES_EDITOR_TIP_ABLE = "languagesEditorTipAble";
+    public final static String FOLLOW_SYSTEM = "system";
     public final static String COLLECTIONS_TIP_ABLE = "collectionsTipAble";
     public final static String BOOKMARKS_TIP_ABLE = "bookmarksTipAble";
     public final static String CUSTOM_TABS_TIPS_ENABLE = "customTabsTipsEnable";
     public final static String TOPICS_TIP_ABLE = "topicsTipAble";
     public final static String DISABLE_LOADING_IMAGE = "disableLoadingImage";
-
-
     public final static String SEARCH_RECORDS = "searchRecords";
 
     public static SharedPreferences getDefaultSp(){
@@ -125,14 +124,31 @@ public class PrefUtils {
         getDefaultSp(AppApplication.get()).edit().remove(key).apply();
     }
 
+    
+    public static String getThemeSetting(){
+        return getDefaultSp(AppApplication.get()).getString(THEME, FOLLOW_SYSTEM);
+    }
+    
     public static String getTheme(){
-        return getDefaultSp(AppApplication.get()).getString(THEME, LIGHT_TEAL);
+        String theme = getThemeSetting();
+        if (!FOLLOW_SYSTEM.equals(theme)) return theme;
+        int night = android.content.res.Resources.getSystem().getConfiguration().uiMode
+                & android.content.res.Configuration.UI_MODE_NIGHT_MASK;
+        return night == android.content.res.Configuration.UI_MODE_NIGHT_YES ? DARK : LIGHT_TEAL;
     }
-
+    
+    public static String getLanguageSetting(){
+        return getDefaultSp(AppApplication.get()).getString(LANGUAGE, FOLLOW_SYSTEM);
+    }
+    
     public static String getLanguage(){
-        return getDefaultSp(AppApplication.get()).getString(LANGUAGE, "en");
+        String language = getLanguageSetting();
+        if (!FOLLOW_SYSTEM.equals(language)) return language;
+        java.util.Locale l = android.content.res.Resources.getSystem()
+                .getConfiguration().getLocales().get(0);
+        return l.getCountry().isEmpty() ? l.getLanguage() : l.getLanguage() + "-r" + l.getCountry();
     }
-
+    
     public static String getStartPage(){
         return getDefaultSp(AppApplication.get()).getString(START_PAGE, "news");
     }
