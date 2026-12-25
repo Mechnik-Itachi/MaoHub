@@ -108,7 +108,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                     container.add(new io.github.rosemoe.sora.lang.styling.HighlightTextContainer.HighlightText(
                             line, m.start(), line, m.end(),
                                 new io.github.rosemoe.sora.lang.styling.color.ConstColor(c | 0xFF000000),
-                                new io.github.rosemoe.sora.lang.styling.color.ConstColor(c | 0xFF000000)));
+                                new io.github.rosemoe.sora.lang.styling.color.ConstColor(0)));
                 }
             }
         });
