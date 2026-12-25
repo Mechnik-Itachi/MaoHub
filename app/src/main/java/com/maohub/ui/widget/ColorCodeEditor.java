@@ -39,10 +39,19 @@ public class ColorCodeEditor extends CodeEditor {
                         if (line < first || line > last) continue;
                         int bg = h.getColor().resolve(getColorScheme());
                         int fg = ColorUtils.calculateLuminance(bg) > 0.3 ? Color.BLACK : Color.WHITE;
-                        patchTextRegionWithColor(canvas, textOffset,
-                                getText().getCharIndex(line, h.getStartColumn()),
-                                getText().getCharIndex(h.getEndLine(), h.getEndColumn()),
-                                fg, 0, 0);
+                        int start = getText().getCharIndex(line, h.getStartColumn());
+                        int end = getText().getCharIndex(h.getEndLine(), h.getEndColumn());
+                        patchTextRegionWithColor(canvas, textOffset, start, end, fg, 0, 0);
+                        
+                        if (getCursor().isSelected()) {
+                            int s = Math.max(start, getCursor().getLeft());
+                            int e = Math.min(end, getCursor().getRight());
+                            if (s < e) {
+                                patchTextRegionWithColor(canvas, textOffset, s, e,
+                                        getColorScheme().getColor(io.github.rosemoe.sora.widget.schemes.EditorColorScheme.TEXT_NORMAL),
+                                        0, 0);
+                            }
+                        }
                     }
                     getProps().boldMatchingDelimiters = bold;
                 }
