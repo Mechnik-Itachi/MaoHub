@@ -38,6 +38,7 @@
     <item android:title="@string/ce_feature_switches">
         <menu>
             <item android:id="@+id/ce_wordwrap" android:checkable="true" android:title="@string/ce_wordwrap"/>
+            <item android:id="@+id/ce_color_preview" android:checkable="true" android:title="@string/ce_color_preview"/>
             <item android:id="@+id/ce_line_number" android:checkable="true" android:title="@string/ce_line_number"/>
             <item android:id="@+id/ce_pin_line_number" android:checkable="true" android:title="@string/ce_pin_line_number"/>
             <item android:id="@+id/ce_magnifier" android:checkable="true" android:title="@string/ce_magnifier"/>
