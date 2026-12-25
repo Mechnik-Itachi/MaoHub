@@ -64,7 +64,7 @@
         </LinearLayout>
     </LinearLayout>
 
-        <io.github.rosemoe.sora.widget.CodeEditor
+        <com.maohub.ui.widget.ColorCodeEditor
             android:id="@+id/code_edit"
             android:layout_width="match_parent"
             android:layout_height="0dp"
