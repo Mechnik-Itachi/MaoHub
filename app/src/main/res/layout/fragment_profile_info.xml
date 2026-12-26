@@ -126,13 +126,30 @@
                     android:layout_marginBottom="@dimen/spacing_mini"
                     android:layout_marginStart="@dimen/spacing_normal"/>
 
-                <androidx.recyclerview.widget.RecyclerView
+                <androidx.recyclerview.widget}.RecyclerView
                     android:id="@+id/orgs_recycler_view"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"/>
 
             </LinearLayout>
 
+        </androidx.cardview.widget.CardView>
+
+        <androidx.cardview.widget.CardView
+            android:id="@+id/readme_lay"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_margin="@dimen/card_view_horizontal_margin"
+            android:visibility="gone"
+            app:cardBackgroundColor="?card_background"
+            app:cardCornerRadius="@dimen/card_view_corner_radius"
+            app:contentPadding="@dimen/spacing_normal">
+        
+            <com.maohub.ui.widget.webview.CodeWebView
+                android:id="@+id/web_view"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:webview_background="?card_background"/>
         </androidx.cardview.widget.CardView>
 
     </LinearLayout>
