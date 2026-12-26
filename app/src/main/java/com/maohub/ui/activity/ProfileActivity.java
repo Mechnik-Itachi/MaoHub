@@ -132,6 +132,11 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         setToolbarBackEnable();
         setToolbarTitle(mPresenter.getLoginId());
         setUserAvatar();
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            float blur = 12 * getResources().getDisplayMetrics().density;
+            userImageViewBg.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                    blur, blur, android.graphics.Shader.TileMode.CLAMP));
+        }
     }
 
     @Override
