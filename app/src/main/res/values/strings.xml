@@ -630,4 +630,5 @@
     <string name="language_default">Default</string>
 
     <string name="profile_pinned">Pinned</string>
+    <string name="contributions_year">%1$d contributions in the last year</string>
 </resources>
