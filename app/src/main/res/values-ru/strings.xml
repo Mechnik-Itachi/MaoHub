@@ -594,4 +594,5 @@
 
     <string name="profile_pinned">Закреплённые</string>
     <string name="contributions_year">Вкладов за год: %1$d</string>
+    <string name="month_totals">Коммиты: %1$d · PR: %2$d · Issues: %3$d · Новые репозитории: %4$d</string>
 </resources>
