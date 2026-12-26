@@ -86,6 +86,96 @@
                     android:layout_marginStart="@dimen/spacing_normal"
                     android:transitionName="issueTitle"/>
 
+                <LinearLayout
+                    android:id="@+id/counters_lay"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_below="@+id/user_avatar"
+                    android:layout_marginTop="12dp"
+                    android:background="@drawable/bg_tab_panel">
+
+                    <TextView
+                        android:id="@+id/members_count"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:textColor="?title_color"
+                        android:textSize="@dimen/text_small"
+                        android:drawablePadding="4dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:contentDescription="@string/members"
+                        app:drawableStartCompat="@drawable/ic_group"
+                        app:drawableTint="?android:colorAccent"/>
+
+                    <TextView
+                        android:id="@+id/repos_count"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:textColor="?title_color"
+                        android:textSize="@dimen/text_small"
+                        android:drawablePadding="4dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:contentDescription="@string/repositories"
+                        app:drawableStartCompat="@drawable/ic_book"
+                        app:drawableTint="?android:colorAccent"/>
+
+                    <TextView
+                        android:id="@+id/gists_count"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:textColor="?title_color"
+                        android:textSize="@dimen/text_small"
+                        android:drawablePadding="4dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:contentDescription="@string/gists"
+                        app:drawableStartCompat="@drawable/ic_code"
+                        app:drawableTint="?android:colorAccent"/>
+
+                    <TextView
+                        android:id="@+id/followers_count"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:textColor="?title_color"
+                        android:textSize="@dimen/text_small"
+                        android:drawablePadding="4dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:contentDescription="@string/followers"
+                        app:drawableStartCompat="@drawable/ic_group"
+                        app:drawableTint="?android:colorAccent"/>
+
+                    <TextView
+                        android:id="@+id/following_count"
+                        android:layout_width="0dp"
+                        android:layout_height="48dp"
+                        android:layout_weight="1"
+                        android:gravity="center"
+                        android:background="?attr/selectableItemBackgroundBorderless"
+                        android:textColor="?title_color"
+                        android:textSize="@dimen/text_small"
+                        android:drawablePadding="4dp"
+                        android:paddingStart="8dp"
+                        android:paddingEnd="8dp"
+                        android:contentDescription="@string/following"
+                        app:drawableStartCompat="@drawable/ic_menu_person"
+                        app:drawableTint="?android:colorAccent"/>
+
+                </LinearLayout>
+
             </RelativeLayout>
 
             <androidx.appcompat.widget.Toolbar
