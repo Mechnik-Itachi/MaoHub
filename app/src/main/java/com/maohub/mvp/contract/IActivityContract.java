@@ -20,6 +20,7 @@ public interface IActivityContract {
 
     interface View extends IBaseContract.View, IBasePagerContract.View, IBaseListContract.View {
         void showEvents(ArrayList<Event> events);
+        void showContributions(com.google.gson.JsonObject calendar);
     }
 
     interface Presenter extends IBasePagerContract.Presenter<IActivityContract.View>{
