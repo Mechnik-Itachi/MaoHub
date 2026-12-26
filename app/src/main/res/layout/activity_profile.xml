@@ -151,7 +151,7 @@
                 android:layout_marginEnd="8dp"
                 android:layout_marginBottom="4dp"
                 android:background="@drawable/bg_tab_panel"
-                app:tabMode="fixed"
+                app:tabMode="auto"
                 app:tabGravity="fill"
                 app:tabPaddingStart="2dp"
                 app:tabPaddingEnd="2dp"
@@ -161,7 +161,7 @@
                 app:tabIndicatorColor="?attr/colorAccent"
                 app:tabIndicatorHeight="3dp"
                 app:tabIndicatorFullWidth="false"
-                app:tabTextAppearance="@style/TextAppearance.Design.Tab" />
+                app:tabTextAppearance="@style/TabText" />
 
         </com.google.android.material.appbar.CollapsingToolbarLayout>
 
