@@ -130,25 +130,56 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         super.initView(savedInstanceState);
         setTransparentStatusBar();
         setToolbarBackEnable();
-        setToolbarTitle(mPresenter.getLoginId());
+        getSupportActionBar().setTitle(mPresenter.getLoginId());
         setUserAvatar();
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             float blur = 12 * getResources().getDisplayMetrics().density;
             userImageViewBg.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
                     blur, blur, android.graphics.Shader.TileMode.CLAMP));
         }
-        final float radius = 20 * getResources().getDisplayMetrics().density;
-        View header = findViewById(R.id.toolbar_layout);
-        header.setOutlineProvider(new android.view.ViewOutlineProvider() {
+        final float radius = 16 * getResources().getDisplayMetrics().density;
+        View headerBg = findViewById(R.id.header_bg);
+        headerBg.setOutlineProvider(new android.view.ViewOutlineProvider() {
             @Override
             public void getOutline(View view, android.graphics.Outline outline) {
                 outline.setRoundRect(0, -(int) radius, view.getWidth(), view.getHeight(), radius);
             }
         });
-        header.setClipToOutline(true);
+        headerBg.setClipToOutline(true);
         android.content.res.TypedArray bg = obtainStyledAttributes(new int[]{android.R.attr.windowBackground});
-        findViewById(R.id.app_bar).setBackground(bg.getDrawable(0));
+        findViewById(R.id.toolbar_layout).setBackground(bg.getDrawable(0));
         bg.recycle();
+        View counters = findViewById(R.id.counters_lay);
+        counters.getBackground().mutate().setAlpha(140);
+        counters.setClipToOutline(true);
+        com.google.android.material.appbar.AppBarLayout appBar = findViewById(R.id.app_bar);
+        androidx.appcompat.widget.Toolbar bar = findViewById(R.id.toolbar);
+        appBar.addOnOffsetChangedListener((layout, offset) -> {
+            int range = layout.getTotalScrollRange();
+            float collapsed = range == 0 ? 0f : (float) -offset / range;
+            bar.getBackground().mutate().setAlpha(140 + Math.round(115 * collapsed));
+        });
+    }
+
+    private void setupTabs() {
+        com.google.android.material.tabs.TabLayout tabs = findViewById(R.id.tab_layout);
+        int[] icons = {R.drawable.ic_info_title, R.drawable.ic_activity, R.drawable.ic_star_title};
+        android.content.res.TypedArray a = obtainStyledAttributes(new int[]{android.R.attr.textColorSecondary});
+        int normal = a.getColor(0, 0);
+        a.recycle();
+        int selected = com.maohub.util.ViewUtils.getAccentColor(this);
+        tabs.setTabTextColors(normal, selected);
+        tabs.setTabIconTint(new android.content.res.ColorStateList(
+                new int[][]{{android.R.attr.state_selected}, {}},
+                new int[]{selected, normal}));
+        int size = Math.round(16 * getResources().getDisplayMetrics().density);
+        for (int i = 0; i < icons.length && i < tabs.getTabCount(); i++) {
+            android.graphics.drawable.LayerDrawable icon = new android.graphics.drawable.LayerDrawable(
+                    new android.graphics.drawable.Drawable[]{getDrawable(icons[i]).mutate()});
+            icon.setLayerSize(0, size, size);
+            tabs.getTabAt(i).setIcon(icon);
+        }
+        tabs.setClipToOutline(true);
     }
 
     @Override
@@ -187,6 +218,7 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
             tabLayout.setVisibility(View.VISIBLE);
             tabLayout.setupWithViewPager(viewPager);
             viewPager.setAdapter(pagerAdapter);
+            setupTabs();
             showFirstPager();
         } else {
             notifyUserInfoUpdated(user);
@@ -199,11 +231,11 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         gistsCount.setText(String.valueOf(user.getPublicGists()));
         followersCount.setText(String.valueOf(user.getFollowers()));
         followingCount.setText(String.valueOf(user.getFollowing()));
-        membersCount.setVisibility(user.isUser() ? View.GONE : View.VISIBLE);
+        ((View) membersCount.getParent()).setVisibility(user.isUser() ? View.GONE : View.VISIBLE);
         int userOnly = user.isUser() ? View.VISIBLE : View.GONE;
-        gistsCount.setVisibility(userOnly);
-        followersCount.setVisibility(userOnly);
-        followingCount.setVisibility(userOnly);
+        ((View) gistsCount.getParent()).setVisibility(userOnly);
+        ((View) followersCount.getParent()).setVisibility(userOnly);
+        ((View) followingCount.getParent()).setVisibility(userOnly);
     }
 
     private void onCounterClick(View view) {
@@ -308,15 +340,15 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         joinedTime = binding.joinedTime;
         location = binding.location;
         membersCount = binding.membersCount;
-        membersCount.setOnClickListener(this::onCounterClick);
+        ((View) membersCount.getParent()).setOnClickListener(v -> onCounterClick(membersCount));
         reposCount = binding.reposCount;
-        reposCount.setOnClickListener(this::onCounterClick);
+        ((View) reposCount.getParent()).setOnClickListener(v -> onCounterClick(reposCount));
         gistsCount = binding.gistsCount;
-        gistsCount.setOnClickListener(this::onCounterClick);
+        ((View) gistsCount.getParent()).setOnClickListener(v -> onCounterClick(gistsCount));
         followersCount = binding.followersCount;
-        followersCount.setOnClickListener(this::onCounterClick);
+        ((View) followersCount.getParent()).setOnClickListener(v -> onCounterClick(followersCount));
         followingCount = binding.followingCount;
-        followingCount.setOnClickListener(this::onCounterClick);
+        ((View) followingCount.getParent()).setOnClickListener(v -> onCounterClick(followingCount));
         binding.userAvatar.setOnClickListener(v -> onUserAvatarClick());
     }
 }
