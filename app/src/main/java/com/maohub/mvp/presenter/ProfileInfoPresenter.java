@@ -47,6 +47,7 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
         if(user.isUser()) {
             loadOrgs();
             loadReadme();
+            loadPinned();
         }
     }
 
@@ -83,6 +84,40 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
 
     public void setUser(User user) {
         this.user = user;
+    }
+    
+    private void loadPinned() {
+        final com.google.gson.JsonObject body = new com.google.gson.JsonObject();
+        body.addProperty("query", "query($login:String!){user(login:$login){"
+                + "pinnedItems(first:6,types:REPOSITORY){nodes{... on Repository{"
+                + "name owner{login} description stargazerCount primaryLanguage{name}}}}}}");
+        com.google.gson.JsonObject variables = new com.google.gson.JsonObject();
+        variables.addProperty("login", user.getLogin());
+        body.add("variables", variables);
+
+        HttpObserver<ResponseBody> observer = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                // блок остаётся скрытым
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                try {
+                    mView.showPinned(com.google.gson.JsonParser.parseString(response.body().string())
+                            .getAsJsonObject().getAsJsonObject("data").getAsJsonObject("user")
+                            .getAsJsonObject("pinnedItems").getAsJsonArray("nodes"));
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getUserService().graphql(body);
+            }
+        }, observer);
     }
     
     private void loadReadme() {
