@@ -86,6 +86,33 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
         this.user = user;
     }
     
+    private void loadReadme() {
+        String repo = user.getLogin() + "/" + user.getLogin();
+        final String url = AppConfig.GITHUB_API_BASE_URL + "repos/" + repo + "/readme";
+        final String baseUrl = AppConfig.GITHUB_BASE_URL + repo + "/blob/HEAD/README.md";
+        HttpObserver<ResponseBody> observer = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                // README нет, карточка остаётся скрытой
+            }
+    
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                try {
+                    mView.showReadme(response.body().string(), baseUrl);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().getFileAsHtmlStream(forceNetWork, url);
+            }
+        }, observer, true);
+    }
+    
     private void loadPinned() {
         final com.google.gson.JsonObject body = new com.google.gson.JsonObject();
         body.addProperty("query", "query($login:String!){user(login:$login){"
@@ -118,32 +145,5 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
                 return getUserService().graphql(body);
             }
         }, observer);
-    }
-    
-    private void loadReadme() {
-        String repo = user.getLogin() + "/" + user.getLogin();
-        final String url = AppConfig.GITHUB_API_BASE_URL + "repos/" + repo + "/readme";
-        final String baseUrl = AppConfig.GITHUB_BASE_URL + repo + "/blob/HEAD/README.md";
-        HttpObserver<ResponseBody> observer = new HttpObserver<ResponseBody>() {
-            @Override
-            public void onError(Throwable error) {
-                // README нет, карточка остаётся скрытой
-            }
-    
-            @Override
-            public void onSuccess(HttpResponse<ResponseBody> response) {
-                try {
-                    mView.showReadme(response.body().string(), baseUrl);
-                } catch (IOException e) {
-                    e.printStackTrace();
-                }
-            }
-        };
-        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
-            @Override
-            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
-                return getRepoService().getFileAsHtmlStream(forceNetWork, url);
-            }
-        }, observer, true);
     }
 }
