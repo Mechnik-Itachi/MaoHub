@@ -164,7 +164,7 @@
                 app:tabIndicatorColor="?attr/colorAccent"
                 app:tabIndicatorHeight="3dp"
                 app:tabIndicatorFullWidth="false"
-                app:tabTextAppearance="@style/TextAppearance.Design.Tab" />
+                app:tabTextAppearance="@style/TabText" />
 
         </com.google.android.material.appbar.CollapsingToolbarLayout>
 
