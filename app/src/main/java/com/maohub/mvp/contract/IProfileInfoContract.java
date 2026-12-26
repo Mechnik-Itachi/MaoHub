@@ -15,6 +15,7 @@ import java.util.ArrayList;
 public interface IProfileInfoContract {
 
     interface View extends IBaseContract.View, IBasePagerContract.View{
+        void showPinned(com.google.gson.JsonArray repos);
         void showProfileInfo(User user);
         void showReadme(String source, String baseUrl);
         void showUserOrgs(ArrayList<User> orgs);
