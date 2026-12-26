@@ -76,6 +76,9 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         super.initFragment(savedInstanceState);
         setLoadMoreEnable(true);
         registerForContextMenu(recyclerView);
+        if (getArguments().get("type") == ActivityType.User) {
+            recyclerView.setAdapter(new androidx.recyclerview.widget.ConcatAdapter(header, adapter));
+        }
     }
 
     @Override
@@ -144,7 +147,8 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         menu.setHeaderTitle(R.string.go_to);
         ContextMenuRecyclerView.RecyclerViewContextMenuInfo info =
                 (ContextMenuRecyclerView.RecyclerViewContextMenuInfo) menuInfo;
-        Event event = adapter.getData().get(info.getPosition());
+        Event event = adapter.getData().get(info.getPosition()
+        - (getArguments().get("type") == ActivityType.User ? header.getItemCount() : 0));
         ArrayList<ActivityRedirectionModel> redirectionModels = mPresenter.getRedirectionList(event);
         for (ActivityRedirectionModel model : redirectionModels) {
             addRedirectionMenuItem(menu, model);
@@ -239,4 +243,56 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         if (mPresenter != null) mPresenter.prepareLoadData();
     }
 
+    private final CalendarAdapter header = new CalendarAdapter();
+
+    @Override
+    public void showContributions(com.google.gson.JsonObject calendar) {
+        if (getContext() == null || recyclerView == null) return;
+        boolean atTop = !recyclerView.canScrollVertically(-1);
+        header.calendar = calendar;
+        header.notifyDataSetChanged();
+        if (atTop) recyclerView.scrollToPosition(0);
+    }
+
+    private class CalendarAdapter extends androidx.recyclerview.widget.RecyclerView.Adapter<
+            androidx.recyclerview.widget.RecyclerView.ViewHolder> {
+
+        com.google.gson.JsonObject calendar;
+
+        @Override
+        public int getItemCount() {
+            return calendar == null ? 0 : 1;
+        }
+
+        @NonNull
+        @Override
+        public androidx.recyclerview.widget.RecyclerView.ViewHolder onCreateViewHolder(
+                @NonNull android.view.ViewGroup parent, int viewType) {
+            android.widget.LinearLayout box = new android.widget.LinearLayout(parent.getContext());
+            box.setOrientation(android.widget.LinearLayout.VERTICAL);
+            int pad = Math.round(16 * getResources().getDisplayMetrics().density);
+            box.setPadding(pad, pad, pad, pad);
+            box.setLayoutParams(new androidx.recyclerview.widget.RecyclerView.LayoutParams(-1, -2));
+            return new androidx.recyclerview.widget.RecyclerView.ViewHolder(box) {};
+        }
+
+        @Override
+        public void onBindViewHolder(@NonNull androidx.recyclerview.widget.RecyclerView.ViewHolder holder,
+                                     int position) {
+            android.widget.LinearLayout box = (android.widget.LinearLayout) holder.itemView;
+            box.removeAllViews();
+            android.widget.TextView title = new android.widget.TextView(box.getContext());
+            title.setText(getString(R.string.contributions_year,
+                    calendar.get("totalContributions").getAsInt()));
+            title.setPadding(0, 0, 0, box.getPaddingBottom() / 2);
+            android.widget.HorizontalScrollView scroll =
+                    new android.widget.HorizontalScrollView(box.getContext());
+            scroll.setHorizontalScrollBarEnabled(false);
+            scroll.addView(new com.maohub.ui.widget.ContributionsView(box.getContext(),
+                    calendar.getAsJsonArray("weeks")));
+            box.addView(title);
+            box.addView(scroll);
+            scroll.post(() -> scroll.fullScroll(View.FOCUS_RIGHT));
+        }
+    }
 }
