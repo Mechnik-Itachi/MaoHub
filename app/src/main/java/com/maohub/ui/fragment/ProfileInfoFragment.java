@@ -119,7 +119,9 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
                         Math.round(56 * dp), Math.round(56 * dp));
                 lp.setMarginEnd(Math.round(12 * dp));
                 card.setLayoutParams(lp);
-                card.addView(new android.widget.ImageView(parent.getContext()), -1, -1);
+                android.widget.ImageView image = new android.widget.ImageView(parent.getContext());
+                image.setScaleType(android.widget.ImageView.ScaleType.CENTER_CROP);
+                card.addView(image, -1, -1);
                 return new RecyclerView.ViewHolder(card) {};
             }
 
