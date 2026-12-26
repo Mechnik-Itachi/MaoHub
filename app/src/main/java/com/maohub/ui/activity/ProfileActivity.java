@@ -168,7 +168,8 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
 
     private void setupTabs() {
         com.google.android.material.tabs.TabLayout tabs = findViewById(R.id.tab_layout);
-        int[] icons = {R.drawable.ic_info_title, R.drawable.ic_activity, R.drawable.ic_star_title};
+        int[] icons = {R.drawable.ic_info_title, R.drawable.ic_book,
+                R.drawable.ic_activity, R.drawable.ic_star_title};
         android.content.res.TypedArray a = obtainStyledAttributes(new int[]{android.R.attr.textColorSecondary});
         int normal = a.getColor(0, 0);
         a.recycle();
@@ -315,19 +316,21 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
 
     @Override
     public int getPagerSize() {
-        return 3;
+        return 4;
     }
-
+    
     @Override
     protected int getFragmentPosition(Fragment fragment) {
         if (fragment instanceof ProfileInfoFragment) {
             return 0;
         } else if (fragment instanceof ActivityFragment) {
-            return 1;
-        } else if (fragment instanceof RepositoriesFragment) {
             return 2;
-        } else
-            return -1;
+        } else if (fragment instanceof RepositoriesFragment) {
+            boolean starred = fragment.getArguments() != null && fragment.getArguments().get("type")
+                    == RepositoriesFragment.RepositoriesType.STARRED;
+            return starred ? 3 : 1;
+        }
+        return -1;
     }
 
     public void onUserAvatarClick() {
