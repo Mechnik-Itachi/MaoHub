@@ -129,7 +129,6 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         super.initView(savedInstanceState);
         setTransparentStatusBar();
         setToolbarBackEnable();
-        toolbar.setTitleTextAppearance(getActivity(), R.style.Toolbar_TitleText);
         getSupportActionBar().setTitle("");
         setUserAvatar();
         if (android.os.Build.VERSION.SDK_INT >= 31) {
@@ -161,15 +160,14 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         appBar.addOnOffsetChangedListener((layout, offset) -> {
             int range = layout.getTotalScrollRange();
             float collapsed = range == 0 ? 0f : (float) -offset / range;
-            bar.getBackground().mutate().setAlpha(140 + Math.round(115 * collapsed));
+            bar.getBackground().mutate().setAlpha(Math.round(255 * collapsed));
             getSupportActionBar().setTitle(collapsed > 0.9f ? mPresenter.getLoginId() : "");
         });
     }
 
     private void setupTabs() {
         com.google.android.material.tabs.TabLayout tabs = findViewById(R.id.tab_layout);
-        int[] icons = {R.drawable.ic_info_title, R.drawable.ic_book,
-                R.drawable.ic_activity, R.drawable.ic_star_title};
+        int[] icons = {R.drawable.ic_info_title, R.drawable.ic_activity, R.drawable.ic_star_title};
         android.content.res.TypedArray a = obtainStyledAttributes(new int[]{android.R.attr.textColorSecondary});
         int normal = a.getColor(0, 0);
         a.recycle();
@@ -184,6 +182,17 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
                     new android.graphics.drawable.Drawable[]{getDrawable(icons[i]).mutate()});
             icon.setLayerSize(0, size, size);
             tabs.getTabAt(i).setIcon(icon);
+        }
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            android.view.ViewGroup tab = tabs.getTabAt(i).view;
+            for (int c = 0; c < tab.getChildCount(); c++) {
+                if (tab.getChildAt(c) instanceof TextView) {
+                    TextView text = (TextView) tab.getChildAt(c);
+                    text.setAllCaps(false);
+                    text.setTextSize(13);
+                    text.setMaxLines(1);
+                }
+            }
         }
         tabs.setClipToOutline(true);
     }
@@ -316,21 +325,19 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
 
     @Override
     public int getPagerSize() {
-        return 4;
+        return 3;
     }
-    
+
     @Override
     protected int getFragmentPosition(Fragment fragment) {
         if (fragment instanceof ProfileInfoFragment) {
             return 0;
         } else if (fragment instanceof ActivityFragment) {
-            return 2;
+            return 1;
         } else if (fragment instanceof RepositoriesFragment) {
-            boolean starred = fragment.getArguments() != null && fragment.getArguments().get("type")
-                    == RepositoriesFragment.RepositoriesType.STARRED;
-            return starred ? 3 : 1;
-        }
-        return -1;
+            return 2;
+        } else
+            return -1;
     }
 
     public void onUserAvatarClick() {
@@ -340,24 +347,6 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         }
     }
 
-    @Override
-    protected boolean drawBehindStatusBar() {
-        return true;
-    }
-    
-    @Override
-    protected void onStatusBarInset(int top) {
-        setTopMargin(findViewById(R.id.toolbar), top);
-        setTopMargin(findViewById(R.id.header_text),
-                top + Math.round(86 * getResources().getDisplayMetrics().density));
-    }
-    
-    private void setTopMargin(View view, int margin) {
-        android.view.ViewGroup.MarginLayoutParams lp =
-                (android.view.ViewGroup.MarginLayoutParams) view.getLayoutParams();
-        lp.topMargin = margin;
-        view.setLayoutParams(lp);
-    }
 
     @Override
     protected void onBindViews() {
