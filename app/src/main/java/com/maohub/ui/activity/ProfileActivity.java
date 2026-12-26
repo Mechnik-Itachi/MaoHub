@@ -2,6 +2,7 @@
 
 package com.maohub.ui.activity;
 
+import com.maohub.AppData;
 import com.maohub.databinding.ActivityProfileBinding;
 
 import android.app.Activity;
@@ -31,6 +32,7 @@ import com.maohub.ui.adapter.base.FragmentPagerModel;
 import com.maohub.ui.fragment.ActivityFragment;
 import com.maohub.ui.fragment.ProfileInfoFragment;
 import com.maohub.ui.fragment.RepositoriesFragment;
+import com.maohub.ui.fragment.UserListFragment;
 import com.maohub.util.AppOpener;
 import com.maohub.util.AppUtils;
 import com.maohub.util.BundleHelper;
@@ -96,6 +98,7 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     ProgressBar loader;
     TextView joinedTime;
     TextView location;
+    TextView membersCount, reposCount, gistsCount, followersCount, followingCount;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -160,6 +163,7 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         joinedTime.setText(getString(R.string.joined_at).concat(" ")
                 .concat(StringUtils.getDateStr(user.getCreatedAt())));
         location.setText(user.getLocation());
+        showCounters(user);
 
         if (pagerAdapter.getCount() == 0) {
             pagerAdapter.setPagerList(FragmentPagerModel.createProfilePagerList(getActivity(), user, getFragments()));
@@ -169,6 +173,41 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
             showFirstPager();
         } else {
             notifyUserInfoUpdated(user);
+        }
+    }
+
+    private void showCounters(User user) {
+        membersCount.setText(R.string.view);
+        reposCount.setText(String.valueOf(user.getPublicRepos()));
+        gistsCount.setText(String.valueOf(user.getPublicGists()));
+        followersCount.setText(String.valueOf(user.getFollowers()));
+        followingCount.setText(String.valueOf(user.getFollowing()));
+        membersCount.setVisibility(user.isUser() ? View.GONE : View.VISIBLE);
+        int userOnly = user.isUser() ? View.VISIBLE : View.GONE;
+        gistsCount.setVisibility(userOnly);
+        followersCount.setVisibility(userOnly);
+        followingCount.setVisibility(userOnly);
+    }
+
+    private void onCounterClick(View view) {
+        User user = mPresenter.getUser();
+        if (user == null) return;
+        if (view == followersCount) {
+            if (user.getFollowers() == 0) return;
+            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWERS, user.getLogin());
+        } else if (view == followingCount) {
+            if (user.getFollowing() == 0) return;
+            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWING, user.getLogin());
+        } else if (view == reposCount) {
+            if (user.getPublicRepos() == 0) return;
+            RepositoriesFragment.RepositoriesType type =
+                    AppData.INSTANCE.getLoggedUser().getLogin().equals(user.getLogin()) ?
+                    RepositoriesFragment.RepositoriesType.OWNED : RepositoriesFragment.RepositoriesType.PUBLIC;
+            RepoListActivity.show(getActivity(), type, user.getLogin());
+        } else if (view == gistsCount) {
+            showInfoToast(getString(R.string.developing));
+        } else if (view == membersCount) {
+            UserListActivity.show(getActivity(), UserListFragment.UserListType.ORG_MEMBERS, user.getLogin());
         }
     }
 
@@ -251,6 +290,16 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         loader = binding.loader;
         joinedTime = binding.joinedTime;
         location = binding.location;
+        membersCount = binding.membersCount;
+        membersCount.setOnClickListener(this::onCounterClick);
+        reposCount = binding.reposCount;
+        reposCount.setOnClickListener(this::onCounterClick);
+        gistsCount = binding.gistsCount;
+        gistsCount.setOnClickListener(this::onCounterClick);
+        followersCount = binding.followersCount;
+        followersCount.setOnClickListener(this::onCounterClick);
+        followingCount = binding.followingCount;
+        followingCount.setOnClickListener(this::onCounterClick);
         binding.userAvatar.setOnClickListener(v -> onUserAvatarClick());
     }
 }
