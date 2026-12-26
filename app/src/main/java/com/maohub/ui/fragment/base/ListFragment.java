@@ -107,7 +107,7 @@ public abstract class ListFragment <P extends IBaseContract.Presenter, A extends
             if(layoutManager instanceof LinearLayoutManager){
                 LinearLayoutManager linearManager = (LinearLayoutManager) layoutManager;
                 int lastPosition = linearManager.findLastVisibleItemPosition();
-                if(lastPosition == adapter.getItemCount() - 1){
+                if(lastPosition >= adapter.getItemCount() - 1){
                     onLoadMore(++curPage);
                 }
             }
