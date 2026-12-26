@@ -129,6 +129,13 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         super.onFragmentShowed();
         if(mPresenter != null) mPresenter.prepareLoadData();
     }
+    
+    @Override
+    public void showReadme(String source, String baseUrl) {
+        FragmentProfileInfoBinding binding = FragmentProfileInfoBinding.bind(getView());
+        binding.readmeLay.setVisibility(View.VISIBLE);
+        binding.webView.setMdSource(source, baseUrl, true);
+    }
 
     public void updateProfileInfo(User user){
         mPresenter.setUser(user);
