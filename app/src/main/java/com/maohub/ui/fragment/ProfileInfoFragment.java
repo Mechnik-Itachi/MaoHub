@@ -11,10 +11,8 @@ import androidx.cardview.widget.CardView;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 import android.view.View;
-import android.widget.LinearLayout;
 import android.widget.TextView;
 
-import com.maohub.AppData;
 import com.maohub.R;
 import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
@@ -23,8 +21,6 @@ import com.maohub.mvp.contract.IProfileInfoContract;
 import com.maohub.mvp.model.User;
 import com.maohub.mvp.presenter.ProfileInfoPresenter;
 import com.maohub.ui.activity.ProfileActivity;
-import com.maohub.ui.activity.RepoListActivity;
-import com.maohub.ui.activity.UserListActivity;
 import com.maohub.ui.adapter.UsersAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.fragment.base.BaseFragment;
@@ -52,14 +48,6 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
     TextView email;
     TextView link;
 
-    LinearLayout membersLay;
-    LinearLayout followersLay;
-    LinearLayout followingLay;
-    LinearLayout gistsLay;
-    TextView followersNumText;
-    TextView followingNumText;
-    TextView reposNumText;
-    TextView gistsNumText;
 
     CardView orgsLay;
     RecyclerView orgsRecyclerView;
@@ -94,30 +82,10 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
     }
 
     public void onViewClicked(View view) {
-        if (view.getId() == R.id.followers_lay) {
-            if(mPresenter.getUser().getFollowers() == 0) return;
-            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWERS,
-                    mPresenter.getUser().getLogin());
-        } else if (view.getId() == R.id.following_lay) {
-            if(mPresenter.getUser().getFollowing() == 0) return;
-            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWING,
-                    mPresenter.getUser().getLogin());
-        } else if (view.getId() == R.id.repos_lay) {
-            if(mPresenter.getUser().getPublicRepos() == 0) return;
-            RepositoriesFragment.RepositoriesType type =
-                    AppData.INSTANCE.getLoggedUser().getLogin().equals(mPresenter.getUser().getLogin()) ?
-                    RepositoriesFragment.RepositoriesType.OWNED : RepositoriesFragment.RepositoriesType.PUBLIC;
-            RepoListActivity.show(getContext(), type, mPresenter.getUser().getLogin());
-        } else if (view.getId() == R.id.gists_lay) {
-//                if(mPresenter.getUser().getPublicGists() == 0) return;
-            showInfoToast(getString(R.string.developing));
-        } else if (view.getId() == R.id.email) {
+        if (view.getId() == R.id.email) {
             AppOpener.launchEmail(getActivity(), mPresenter.getUser().getEmail());
         } else if (view.getId() == R.id.link) {
             AppOpener.openInCustomTabsOrBrowser(getActivity(), mPresenter.getUser().getBlog());
-        } else if (view.getId() == R.id.members_lay) {
-            UserListActivity.show(getActivity(), UserListFragment.UserListType.ORG_MEMBERS,
-                    mPresenter.getUser().getLogin());
         }
     }
 
@@ -130,19 +98,6 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
 
         bio.setText(user.getBio());
         bio.setVisibility(StringUtils.isBlank(user.getBio()) ? View.GONE :View.VISIBLE);
-
-        followersNumText.setText(String.valueOf(user.getFollowers()));
-        followingNumText.setText(String.valueOf(user.getFollowing()));
-        reposNumText.setText(String.valueOf(user.getPublicRepos()));
-        gistsNumText.setText(String.valueOf(user.getPublicGists()));
-        if(!user.isUser()){
-            membersLay.setVisibility(View.VISIBLE);
-            followersLay.setVisibility(View.GONE);
-            followingLay.setVisibility(View.GONE);
-            gistsLay.setVisibility(View.GONE);
-        }else {
-            membersLay.setVisibility(View.GONE);
-        }
 
         ViewUtils.setTextView(company, user.getCompany());
         ViewUtils.setTextView(email, user.getEmail());
@@ -190,22 +145,10 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         company = binding.company;
         email = binding.email;
         link = binding.link;
-        membersLay = binding.membersLay;
-        followersLay = binding.followersLay;
-        followingLay = binding.followingLay;
-        gistsLay = binding.gistsLay;
-        followersNumText = binding.followersNumText;
-        followingNumText = binding.followingNumText;
-        reposNumText = binding.reposNumText;
-        gistsNumText = binding.gistsNumText;
         orgsLay = binding.orgsLay;
         orgsRecyclerView = binding.orgsRecyclerView;
-        binding.followersLay.setOnClickListener(v -> onViewClicked(v));
-        binding.followingLay.setOnClickListener(v -> onViewClicked(v));
         binding.reposLay.setOnClickListener(v -> onViewClicked(v));
-        binding.gistsLay.setOnClickListener(v -> onViewClicked(v));
         binding.email.setOnClickListener(v -> onViewClicked(v));
         binding.link.setOnClickListener(v -> onViewClicked(v));
-        binding.membersLay.setOnClickListener(v -> onViewClicked(v));
     }
 }
