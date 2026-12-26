@@ -133,6 +133,59 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         binding.webView.setMdSource(source, baseUrl, true);
     }
 
+    @Override
+    public void showPinned(com.google.gson.JsonArray repos) {
+        if (getView() == null || repos.size() == 0) return;
+        FragmentProfileInfoBinding binding = FragmentProfileInfoBinding.bind(getView());
+        binding.pinnedLay.setVisibility(View.VISIBLE);
+        binding.pinnedList.removeAllViews();
+        float dp = getResources().getDisplayMetrics().density;
+        android.content.res.TypedArray a = getContext().obtainStyledAttributes(new int[]{R.attr.card_background});
+        int background = a.getColor(0, 0);
+        a.recycle();
+
+        for (com.google.gson.JsonElement element : repos) {
+            com.google.gson.JsonObject repo = element.getAsJsonObject();
+            String name = repo.get("name").getAsString();
+            String owner = repo.getAsJsonObject("owner").get("login").getAsString();
+            String about = repo.get("description").isJsonNull() ? "" : repo.get("description").getAsString();
+            String lang = repo.get("primaryLanguage").isJsonNull() ? ""
+                    : "● " + repo.getAsJsonObject("primaryLanguage").get("name").getAsString() + "   ";
+
+            android.widget.LinearLayout column = new android.widget.LinearLayout(getContext());
+            column.setOrientation(android.widget.LinearLayout.VERTICAL);
+            int pad = Math.round(14 * dp);
+            column.setPadding(pad, pad, pad, pad);
+
+            TextView title = new TextView(getContext());
+            title.setText(name);
+            title.setTypeface(null, android.graphics.Typeface.BOLD);
+            title.setSingleLine(true);
+            TextView desc = new TextView(getContext());
+            desc.setText(about);
+            desc.setTextSize(13);
+            desc.setLines(2);
+            desc.setEllipsize(android.text.TextUtils.TruncateAt.END);
+            TextView meta = new TextView(getContext());
+            meta.setText(lang + "★ " + repo.get("stargazerCount").getAsInt());
+            meta.setTextSize(12);
+            column.addView(title);
+            column.addView(desc);
+            column.addView(meta);
+
+            CardView card = new CardView(getContext());
+            card.setCardBackgroundColor(background);
+            card.setRadius(getResources().getDimension(R.dimen.card_view_corner_radius));
+            card.addView(column);
+            card.setOnClickListener(v -> com.maohub.ui.activity.RepositoryActivity.show(getContext(), owner, name));
+
+            android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
+                    Math.round(220 * dp), android.view.ViewGroup.LayoutParams.MATCH_PARENT);
+            lp.setMarginEnd(Math.round(8 * dp));
+            binding.pinnedList.addView(card, lp);
+        }
+    }
+
     public void updateProfileInfo(User user){
         mPresenter.setUser(user);
         showProfileInfo(user);
