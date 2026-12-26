@@ -131,7 +131,7 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
             @Override
             public void onSuccess(HttpResponse<ResponseBody> response) {
                 try {
-                    mView.showPinned(com.google.gson.JsonParser.parseString(response.body().string())
+                    mView.showPinned(new com.google.gson.JsonParser().parse(response.body().string())
                             .getAsJsonObject().getAsJsonObject("data").getAsJsonObject("user")
                             .getAsJsonObject("pinnedItems").getAsJsonArray("nodes"));
                 } catch (Exception e) {
