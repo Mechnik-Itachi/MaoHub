@@ -79,17 +79,11 @@ public class FragmentPagerModel {
         List<FragmentPagerModel> list = new ArrayList<>();
         list.add(new FragmentPagerModel(context.getString(R.string.info),
                 getFragment(fragments, 0, () -> ProfileInfoFragment.create(user))));
-        list.add(new FragmentPagerModel(context.getString(R.string.repositories),
-                getFragment(fragments, 1, () -> RepositoriesFragment.create(
-                        com.maohub.AppData.INSTANCE.getLoggedUser().getLogin().equals(user.getLogin())
-                                ? RepositoriesFragment.RepositoriesType.OWNED
-                                : RepositoriesFragment.RepositoriesType.PUBLIC,
-                        user.getLogin()))));
         list.add(new FragmentPagerModel(context.getString(R.string.activity),
-                getFragment(fragments, 2, () -> ActivityFragment.create(ActivityFragment.ActivityType.User, user.getLogin(), null))));
+                getFragment(fragments, 1, () -> ActivityFragment.create(ActivityFragment.ActivityType.User, user.getLogin(), null))));
         if (user.isUser()) {
             list.add(new FragmentPagerModel(context.getString(R.string.starred),
-                    getFragment(fragments, 3, () -> RepositoriesFragment.create(RepositoriesFragment.RepositoriesType.STARRED, user.getLogin()))));
+                    getFragment(fragments, 2, () -> RepositoriesFragment.create(RepositoriesFragment.RepositoriesType.STARRED, user.getLogin()))));
         }
         return setPagerFragmentFlag(list);
     }
