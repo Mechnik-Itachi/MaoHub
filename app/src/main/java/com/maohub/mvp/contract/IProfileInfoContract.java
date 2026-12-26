@@ -16,6 +16,7 @@ public interface IProfileInfoContract {
 
     interface View extends IBaseContract.View, IBasePagerContract.View{
         void showProfileInfo(User user);
+        void showReadme(String source, String baseUrl);
         void showUserOrgs(ArrayList<User> orgs);
     }
 
