@@ -147,7 +147,6 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         link = binding.link;
         orgsLay = binding.orgsLay;
         orgsRecyclerView = binding.orgsRecyclerView;
-        binding.reposLay.setOnClickListener(v -> onViewClicked(v));
         binding.email.setOnClickListener(v -> onViewClicked(v));
         binding.link.setOnClickListener(v -> onViewClicked(v));
     }
