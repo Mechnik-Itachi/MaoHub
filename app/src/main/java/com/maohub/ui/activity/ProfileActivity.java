@@ -96,8 +96,7 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     ImageView userImageViewBg;
     ImageView userImageView;
     ProgressBar loader;
-    TextView joinedTime;
-    TextView location;
+    TextView headerName, headerLogin, headerBio;
     TextView membersCount, reposCount, gistsCount, followersCount, followingCount;
 
     @Override
@@ -130,7 +129,7 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         super.initView(savedInstanceState);
         setTransparentStatusBar();
         setToolbarBackEnable();
-        getSupportActionBar().setTitle(mPresenter.getLoginId());
+        getSupportActionBar().setTitle("");
         setUserAvatar();
         if (android.os.Build.VERSION.SDK_INT >= 31) {
             float blur = 12 * getResources().getDisplayMetrics().density;
@@ -146,6 +145,10 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
             }
         });
         headerBg.setClipToOutline(true);
+        ((android.view.ViewGroup) headerBg).getChildAt(1).setBackground(
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{0x33000000, 0xE6000000}));
         android.content.res.TypedArray bg = obtainStyledAttributes(new int[]{android.R.attr.windowBackground});
         findViewById(R.id.toolbar_layout).setBackground(bg.getDrawable(0));
         bg.recycle();
@@ -157,7 +160,8 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         appBar.addOnOffsetChangedListener((layout, offset) -> {
             int range = layout.getTotalScrollRange();
             float collapsed = range == 0 ? 0f : (float) -offset / range;
-            bar.getBackground().mutate().setAlpha(140 + Math.round(115 * collapsed));
+            bar.getBackground().mutate().setAlpha(Math.round(255 * collapsed));
+            getSupportActionBar().setTitle(collapsed > 0.9f ? mPresenter.getLoginId() : "");
         });
     }
 
@@ -178,6 +182,17 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
                     new android.graphics.drawable.Drawable[]{getDrawable(icons[i]).mutate()});
             icon.setLayerSize(0, size, size);
             tabs.getTabAt(i).setIcon(icon);
+        }
+        for (int i = 0; i < tabs.getTabCount(); i++) {
+            android.view.ViewGroup tab = tabs.getTabAt(i).view;
+            for (int c = 0; c < tab.getChildCount(); c++) {
+                if (tab.getChildAt(c) instanceof TextView) {
+                    TextView text = (TextView) tab.getChildAt(c);
+                    text.setAllCaps(false);
+                    text.setTextSize(13);
+                    text.setMaxLines(1);
+                }
+            }
         }
         tabs.setClipToOutline(true);
     }
@@ -208,9 +223,12 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     public void showProfileInfo(User user) {
         invalidateOptionsMenu();
         setUserAvatar();
-        joinedTime.setText(getString(R.string.joined_at).concat(" ")
-                .concat(StringUtils.getDateStr(user.getCreatedAt())));
-        location.setText(user.getLocation());
+        boolean noName = StringUtils.isBlank(user.getName());
+        String name = noName ? user.getLogin() : user.getName();
+        headerName.setText(user.isUser() ? name : name.concat("(ORG)"));
+        headerLogin.setText(user.getLogin());
+        headerBio.setText(user.getBio());
+        headerBio.setVisibility(StringUtils.isBlank(user.getBio()) ? View.GONE : View.VISIBLE);
         showCounters(user);
 
         if (pagerAdapter.getCount() == 0) {
@@ -337,8 +355,9 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         userImageViewBg = binding.userAvatarBg;
         userImageView = binding.userAvatar;
         loader = binding.loader;
-        joinedTime = binding.joinedTime;
-        location = binding.location;
+        headerName = binding.headerName;
+        headerLogin = binding.headerLogin;
+        headerBio = binding.headerBio;
         membersCount = binding.membersCount;
         ((View) membersCount.getParent()).setOnClickListener(v -> onCounterClick(membersCount));
         reposCount = binding.reposCount;
