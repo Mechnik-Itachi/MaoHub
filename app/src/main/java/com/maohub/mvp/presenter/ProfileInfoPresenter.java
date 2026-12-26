@@ -131,19 +131,36 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
             @Override
             public void onSuccess(HttpResponse<ResponseBody> response) {
                 try {
-                    mView.showPinned(new com.google.gson.JsonParser().parse(response.body().string())
-                            .getAsJsonObject().getAsJsonObject("data").getAsJsonObject("user")
-                            .getAsJsonObject("pinnedItems").getAsJsonArray("nodes"));
+                    String json = response.body().string();
+                    showPinnedJson(json);
+                    pinnedCache().edit().putString(user.getLogin(), json).apply();
                 } catch (Exception e) {
                     e.printStackTrace();
                 }
             }
         };
         generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+        String cached = pinnedCache().getString(user.getLogin(), null);
+        if (cached != null) showPinnedJson(cached);
             @Override
             public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
                 return getUserService().graphql(body);
             }
         }, observer);
+    }
+    
+    private android.content.SharedPreferences pinnedCache() {
+        return com.maohub.AppApplication.get()
+                .getSharedPreferences("pinned", android.content.Context.MODE_PRIVATE);
+    }
+
+    private void showPinnedJson(String json) {
+        try {
+            mView.showPinned(new com.google.gson.JsonParser().parse(json)
+                    .getAsJsonObject().getAsJsonObject("data").getAsJsonObject("user")
+                    .getAsJsonObject("pinnedItems").getAsJsonArray("nodes"));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
     }
 }
