@@ -2,16 +2,20 @@
 
 package com.maohub.mvp.presenter;
 
-import com.maohub.util.AutoAccess;
+import com.maohub.AppConfig;
+
 import com.maohub.dao.DaoSession;
 import com.maohub.http.core.HttpObserver;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.mvp.contract.IProfileInfoContract;
 import com.maohub.mvp.model.User;
 import com.maohub.mvp.presenter.base.BasePagerPresenter;
+import com.maohub.util.AutoAccess;
 
+import okhttp3.ResponseBody;
+
+import java.io.IOException;
 import java.util.ArrayList;
-
 import javax.inject.Inject;
 
 import retrofit2.Response;
@@ -40,7 +44,10 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
     @Override
     protected void loadData() {
         mView.showProfileInfo(user);
-        if(user.isUser()) loadOrgs();
+        if(user.isUser()) {
+            loadOrgs();
+            loadReadme();
+        }
     }
 
     public User getUser() {
@@ -76,5 +83,32 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
 
     public void setUser(User user) {
         this.user = user;
+    }
+    
+    private void loadReadme() {
+        String repo = user.getLogin() + "/" + user.getLogin();
+        final String url = AppConfig.GITHUB_API_BASE_URL + "repos/" + repo + "/readme";
+        final String baseUrl = AppConfig.GITHUB_BASE_URL + repo + "/blob/HEAD/README.md";
+        HttpObserver<ResponseBody> observer = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                // README нет, карточка остаётся скрытой
+            }
+    
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                try {
+                    mView.showReadme(response.body().string(), baseUrl);
+                } catch (IOException e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().getFileAsHtmlStream(forceNetWork, url);
+            }
+        }, observer, true);
     }
 }
