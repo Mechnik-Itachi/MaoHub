@@ -102,15 +102,46 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
 
     @Override
     public void showUserOrgs(ArrayList<User> orgs) {
-        if(orgsRecyclerView.getAdapter() == null){
-            orgsLay.setVisibility(View.VISIBLE);
-            orgsRecyclerView.setLayoutManager(new LinearLayoutManager(getContext()));
-            orgsRecyclerView.setAdapter(orgsAdapter);
-            orgsAdapter.setOnItemClickListener(this);
-            orgsAdapter.setCardEnable(false);
-        }
-        orgsAdapter.setData(orgs);
-        orgsAdapter.notifyDataSetChanged();
+        orgsLay.setVisibility(View.VISIBLE);
+        float dp = getResources().getDisplayMetrics().density;
+        orgsRecyclerView.setLayoutManager(
+                new LinearLayoutManager(getContext(), LinearLayoutManager.HORIZONTAL, false));
+        orgsRecyclerView.setPadding(Math.round(16 * dp), Math.round(8 * dp), Math.round(8 * dp), 0);
+        orgsRecyclerView.setClipToPadding(false);
+        orgsRecyclerView.setAdapter(new RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            @NonNull
+            @Override
+            public RecyclerView.ViewHolder onCreateViewHolder(@NonNull android.view.ViewGroup parent, int viewType) {
+                CardView card = new CardView(parent.getContext());
+                card.setRadius(14 * dp);
+                card.setCardElevation(0);
+                RecyclerView.LayoutParams lp = new RecyclerView.LayoutParams(
+                        Math.round(56 * dp), Math.round(56 * dp));
+                lp.setMarginEnd(Math.round(12 * dp));
+                card.setLayoutParams(lp);
+                card.addView(new android.widget.ImageView(parent.getContext()), -1, -1);
+                return new RecyclerView.ViewHolder(card) {};
+            }
+
+            @Override
+            public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
+                User org = orgs.get(position);
+                android.widget.ImageView avatar =
+                        (android.widget.ImageView) ((CardView) holder.itemView).getChildAt(0);
+                com.maohub.common.GlideApp.with(ProfileInfoFragment.this)
+                        .load(org.getAvatarUrl())
+                        .onlyRetrieveFromCache(!com.maohub.util.PrefUtils.isLoadImageEnable())
+                        .into(avatar);
+                avatar.setContentDescription(org.getLogin());
+                holder.itemView.setOnClickListener(v -> ProfileActivity.show(getActivity(), avatar,
+                        org.getLogin(), org.getAvatarUrl()));
+            }
+
+            @Override
+            public int getItemCount() {
+                return orgs.size();
+            }
+        });
     }
 
     @Override
