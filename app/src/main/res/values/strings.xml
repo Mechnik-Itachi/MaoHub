@@ -628,4 +628,6 @@
     <string name="ce_color_preview">Highlight color codes</string>
     <string name="theme_system">Follow system</string>
     <string name="language_default">Default</string>
+
+    <string name="profile_pinned">Pinned</string>
 </resources>
