@@ -58,4 +58,26 @@ public class ContributionsView extends View {
             default: return 0x22888888;
         }
     }
+    
+    public interface OnMonthClick {
+        void onClick(String yearMonth);
+    }
+
+    private OnMonthClick listener;
+
+    public void setOnMonthClick(OnMonthClick listener) {
+        this.listener = listener;
+    }
+
+    @Override
+    public boolean onTouchEvent(android.view.MotionEvent event) {
+        if (event.getAction() == android.view.MotionEvent.ACTION_UP && listener != null) {
+            int w = (int) (event.getX() / (13 * dp));
+            if (w >= 0 && w < weeks.size()) {
+                listener.onClick(weeks.get(w).getAsJsonObject().getAsJsonArray("contributionDays")
+                        .get(0).getAsJsonObject().get("date").getAsString().substring(0, 7));
+            }
+        }
+        return true;
+    }
 }
