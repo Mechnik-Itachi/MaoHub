@@ -31,28 +31,14 @@
                 android:orientation="vertical">
 
                 <TextView
-                    android:id="@+id/name"
-                    android:layout_width="wrap_content"
+                    android:id="@+id/location"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:lines="1"
-                    android:textSize="@dimen/text_large"
-                    android:textColor="?android:textColorPrimary"
-                    android:text="Rays yu"
-                    android:paddingBottom="@dimen/spacing_small"
-                    android:paddingEnd="@dimen/spacing_small"
-                    android:paddingStart="@dimen/spacing_small"
-                    android:paddingTop="@dimen/spacing_small"/>
-
-                <TextView
-                    android:id="@+id/bio"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:textColor="?android:textColorSecondary"
+                    android:padding="@dimen/spacing_small"
+                    android:drawablePadding="@dimen/spacing_large"
                     android:textSize="@dimen/text_small"
-                    android:paddingBottom="@dimen/spacing_small"
-                    android:paddingEnd="@dimen/spacing_small"
-                    android:paddingStart="@dimen/spacing_small"
-                    android:paddingTop="@dimen/spacing_small"/>
+                    app:drawableStartCompat="@drawable/ic_location"
+                    app:drawableTint="?android:textColorSecondary"/>
 
                 <TextView
                     android:id="@+id/company"
@@ -95,6 +81,17 @@
                     android:textSize="@dimen/text_small"
                     android:textColor="?android:colorAccent"
                     android:lines="1"/>
+
+                <TextView
+                    android:id="@+id/joined"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:padding="@dimen/spacing_small"
+                    android:drawablePadding="@dimen/spacing_large"
+                    android:textSize="@dimen/text_small"
+                    app:drawableStartCompat="@drawable/ic_calendar"
+                    app:drawableTint="?android:textColorSecondary"
+                    android:textColor="?android:textColorSecondary"/>
 
             </LinearLayout>
 
