@@ -139,9 +139,9 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
                 }
             }
         };
-        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
         String cached = pinnedCache().getString(user.getLogin(), null);
         if (cached != null) showPinnedJson(cached);
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
             @Override
             public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
                 return getUserService().graphql(body);
