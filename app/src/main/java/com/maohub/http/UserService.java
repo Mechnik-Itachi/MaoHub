@@ -116,5 +116,8 @@ public interface UserService {
             @Path("user") String user
     );
 
-
+    @NonNull @retrofit2.http.POST("graphql")
+    Observable<Response<ResponseBody>> graphql(
+            @retrofit2.http.Body com.google.gson.JsonObject body
+    );
 }
