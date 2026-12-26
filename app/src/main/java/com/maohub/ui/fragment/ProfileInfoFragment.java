@@ -42,8 +42,8 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         implements IProfileInfoContract.View,
         BaseViewHolder.OnItemClickListener{
 
-    TextView name;
-    TextView bio;
+    TextView location;
+    TextView joined;
     TextView company;
     TextView email;
     TextView link;
@@ -92,13 +92,9 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
     @Override
     public void showProfileInfo(User user) {
 
-        String nameStr = StringUtils.isBlank(user.getName()) ? user.getLogin() : user.getName();
-        nameStr = user.isUser() ? nameStr : nameStr.concat("(ORG)");
-        name.setText(nameStr);
-
-        bio.setText(user.getBio());
-        bio.setVisibility(StringUtils.isBlank(user.getBio()) ? View.GONE :View.VISIBLE);
-
+        ViewUtils.setTextView(location, user.getLocation());
+        joined.setText(getString(R.string.joined_at).concat(" ")
+                .concat(StringUtils.getDateStr(user.getCreatedAt())));
         ViewUtils.setTextView(company, user.getCompany());
         ViewUtils.setTextView(email, user.getEmail());
         ViewUtils.setTextView(link, user.getBlog());
@@ -147,8 +143,8 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
     protected void onBindViews(android.view.View root) {
         super.onBindViews(root);
         FragmentProfileInfoBinding binding = FragmentProfileInfoBinding.bind(root);
-        name = binding.name;
-        bio = binding.bio;
+        location = binding.location;
+        joined = binding.joined;
         company = binding.company;
         email = binding.email;
         link = binding.link;
