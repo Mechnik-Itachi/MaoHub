@@ -137,6 +137,18 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
             userImageViewBg.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
                     blur, blur, android.graphics.Shader.TileMode.CLAMP));
         }
+        final float radius = 20 * getResources().getDisplayMetrics().density;
+        View header = findViewById(R.id.toolbar_layout);
+        header.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, -(int) radius, view.getWidth(), view.getHeight(), radius);
+            }
+        });
+        header.setClipToOutline(true);
+        android.content.res.TypedArray bg = obtainStyledAttributes(new int[]{android.R.attr.windowBackground});
+        findViewById(R.id.app_bar).setBackground(bg.getDrawable(0));
+        bg.recycle();
     }
 
     @Override
