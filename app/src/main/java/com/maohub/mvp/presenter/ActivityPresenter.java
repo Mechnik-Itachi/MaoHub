@@ -107,6 +107,51 @@ public class ActivityPresenter extends BasePagerPresenter<IActivityContract.View
     }
 
     @Override
+    public void loadMonth(final String yearMonth) {
+        java.util.Calendar c = java.util.Calendar.getInstance();
+        c.clear();
+        c.set(Integer.parseInt(yearMonth.substring(0, 4)),
+                Integer.parseInt(yearMonth.substring(5)) - 1, 1);
+        final com.google.gson.JsonObject body = new com.google.gson.JsonObject();
+        body.addProperty("query", "query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){"
+                + "contributionsCollection(from:$from,to:$to){totalCommitContributions "
+                + "totalPullRequestContributions totalIssueContributions totalRepositoryContributions "
+                + "commitContributionsByRepository(maxRepositories:25){repository{nameWithOwner} "
+                + "contributions{totalCount}}}}}");
+        com.google.gson.JsonObject variables = new com.google.gson.JsonObject();
+        variables.addProperty("login", user);
+        variables.addProperty("from", yearMonth + "-01T00:00:00Z");
+        variables.addProperty("to", yearMonth + "-"
+                + c.getActualMaximum(java.util.Calendar.DAY_OF_MONTH) + "T23:59:59Z");
+        body.add("variables", variables);
+
+        HttpObserver<okhttp3.ResponseBody> observer = new HttpObserver<okhttp3.ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<okhttp3.ResponseBody> response) {
+                try {
+                    mView.showMonth(yearMonth, new com.google.gson.JsonParser()
+                            .parse(response.body().string()).getAsJsonObject()
+                            .getAsJsonObject("data").getAsJsonObject("user")
+                            .getAsJsonObject("contributionsCollection"));
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<okhttp3.ResponseBody>() {
+            @Override
+            public Observable<Response<okhttp3.ResponseBody>> createObservable(boolean forceNetWork) {
+                return getUserService().graphql(body);
+            }
+        }, observer);
+    }
+
+    @Override
     public void loadEvents(final boolean isReload, final int page) {
         mView.showLoading();
         final boolean readCacheFirst = !isReload && page == 1;
