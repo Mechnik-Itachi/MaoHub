@@ -111,7 +111,7 @@
     <!-- Profile -->
     <string name="follow">Подписаться</string>
     <string name="followed">Вы подписаны</string>
-    <string name="unfollow">Отписаться</string>
+    <string name="unfollow">Отменить подписку</string>
     <string name="unfollowed">Вы отписались</string>
     <string name="members">Члены</string>
     <string name="view">Просмотр</string>
