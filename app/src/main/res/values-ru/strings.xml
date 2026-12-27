@@ -111,7 +111,7 @@
     <!-- Profile -->
     <string name="follow">Подписаться</string>
     <string name="followed">Вы подписаны</string>
-    <string name="unfollow">Отписаться</string>
+    <string name="unfollow">Отменить подписку</string>
     <string name="unfollowed">Вы отписались</string>
     <string name="members">Члены</string>
     <string name="view">Просмотр</string>
@@ -254,7 +254,7 @@
     <string name="markdown_editor">Использовать редактор резметки</string>
 
     <string name="created_at">Создано</string>
-    <string name="forked_at">Форк создан:</string>
+    <string name="forked_at">Создан:</string>
     <string name="latest_update">Послденне обновление</string>
     <string name="latest_commit">Последние коммиты</string>
     <string name="issue_title_null_tip">Название задачи не может быть пустым.</string>
@@ -530,4 +530,68 @@
     <string name="editor_replace_hint">Заменить на</string>
     <string name="editor_replace">Заменить</string>
     <string name="editor_replace_all">Все</string>
+
+    <string name="home_tiles_bar">Нижняя панель</string>
+    <string name="home_tiles_home">Главный экран</string>
+    <string name="home_tiles_pinned">Этот пункт остаётся в панели</string>
+
+    <string name="home_tiles_columns">Колонки</string>
+    <string name="home_tiles_avatar">Аватар вместо значка профиля</string>
+    <string name="home_tiles_only">Этот пункт только для плиток</string>
+
+    <string name="ce_undo">Отменить</string>
+    <string name="ce_redo">Повторить</string>
+    <string name="ce_cursor_actions">Действия с курсором</string>
+    <string name="ce_goto_end">В конец файла</string>
+    <string name="ce_move_up">Вверх</string>
+    <string name="ce_move_down">Вниз</string>
+    <string name="ce_move_left">Влево</string>
+    <string name="ce_move_right">Вправо</string>
+    <string name="ce_home">В начало строки</string>
+    <string name="ce_end">В конец строки</string>
+    <string name="ce_feature_switches">Функции</string>
+    <string name="ce_wordwrap">Перенос строк</string>
+    <string name="ce_line_number">Номера строк</string>
+    <string name="ce_pin_line_number">Закрепить номера строк</string>
+    <string name="ce_magnifier">Лупа</string>
+    <string name="ce_icu">Использовать библиотеку ICU</string>
+    <string name="ce_completion_anim">Анимация окна автодополнения</string>
+    <string name="ce_soft_kbd">Экранная клавиатура</string>
+    <string name="ce_hide_kbd_hard">Скрывать экранную клавиатуру при физической</string>
+    <string name="ce_switch_language">Сменить язык</string>
+    <string name="ce_switch_colors">Сменить цветовую схему</string>
+    <string name="ce_switch_typeface">Сменить шрифт</string>
+    <string name="ce_symbol_panel">Панель символов</string>
+    
+    <string name="ce_symbol_none">Нет</string>
+    <string name="ce_symbol_insert">Вставить текст</string>
+    <string name="ce_symbol_indent">Увеличить отступ</string>
+    <string name="ce_symbol_unindent">Уменьшить отступ</string>
+    <string name="ce_symbol_copy">Копировать</string>
+    <string name="ce_symbol_cut">Вырезать</string>
+    <string name="ce_symbol_paste">Вставить из буфера</string>
+    <string name="ce_symbol_select_all">Выделить всё</string>
+    <string name="ce_symbol_select_word">Выделить слово</string>
+    <string name="ce_symbol_duplicate">Дублировать строку</string>
+    <string name="ce_symbol_add">Добавить</string>
+    <string name="ce_symbol_edit">Изменить</string>
+    <string name="ce_symbol_delete">Удалить</string>
+    <string name="ce_symbol_name">Название</string>
+    <string name="ce_symbol_click">Нажатие</string>
+    <string name="ce_symbol_long_click">Долгое нажатие</string>
+    <string name="ce_symbol_text">Текст</string>
+    <string name="ce_symbol_help">$$ знак $\n$S начало выделения\n$E конец выделения\n$T выделенный текст</string>
+
+    <string name="move_name">Имя файла</string>
+    <string name="move_folder">Папка</string>
+    <string name="move_choose">Выбрать эту папку</string>
+    <string name="move_new_folder">Новая папка</string>
+    <string name="move_save">Сохранить</string>
+    <string name="save_changes">Сохранить изменения</string>
+    <string name="commit_ok">Закоммитить</string>
+    <string name="commit_desc">Описание (необязательно)</string>
+    <string name="ce_color_preview">Подсветка кодов цветов</string>
+
+    <string name="profile_pinned">Закреплённые</string>
+    <string name="contributions_year">Вкладов за год: %1$d</string>
 </resources>

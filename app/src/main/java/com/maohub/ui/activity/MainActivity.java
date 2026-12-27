@@ -1,21 +1,26 @@
 package com.maohub.ui.activity;
 
 import android.content.Intent;
+import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
-import com.google.android.material.tabs.TabLayout;
-import androidx.fragment.app.Fragment;
-import androidx.appcompat.app.AlertDialog;
-import androidx.appcompat.widget.AppCompatImageView;
-import androidx.appcompat.widget.Toolbar;
+import android.util.TypedValue;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.FrameLayout;
 import android.widget.ImageView;
 import android.widget.TextView;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.widget.AppCompatImageView;
+import androidx.appcompat.widget.Toolbar;
+import androidx.core.content.ContextCompat;
+import androidx.core.widget.ImageViewCompat;
+import androidx.fragment.app.Fragment;
+
+import com.google.android.material.tabs.TabLayout;
 
 import com.maohub.util.AutoAccess;
 import com.maohub.AppData;
@@ -133,7 +138,21 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
-
+        getSupportFragmentManager().registerFragmentLifecycleCallbacks(
+        new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
+            @Override
+            public void onFragmentViewCreated(
+                    @androidx.annotation.NonNull androidx.fragment.app.FragmentManager fm,
+                    @androidx.annotation.NonNull androidx.fragment.app.Fragment f,
+                    @androidx.annotation.NonNull android.view.View v,
+                    android.os.Bundle state) {
+                androidx.recyclerview.widget.RecyclerView list = v.findViewById(R.id.recycler_view);
+                if (list == null) return;
+                list.setClipToPadding(false);
+                list.setPadding(list.getPaddingLeft(), list.getPaddingTop(), list.getPaddingRight(),
+                        (int) (76 * getResources().getDisplayMetrics().density));
+            }
+        }, true);
         setToolbarScrollAble(true);
         updateStartDrawerContent(R.menu.activity_main_drawer);
         removeEndDrawer();
@@ -245,6 +264,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             updateTitle(id);
             loadFragment(id);
             updateFilter(id);
+            updateBottomBar();
             return;
         }
         if (id == R.id.nav_profile) {
@@ -469,5 +489,54 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         toolbar = root.findViewById(R.id.toolbar);
         tabLayout = root.findViewById(R.id.tab_layout);
         frameLayoutContent = root.findViewById(R.id.frame_layout_content);
+    }
+    
+    private void updateBottomBar() {
+        android.widget.LinearLayout bar = findViewById(R.id.bottom_bar);
+        List<String> ids = com.maohub.util.HomeTiles.getBar();
+        int active = -1;
+        for (int i = 0; i < ids.size(); i++) {
+            if (navId(ids.get(i)) == selectedPage) active = i;
+        }
+        com.maohub.util.BottomBar.fill(bar, ids, com.maohub.util.HomeTiles.isAvatar(), active);
+        for (int i = 0; i < ids.size(); i++) {
+            String id = ids.get(i);
+            bar.getChildAt(i).setOnClickListener(v -> openTab(id));
+        }
+    }
+    
+    public void openTab(String id) {
+        int navId = navId(id);
+        updateFragmentByNavId(navId);
+        if (FRAGMENT_NAV_ID_LIST.contains(navId)) navViewStart.setCheckedItem(navId);
+    }
+    
+    private int navId(String id) {
+        switch (id) {
+            case "home": return R.id.nav_home;
+            case "news": return R.id.nav_news;
+            case "search": return R.id.nav_search;
+            case "notifications": return R.id.nav_notifications;
+            case "profile": return R.id.nav_profile;
+            case "issues": return R.id.nav_issues;
+            case "trending": return R.id.nav_trending;
+            case "bookmarks": return R.id.nav_bookmarks;
+            case "repos": return R.id.nav_owned;
+            case "starred": return R.id.nav_starred;
+            default: return R.id.nav_drafts;
+        }
+    }
+    
+    @Override
+    protected void onResume() {
+        super.onResume();
+        updateBottomBar();
+    }
+    
+    @Override
+    protected void onNewIntent(android.content.Intent intent) {
+        super.onNewIntent(intent);
+        String tab = intent.getStringExtra("tab");
+        if (tab != null) openTab(tab);
     }
 }

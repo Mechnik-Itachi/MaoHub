@@ -73,6 +73,8 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     private io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions searchOptions =
         new io.github.rosemoe.sora.widget.EditorSearcher.SearchOptions(false, false);
     private final Runnable editMarkerTask = this::updateEditMarker;
+    private static final java.util.regex.Pattern HEX_COLOR =
+            java.util.regex.Pattern.compile("#(?:[0-9a-fA-F]{8}|[0-9a-fA-F]{6})\\b");
 
     @Override
     protected void setupActivityComponent(AppComponent appComponent) {
@@ -97,6 +99,19 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
         applyEditorTheme();
+        codeEdit.registerHighlightTextProvider(container -> {
+            if (!PrefUtils.isCodeColorPreview()) return;
+            for (int line = 0; line < codeEdit.getText().getLineCount(); line++) {
+                java.util.regex.Matcher m = HEX_COLOR.matcher(codeEdit.getText().getLine(line));
+                while (m.find()) {
+                    int c = android.graphics.Color.parseColor(m.group());
+                    container.add(new io.github.rosemoe.sora.lang.styling.HighlightTextContainer.HighlightText(
+                            line, m.start(), line, m.end(),
+                                new io.github.rosemoe.sora.lang.styling.color.ConstColor(c | 0xFF000000),
+                                new io.github.rosemoe.sora.lang.styling.color.ConstColor(0)));
+                }
+            }
+        });
         String path = draftPath == null ? "" : draftPath;
         ((android.widget.TextView) findViewById(R.id.file_name)).setText(path.substring(path.lastIndexOf('/') + 1));
         android.widget.TextView branchName = findViewById(R.id.branch_name);
@@ -163,6 +178,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         codeEdit.subscribeEvent(ContentChangeEvent.class, (e, u) -> codeEdit.post(() -> {
             updateUndoRedo();
             updatePositionText();
+            codeEdit.invalidateHighlightTexts();
             codeEdit.removeCallbacks(editMarkerTask);
             codeEdit.postDelayed(editMarkerTask, 250);
         }));
@@ -242,7 +258,19 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         symbolDivider.setBackgroundColor(scheme.getColor(EditorColorScheme.LINE_DIVIDER));
         symbolBar.bindEditor(codeEdit);
         symbolBar.removeSymbols();
-        symbolBar.addSymbols(SYMBOLS, SYMBOL_INSERT_TEXT);
+        java.util.ArrayList<com.maohub.mvp.model.SymbolKey> keys = com.maohub.mvp.model.SymbolKey.load();
+        String[] names = new String[keys.size()];
+        for (int i = 0; i < names.length; i++) names[i] = keys.get(i).name;
+        symbolBar.addSymbols(names, names);
+        for (int i = 0; i < names.length; i++) {
+            com.maohub.mvp.model.SymbolKey key = keys.get(i);
+            android.view.View button = symbolBar.getChildAt(i);
+            button.setOnClickListener(v -> com.maohub.mvp.model.SymbolKey.run(codeEdit, key.action, key.text));
+            if (key.longAction != null) button.setOnLongClickListener(v -> {
+                com.maohub.mvp.model.SymbolKey.run(codeEdit, key.longAction, key.longText);
+                return true;
+            });
+        }
         symbolBar.setTextColor(fg);
         symbolBar.forEachButton(b -> b.setTypeface(codeEdit.getTypefaceText()));
             findViewById(R.id.search_panel).setBackgroundColor(bg);
@@ -263,11 +291,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
             ((android.widget.TextView) findViewById(id)).setTextColor(tv.data);
         }
     }
-
-    private static final String[] SYMBOLS = {"->", "{", "}", "(", ")", ",", ".", ";", "\"", "?",
-            "+", "-", "*", "/", "<", ">", "[", "]", ":"};
-    private static final String[] SYMBOL_INSERT_TEXT = {"\t", "{}", "}", "(", ")", ",", ".", ";", "\"", "?",
-            "+", "-", "*", "/", "<", ">", "[", "]", ":"};
 
     private void ensureTextmateTheme() {
         if (!(codeEdit.getColorScheme() instanceof io.github.rosemoe.sora.langs.textmate.TextMateColorScheme)) {
@@ -350,6 +373,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
                     } catch (Exception e) {
                         e.printStackTrace();
                     }
+                    codeEdit.invalidateHighlightTexts();
                     dialog.dismiss();
                 })
                 .setNegativeButton(android.R.string.cancel, null)
@@ -362,6 +386,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         undoItem = menu.findItem(R.id.action_undo);
         redoItem = menu.findItem(R.id.action_redo);
         menu.findItem(R.id.ce_wordwrap).setChecked(codeEdit.isWordwrap());
+        menu.findItem(R.id.ce_color_preview).setChecked(PrefUtils.isCodeColorPreview());
         menu.findItem(R.id.ce_line_number).setChecked(codeEdit.isLineNumberEnabled());
         menu.findItem(R.id.ce_pin_line_number).setChecked(codeEdit.isLineNumberPinned());
         menu.findItem(R.id.ce_magnifier).setChecked(
@@ -396,6 +421,12 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         if (id == R.id.ce_wordwrap) {
             item.setChecked(!item.isChecked());
             codeEdit.setWordwrap(item.isChecked());
+            return true;
+        }
+        if (id == R.id.ce_color_preview) {
+            item.setChecked(!item.isChecked());
+            PrefUtils.set(PrefUtils.CODE_COLOR_PREVIEW, item.isChecked());
+            codeEdit.invalidateHighlightTexts();
             return true;
         }
         if (id == R.id.ce_line_number) {
@@ -437,6 +468,10 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         if (id == R.id.ce_switch_language) { chooseLanguage(); return true; }
         if (id == R.id.ce_switch_colors) { chooseTheme(); return true; }
         if (id == R.id.ce_switch_typeface) { chooseTypeface(); return true; }
+        if (id == R.id.ce_symbol_panel) {
+            startActivity(new Intent(this, SymbolKeysActivity.class));
+            return true;
+        }
         if (item.getItemId() == R.id.action_commit) {
             Intent data = new Intent();
             data.putExtra("text", codeEdit.getText().toString());
@@ -510,5 +545,11 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         symbolBar = binding.symbolBar;
         symbolContainer = binding.symbolContainer;
         symbolDivider = binding.symbolDivider;
+    }
+    
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (codeEdit != null) applyEditorTheme();
     }
 }

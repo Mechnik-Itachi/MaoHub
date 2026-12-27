@@ -4,6 +4,7 @@ package com.maohub.mvp.contract;
 
 import com.maohub.mvp.contract.base.IBaseContract;
 import com.maohub.mvp.contract.base.IBasePagerContract;
+import com.maohub.mvp.model.Release;
 import com.maohub.mvp.model.Repository;
 
 /**
@@ -17,6 +18,7 @@ public interface IRepoInfoContract {
         void showReadMe(String content, String baseUrl);
         void showReadMeLoader();
         void showNoReadMe();
+        void showReleases(Release latest, int tagsCount);
     }
 
     interface Presenter extends IBasePagerContract.Presenter<IRepoInfoContract.View>{

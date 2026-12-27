@@ -19,6 +19,7 @@ import java.util.ArrayList;
 public interface IActivityContract {
 
     interface View extends IBaseContract.View, IBasePagerContract.View, IBaseListContract.View {
+        void showContributions(com.google.gson.JsonObject calendar);
         void showEvents(ArrayList<Event> events);
     }
 

@@ -114,33 +114,27 @@ public class SettingsFragment extends PreferenceFragmentCompat
     }
 
     private void showThemeChooser() {
-        final List<String> valueList
-                = Arrays.asList(getResources().getStringArray(R.array.theme_array));
-        String theme = PrefUtils.getTheme();
-        int selectIndex = valueList.indexOf(theme);
-        new AlertDialog.Builder(getContext())
-                .setCancelable(true)
-                .setTitle(R.string.choose_theme)
-                .setSingleChoiceItems(R.array.theme_array, selectIndex, (dialog1, which) -> {
-                    dialog1.dismiss();
-                    PrefUtils.set(PrefUtils.THEME, valueList.get(which));
-                    recreateMain();
-                })
-                .show();
+        showChooser(R.string.choose_theme, PrefUtils.THEME, PrefUtils.getThemeSetting(),
+                R.string.theme_system, R.array.theme_array, R.array.theme_array);
     }
-
+    
     private void showLanguageList() {
-        final List<String> valueList
-                = Arrays.asList(getResources().getStringArray(R.array.language_id_array));
-        String language = PrefUtils.getLanguage();
-        int index = valueList.indexOf(language);
-
+        showChooser(R.string.language, PrefUtils.LANGUAGE, PrefUtils.getLanguageSetting(),
+                R.string.language_default, R.array.language_array, R.array.language_id_array);
+    }
+    
+    private void showChooser(int title, String key, String current,
+                            int systemLabel, int labelsRes, int valuesRes) {
+        List<String> labels = new ArrayList<>(Arrays.asList(getResources().getStringArray(labelsRes)));
+        List<String> values = new ArrayList<>(Arrays.asList(getResources().getStringArray(valuesRes)));
+        labels.add(0, getString(systemLabel));
+        values.add(0, PrefUtils.FOLLOW_SYSTEM);
         new AlertDialog.Builder(getContext())
                 .setCancelable(true)
-                .setTitle(R.string.language)
-                .setSingleChoiceItems(R.array.language_array, index, (dialog, which) -> {
+                .setTitle(title)
+                .setSingleChoiceItems(labels.toArray(new String[0]), values.indexOf(current), (dialog, which) -> {
                     dialog.dismiss();
-                    PrefUtils.set(PrefUtils.LANGUAGE, valueList.get(which));
+                    PrefUtils.set(key, values.get(which));
                     recreateMain();
                 })
                 .show();

@@ -2,6 +2,7 @@
 
 package com.maohub.ui.activity;
 
+import com.maohub.AppData;
 import com.maohub.databinding.ActivityProfileBinding;
 
 import android.app.Activity;
@@ -31,6 +32,7 @@ import com.maohub.ui.adapter.base.FragmentPagerModel;
 import com.maohub.ui.fragment.ActivityFragment;
 import com.maohub.ui.fragment.ProfileInfoFragment;
 import com.maohub.ui.fragment.RepositoriesFragment;
+import com.maohub.ui.fragment.UserListFragment;
 import com.maohub.util.AppOpener;
 import com.maohub.util.AppUtils;
 import com.maohub.util.BundleHelper;
@@ -94,8 +96,8 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     ImageView userImageViewBg;
     ImageView userImageView;
     ProgressBar loader;
-    TextView joinedTime;
-    TextView location;
+    TextView headerName, headerLogin, headerBio;
+    TextView membersCount, reposCount, gistsCount, followersCount, followingCount;
 
     @Override
     protected void onCreate(@Nullable Bundle savedInstanceState) {
@@ -114,8 +116,10 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
             getMenuInflater().inflate(R.menu.menu_profile, menu);
             MenuItem followItem = menu.findItem(R.id.action_follow);
             MenuItem bookmark = menu.findItem(R.id.action_bookmark);
-            followItem.setVisible(mPresenter.isUser() && !mPresenter.isMe());
+            followItem.setVisible(!mPresenter.isMe());
             followItem.setTitle(mPresenter.isFollowing() ? R.string.unfollow : R.string.follow);
+            followItem.setShowAsAction(mPresenter.isFollowing()
+                    ? MenuItem.SHOW_AS_ACTION_NEVER : MenuItem.SHOW_AS_ACTION_IF_ROOM);
             bookmark.setTitle(mPresenter.isBookmarked() ?
                     getString(R.string.remove_bookmark) : getString(R.string.bookmark));
         }
@@ -127,8 +131,77 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         super.initView(savedInstanceState);
         setTransparentStatusBar();
         setToolbarBackEnable();
-        setToolbarTitle(mPresenter.getLoginId());
+        toolbar.setTitleTextAppearance(getActivity(), R.style.Toolbar_TitleText);
+        android.content.res.TypedArray colors = obtainStyledAttributes(
+                new int[]{android.R.attr.textColorPrimary});
+        toolbar.setTitleTextColor(colors.getColor(0, 0));
+        colors.recycle();
+        getSupportActionBar().setTitle("");
         setUserAvatar();
+        if (android.os.Build.VERSION.SDK_INT >= 31) {
+            float blur = 12 * getResources().getDisplayMetrics().density;
+            userImageViewBg.setRenderEffect(android.graphics.RenderEffect.createBlurEffect(
+                    blur, blur, android.graphics.Shader.TileMode.CLAMP));
+        }
+        final float radius = 16 * getResources().getDisplayMetrics().density;
+        View headerBg = findViewById(R.id.header_bg);
+        headerBg.setOutlineProvider(new android.view.ViewOutlineProvider() {
+            @Override
+            public void getOutline(View view, android.graphics.Outline outline) {
+                outline.setRoundRect(0, -(int) radius, view.getWidth(), view.getHeight(), radius);
+            }
+        });
+        headerBg.setClipToOutline(true);
+        ((android.view.ViewGroup) headerBg).getChildAt(1).setBackground(
+                new android.graphics.drawable.GradientDrawable(
+                        android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
+                        new int[]{windowColor() & 0x33FFFFFF, windowColor() & 0xE6FFFFFF}));
+        android.content.res.TypedArray bg = obtainStyledAttributes(new int[]{android.R.attr.windowBackground});
+        com.google.android.material.appbar.CollapsingToolbarLayout toolbarLayout =
+                findViewById(R.id.toolbar_layout);
+        toolbarLayout.setBackground(bg.getDrawable(0));
+        toolbarLayout.setContentScrim(bg.getDrawable(0));
+        bg.recycle();
+        View counters = findViewById(R.id.counters_lay);
+        counters.getBackground().mutate().setAlpha(140);
+        counters.setClipToOutline(true);
+        com.google.android.material.appbar.AppBarLayout appBar = findViewById(R.id.app_bar);
+        androidx.appcompat.widget.Toolbar bar = findViewById(R.id.toolbar);
+        appBar.addOnOffsetChangedListener((layout, offset) -> {
+            int range = layout.getTotalScrollRange();
+            float collapsed = range == 0 ? 0f : (float) -offset / range;
+            bar.getBackground().mutate().setAlpha(140 + Math.round(115 * collapsed));
+            getSupportActionBar().setTitle(collapsed > 0.9f ? mPresenter.getLoginId() : "");
+        });
+    }
+
+    private int windowColor() {
+        android.content.res.TypedArray a = obtainStyledAttributes(
+                new int[]{android.R.attr.windowBackground});
+        int color = a.getColor(0, 0xFF000000);
+        a.recycle();
+        return color;
+    }
+
+    private void setupTabs() {
+        com.google.android.material.tabs.TabLayout tabs = findViewById(R.id.tab_layout);
+        int[] icons = {R.drawable.ic_info_title, R.drawable.ic_activity, R.drawable.ic_star_title};
+        android.content.res.TypedArray a = obtainStyledAttributes(new int[]{android.R.attr.textColorSecondary});
+        int normal = a.getColor(0, 0);
+        a.recycle();
+        int selected = com.maohub.util.ViewUtils.getAccentColor(this);
+        tabs.setTabTextColors(normal, selected);
+        tabs.setTabIconTint(new android.content.res.ColorStateList(
+                new int[][]{{android.R.attr.state_selected}, {}},
+                new int[]{selected, normal}));
+        int size = Math.round(16 * getResources().getDisplayMetrics().density);
+        for (int i = 0; i < icons.length && i < tabs.getTabCount(); i++) {
+            android.graphics.drawable.LayerDrawable icon = new android.graphics.drawable.LayerDrawable(
+                    new android.graphics.drawable.Drawable[]{getDrawable(icons[i]).mutate()});
+            icon.setLayerSize(0, size, size);
+            tabs.getTabAt(i).setIcon(icon);
+        }
+        tabs.setClipToOutline(true);
     }
 
     @Override
@@ -157,18 +230,59 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     public void showProfileInfo(User user) {
         invalidateOptionsMenu();
         setUserAvatar();
-        joinedTime.setText(getString(R.string.joined_at).concat(" ")
-                .concat(StringUtils.getDateStr(user.getCreatedAt())));
-        location.setText(user.getLocation());
+        boolean noName = StringUtils.isBlank(user.getName());
+        String name = noName ? user.getLogin() : user.getName();
+        headerName.setText(user.isUser() ? name : name.concat("(ORG)"));
+        headerLogin.setText(user.getLogin());
+        headerBio.setText(user.getBio());
+        headerBio.setVisibility(StringUtils.isBlank(user.getBio()) ? View.GONE : View.VISIBLE);
+        showCounters(user);
 
         if (pagerAdapter.getCount() == 0) {
             pagerAdapter.setPagerList(FragmentPagerModel.createProfilePagerList(getActivity(), user, getFragments()));
             tabLayout.setVisibility(View.VISIBLE);
             tabLayout.setupWithViewPager(viewPager);
             viewPager.setAdapter(pagerAdapter);
+            setupTabs();
             showFirstPager();
         } else {
             notifyUserInfoUpdated(user);
+        }
+    }
+
+    private void showCounters(User user) {
+        findViewById(R.id.counters_lay).setVisibility(View.VISIBLE);
+        membersCount.setText(R.string.view);
+        reposCount.setText(String.valueOf(user.getPublicRepos()));
+        gistsCount.setText(String.valueOf(user.getPublicGists()));
+        followersCount.setText(String.valueOf(user.getFollowers()));
+        followingCount.setText(String.valueOf(user.getFollowing()));
+        ((View) membersCount.getParent()).setVisibility(user.isUser() ? View.GONE : View.VISIBLE);
+        int userOnly = user.isUser() ? View.VISIBLE : View.GONE;
+        ((View) gistsCount.getParent()).setVisibility(userOnly);
+        ((View) followersCount.getParent()).setVisibility(userOnly);
+        ((View) followingCount.getParent()).setVisibility(userOnly);
+    }
+
+    private void onCounterClick(View view) {
+        User user = mPresenter.getUser();
+        if (user == null) return;
+        if (view == followersCount) {
+            if (user.getFollowers() == 0) return;
+            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWERS, user.getLogin());
+        } else if (view == followingCount) {
+            if (user.getFollowing() == 0) return;
+            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWING, user.getLogin());
+        } else if (view == reposCount) {
+            if (user.getPublicRepos() == 0) return;
+            RepositoriesFragment.RepositoriesType type =
+                    AppData.INSTANCE.getLoggedUser().getLogin().equals(user.getLogin()) ?
+                    RepositoriesFragment.RepositoriesType.OWNED : RepositoriesFragment.RepositoriesType.PUBLIC;
+            RepoListActivity.show(getActivity(), type, user.getLogin());
+        } else if (view == gistsCount) {
+            showInfoToast(getString(R.string.developing));
+        } else if (view == membersCount) {
+            UserListActivity.show(getActivity(), UserListFragment.UserListType.ORG_MEMBERS, user.getLogin());
         }
     }
 
@@ -215,6 +329,9 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         super.onResume();
         //TODO Don't know why loader showImage automatic when resume from other page, conflict with screen transition
 //        loader.setVisibility(View.GONE);
+        androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(
+                        androidx.core.graphics.ColorUtils.calculateLuminance(windowColor()) > 0.5);
     }
 
     @Override
@@ -241,6 +358,24 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         }
     }
 
+    @Override
+    protected boolean drawBehindStatusBar() {
+        return true;
+    }
+    
+    @Override
+    protected void onStatusBarInset(int top) {
+        setTopMargin(findViewById(R.id.toolbar), top);
+        setTopMargin(findViewById(R.id.header_text),
+                top + Math.round(86 * getResources().getDisplayMetrics().density));
+    }
+    
+    private void setTopMargin(View view, int margin) {
+        android.view.ViewGroup.MarginLayoutParams lp =
+                (android.view.ViewGroup.MarginLayoutParams) view.getLayoutParams();
+        lp.topMargin = margin;
+        view.setLayoutParams(lp);
+    }
 
     @Override
     protected void onBindViews() {
@@ -249,8 +384,19 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         userImageViewBg = binding.userAvatarBg;
         userImageView = binding.userAvatar;
         loader = binding.loader;
-        joinedTime = binding.joinedTime;
-        location = binding.location;
+        headerName = binding.headerName;
+        headerLogin = binding.headerLogin;
+        headerBio = binding.headerBio;
+        membersCount = binding.membersCount;
+        ((View) membersCount.getParent()).setOnClickListener(v -> onCounterClick(membersCount));
+        reposCount = binding.reposCount;
+        ((View) reposCount.getParent()).setOnClickListener(v -> onCounterClick(reposCount));
+        gistsCount = binding.gistsCount;
+        ((View) gistsCount.getParent()).setOnClickListener(v -> onCounterClick(gistsCount));
+        followersCount = binding.followersCount;
+        ((View) followersCount.getParent()).setOnClickListener(v -> onCounterClick(followersCount));
+        followingCount = binding.followingCount;
+        ((View) followingCount.getParent()).setOnClickListener(v -> onCounterClick(followingCount));
         binding.userAvatar.setOnClickListener(v -> onUserAvatarClick());
     }
 }

@@ -38,6 +38,7 @@ import com.maohub.ui.activity.MarkdownEditorActivity;
 import com.maohub.ui.adapter.FilePathAdapter;
 import com.maohub.ui.adapter.RepoFilesAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
+import com.maohub.ui.widget.CommitDialog;
 import com.maohub.util.BundleHelper;
 import com.maohub.util.StringUtils;
 
@@ -177,25 +178,14 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
     }
     
     private void askNewFileName() {
-        String cur = mPresenter.getCurPath();
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.new_file)
-                .input(getString(R.string.new_file_name_hint),
-                        StringUtils.isBlank(cur) ? "" : cur + "/", false,
-                        (dialog, input) -> {
-                            String path = input.toString().trim();
-                            if (path.isEmpty() || path.endsWith("/")) {
-                                showWarningToast(getString(R.string.new_file_name_hint));
-                                return;
-                            }
-                            newFilePath = path;
-                            startActivityForResult(
-                                    CodeEditorActivity.createIntent(getActivity(), R.string.new_file, "", null),
-                                    NEW_FILE_REQUEST_CODE);
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        new com.maohub.ui.widget.PathDialog(getActivity(), R.string.new_file,
+                mPresenter.getCurPath(), "", null, android.R.string.ok,
+                mPresenter::loadDirs, (folder, name, msg) -> {
+            newFilePath = folder.isEmpty() ? name : folder + "/" + name;
+            startActivityForResult(
+                    CodeEditorActivity.createIntent(getActivity(), R.string.new_file, "", null),
+                    NEW_FILE_REQUEST_CODE);
+        }).show();
     }
 
     @Override
@@ -205,13 +195,8 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         if (requestCode == NEW_FILE_REQUEST_CODE) {
             final String text = data.getStringExtra("text");
             final String path = newFilePath;
-            new MaterialDialog.Builder(getActivity())
-                    .title(R.string.commit_message)
-                    .input(getString(R.string.commit_message), "Create " + path, false,
-                            (dialog, input) -> mPresenter.createFile(path, text, input.toString()))
-                    .positiveText(android.R.string.ok)
-                    .negativeText(android.R.string.cancel)
-                    .show();
+            new CommitDialog(getActivity(), R.string.new_file, path, "Create " + path,
+                    R.string.commit_ok, m -> mPresenter.createFile(path, text, m)).show();
         } else if (requestCode == UPLOAD_REQUEST_CODE) {
             onFilesPicked(data);
         }
@@ -224,12 +209,29 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
     }
     
     private void showAddMenu() {
-        new MaterialDialog.Builder(getActivity())
-                .items(getString(R.string.new_file), getString(R.string.upload_files))
-                .itemsCallback((dialog, view, which, text) -> {
-                    if (which == 0) askNewFileName(); else pickFiles();
-                })
-                .show();
+        View root = getView();
+        setAddMenuVisible(root.findViewById(R.id.add_scrim).getVisibility() != View.VISIBLE);
+    }
+    
+    private void setAddMenuVisible(boolean visible) {
+        View root = getView();
+        root.findViewById(R.id.add_scrim).setVisibility(visible ? View.VISIBLE : View.GONE);
+        View menu = root.findViewById(R.id.add_menu);
+        menu.animate().cancel();
+        if (visible) {
+            menu.setAlpha(0f);
+            menu.setScaleX(0.8f);
+            menu.setScaleY(0.8f);
+            menu.setVisibility(View.VISIBLE);
+            menu.post(() -> {
+                menu.setPivotX(menu.getWidth());
+                menu.setPivotY(0);
+                menu.animate().alpha(1f).scaleX(1f).scaleY(1f).setDuration(160).start();
+            });
+        } else if (menu.getVisibility() == View.VISIBLE) {
+            menu.animate().alpha(0f).scaleX(0.8f).scaleY(0.8f).setDuration(120)
+                    .withEndAction(() -> menu.setVisibility(View.GONE)).start();
+        }
     }
 
     private void pickFiles() {
@@ -255,14 +257,13 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         final ArrayList<String> names = new ArrayList<>();
         for (Uri u : uris) names.add(displayName(u));
 
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.upload_files)
-                .input(getString(R.string.commit_message),
-                        "Add " + (names.size() == 1 ? names.get(0) : names.size() + " files"), false,
-                        (dialog, input) -> mPresenter.uploadFiles(
-                                getActivity().getContentResolver(), uris, names, input.toString()))
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
+        final String def = "Add " + (names.size() == 1 ? names.get(0) : names.size() + " files");
+        new com.maohub.ui.widget.PathDialog(getActivity(), R.string.upload_files,
+                mPresenter.getCurPath(), null, def, R.string.commit_ok,
+                mPresenter::loadDirs, (folder, name, msg) ->
+                mPresenter.uploadFiles(getActivity().getContentResolver(), uris, names,
+                        folder, msg.isEmpty() ? def : msg))
+                .note(android.text.TextUtils.join("\n", names))
                 .show();
     }
 
@@ -300,5 +301,19 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         FragmentRepoFilesBinding binding = FragmentRepoFilesBinding.bind(root);
         pathRecyclerView = binding.pathRecyclerView;
         newFileButton = binding.newFileButton;
+        binding.homeButton.setOnClickListener(v -> {
+            if (!filePathAdapter.getData().isEmpty()) {
+                mPresenter.loadFiles(filePathAdapter.getData().get(0).getFullPath(), false);
+            }
+        });
+        binding.addScrim.setOnClickListener(x -> setAddMenuVisible(false));
+        binding.addNew.setOnClickListener(x -> {
+            setAddMenuVisible(false);
+            askNewFileName();
+        });
+        binding.addUpload.setOnClickListener(x -> {
+            setAddMenuVisible(false);
+            pickFiles();
+        });
     }
 }

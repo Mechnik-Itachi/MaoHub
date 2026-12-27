@@ -9,7 +9,6 @@ import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ProgressBar;
-
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.recyclerview.widget.LinearLayoutManager;
@@ -37,6 +36,7 @@ import com.maohub.ui.activity.MarkdownEditorActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.BranchesAdapter;
 import com.maohub.ui.fragment.base.BaseFragment;
+import com.maohub.ui.widget.CommitDialog;
 import com.maohub.ui.widget.webview.CodeWebView;
 import com.maohub.util.AppOpener;
 import com.maohub.util.AppUtils;
@@ -320,28 +320,10 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     }
     public void onFileEdited(final String text) {
         mPresenter.saveDraft(text);
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.commit_message)
-                .input(getString(R.string.commit_message),
-                        "Update " + mPresenter.getFileModel().getName(), false,
-                        new MaterialDialog.InputCallback() {
-                            @Override
-                            public void onInput(@NonNull MaterialDialog dialog, CharSequence input) {
-                                mPresenter.commitFile(text, input.toString());
-                            }
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                
-                .neutralText(R.string.commit_new_branch)
-                .onNeutral(new MaterialDialog.SingleButtonCallback() {
-                    @Override
-                    public void onClick(@NonNull MaterialDialog dialog, @NonNull DialogAction which) {
-                        String m = dialog.getInputEditText().getText().toString().trim();
-                        if (m.isEmpty()) m = "Update " + mPresenter.getFileModel().getName();
-                        mPresenter.commitToNewBranch(text, m);
-                    }
-                })
+        new CommitDialog(getActivity(), R.string.save_changes, mPresenter.getFileModel().getPath(),
+                "Update " + mPresenter.getFileModel().getName(),
+                R.string.commit_ok, m -> mPresenter.commitFile(text, m))
+                .extra(R.string.commit_new_branch, m -> mPresenter.commitToNewBranch(text, m))
                 .show();
     }
 
@@ -379,20 +361,11 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     }
     
     private void showDeleteDialog() {
-        new MaterialDialog.Builder(getActivity())
-            .title(R.string.delete_file)
-            .content(R.string.delete_file_confirm)
-            .input(getString(R.string.commit_message),
-                    "Delete " + mPresenter.getFileModel().getName(), false,
-                    new MaterialDialog.InputCallback() {
-                        @Override
-                        public void onInput(@NonNull MaterialDialog dialog, CharSequence input) {
-                            mPresenter.deleteFile(input.toString());
-                        }
-                    })
-            .positiveText(R.string.delete)
-            .negativeText(android.R.string.cancel)
-            .show();
+        new CommitDialog(getActivity(), R.string.delete_file,
+            getString(R.string.delete_file_confirm) + "\n" + mPresenter.getFileModel().getPath(),
+            "Delete " + mPresenter.getFileModel().getName(),
+            R.string.delete, m -> mPresenter.deleteFile(m))
+            .danger().show();
     }
 
     @Override
@@ -410,21 +383,19 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     }
     
     private void showRenameDialog() {
-        final String oldPath = mPresenter.getFileModel().getPath();
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.rename_file)
-                .input(getString(R.string.new_file_name_hint), oldPath, false,
-                        (dialog, input) -> {
-                            String newPath = input.toString().trim();
-                            if (newPath.isEmpty() || newPath.endsWith("/") || newPath.equals(oldPath)) {
-                                showWarningToast(getString(R.string.new_file_name_hint));
-                                return;
-                            }
-                            mPresenter.renameFile(newPath, "Rename " + oldPath + " to " + newPath);
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        final String old = mPresenter.getFileModel().getPath();
+        int i = old.lastIndexOf('/');
+        new com.maohub.ui.widget.PathDialog(getActivity(), R.string.rename_file,
+                i < 0 ? "" : old.substring(0, i), old.substring(i + 1), "Rename " + old,
+                R.string.move_save, mPresenter::loadDirs, (folder, name, msg) -> {
+            String path = folder.isEmpty() ? name : folder + "/" + name;
+            if (path.equals(old)) return;
+            String def = "Rename " + old;
+            if (msg.isEmpty()) msg = def;
+            if (msg.equals(def) || msg.startsWith(def + "\n"))
+                msg = def + " to " + path + msg.substring(def.length());
+            mPresenter.renameFile(path, msg);
+        }).show();
     }
 
     @Override
