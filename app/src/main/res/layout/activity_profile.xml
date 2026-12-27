@@ -102,6 +102,7 @@
 
             <LinearLayout
                 android:id="@+id/counters_lay"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_gravity="bottom"
@@ -192,6 +193,7 @@
 
             <com.google.android.material.tabs.TabLayout
                 android:id="@+id/tab_layout"
+                android:visibility="gone"
                 android:layout_width="match_parent"
                 android:layout_height="48dp"
                 android:layout_gravity="bottom"
