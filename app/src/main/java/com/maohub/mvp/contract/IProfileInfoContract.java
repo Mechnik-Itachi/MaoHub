@@ -19,6 +19,7 @@ public interface IProfileInfoContract {
         void showProfileInfo(User user);
         void showReadme(String source, String baseUrl);
         void showUserOrgs(ArrayList<User> orgs);
+        void showSocials(java.util.ArrayList<com.google.gson.JsonObject> accounts);
     }
 
     interface Presenter extends IBasePagerContract.Presenter<IProfileInfoContract.View>{
