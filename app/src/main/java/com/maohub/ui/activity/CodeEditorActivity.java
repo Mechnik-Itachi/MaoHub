@@ -89,12 +89,13 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+        com.maohub.util.CrashReport.watch(this);
         setToolbarBackEnable();
         setToolbarTitle("");
         initialText = text == null ? "" : text;
         codeEdit.setText(initialText);
         codeEdit.setTextSize(PrefUtils.getCodeFontSize());
-        codeEdit.setWordwrap(false);
+        codeEdit.setWordwrap(PrefUtils.isCodeWrap());
         codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
