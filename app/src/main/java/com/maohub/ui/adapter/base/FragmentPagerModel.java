@@ -70,8 +70,7 @@ public class FragmentPagerModel {
                                 repository.getOwner().getLogin(), repository.getName()))),
                 new FragmentPagerModel(context.getString(R.string.actions),
                         getFragment(fragments, 4,
-                                () -> ActionsFragment.create(repository.getOwner().getLogin(),
-                                repository.getName())))
+                                () -> ActionsFragment.create(repository)))
         ));
     }
 

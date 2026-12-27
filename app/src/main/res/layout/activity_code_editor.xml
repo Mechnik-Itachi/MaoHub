@@ -6,100 +6,65 @@
     android:layout_height="match_parent">
 
     <include layout="@layout/layout_appbar"/>
+    
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:alpha="0.25"
+        android:background="?attr/title_color"/>
+
+    <include layout="@layout/layout_file_info_bar"/>
 
     <LinearLayout
-        android:id="@+id/file_info_bar"
+        android:id="@+id/search_panel"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        android:paddingStart="12dp"
-        android:paddingEnd="12dp"
-        android:paddingTop="4dp"
-        android:paddingBottom="4dp">
-        <TextView
-            android:id="@+id/file_name"
-            android:layout_width="0dp"
-            android:layout_height="wrap_content"
-            android:layout_weight="1"
-            android:singleLine="true"
-            android:ellipsize="start"
-            android:textSize="13sp"/>
-        <TextView
-            android:id="@+id/cursor_info"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="12dp"
-            android:textSize="13sp"/>
-    </LinearLayout>
-    
+        android:orientation="vertical"
+        android:visibility="gone">
+
         <LinearLayout
-                android:id="@+id/search_bar"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical"
-                android:visibility="gone">
-
-                <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-                        <EditText
-                                android:id="@+id/search_input"
-                                android:layout_width="0dp"
-                                android:layout_height="wrap_content"
-                                android:layout_weight="1"
-                                android:hint="Find"
-                                android:singleLine="true"/>
-                        <CheckBox
-                                android:id="@+id/search_case"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:text="Aa"/>
-                        <Button
-                                android:id="@+id/search_prev"
-                                style="?android:attr/borderlessButtonStyle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:minWidth="0dp"
-                                android:text="↑"/>
-                        <Button
-                                android:id="@+id/search_next"
-                                style="?android:attr/borderlessButtonStyle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:minWidth="0dp"
-                                android:text="↓"/>
-                </LinearLayout>
-
-                <LinearLayout
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:orientation="horizontal">
-                <EditText
-                        android:id="@+id/replace_input"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_weight="1"
-                        android:hint="Replace"
-                        android:singleLine="true"/>
-                        <Button
-                                android:id="@+id/replace_one"
-                                style="?android:attr/borderlessButtonStyle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:minWidth="0dp"
-                                android:text="1"/>
-                        <Button
-                                android:id="@+id/replace_all"
-                                style="?android:attr/borderlessButtonStyle"
-                                android:layout_width="wrap_content"
-                                android:layout_height="wrap_content"
-                                android:minWidth="0dp"
-                                android:text="All"/>
-                </LinearLayout>
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="horizontal">
+            <EditText android:id="@+id/search_editor"
+                android:layout_width="0dp" android:layout_height="40dp"
+                android:layout_weight="1" android:layout_marginStart="8dp"
+                android:hint="@string/editor_find_hint" android:singleLine="true" android:textSize="15sp"/>
+            <Button android:id="@+id/search_options" style="?buttonBarButtonStyle"
+                android:layout_width="48dp" android:layout_height="40dp"
+                android:minWidth="0dp" android:text="⋮"/>
         </LinearLayout>
 
-        <io.github.rosemoe.sora.widget.CodeEditor
+        <EditText android:id="@+id/replace_editor"
+            android:layout_width="match_parent" android:layout_height="40dp"
+            android:layout_marginStart="8dp" android:layout_marginEnd="48dp"
+            android:hint="@string/editor_replace_hint" android:singleLine="true" android:textSize="15sp"
+            android:visibility="gone"/>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="40dp"
+            android:orientation="horizontal">
+            <Button android:id="@+id/btn_goto_prev" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="0.7" android:minWidth="0dp" android:text="↑"/>
+            <Button android:id="@+id/btn_goto_next" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="0.7" android:minWidth="0dp" android:text="↓"/>
+            <Button android:id="@+id/btn_replace" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1.6" android:minWidth="0dp" android:text="@string/editor_replace"/>
+            <Button android:id="@+id/btn_replace_all" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="1" android:minWidth="0dp" android:text="@string/editor_replace_all"
+                android:visibility="gone"/>
+            <Button android:id="@+id/btn_search_close" style="?buttonBarButtonStyle"
+                android:layout_width="0dp" android:layout_height="match_parent"
+                android:layout_weight="0.7" android:minWidth="0dp" android:text="×"/>
+        </LinearLayout>
+    </LinearLayout>
+
+        <com.maohub.ui.widget.ColorCodeEditor
             android:id="@+id/code_edit"
             android:layout_width="match_parent"
             android:layout_height="0dp"
@@ -115,7 +80,7 @@
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:scrollbars="none">
-            <LinearLayout
+            <io.github.rosemoe.sora.widget.SymbolInputView
                 android:id="@+id/symbol_bar"
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"

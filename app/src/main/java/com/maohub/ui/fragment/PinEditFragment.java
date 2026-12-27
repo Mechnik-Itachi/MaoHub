@@ -7,7 +7,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ImageView;
 import android.widget.TextView;
-
 import androidx.recyclerview.widget.ItemTouchHelper;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
@@ -113,11 +112,43 @@ public class PinEditFragment extends BaseFragment<IBaseContract.Presenter> {
                     .onlyRetrieveFromCache(!PrefUtils.isLoadImageEnable())
                     .circleCrop()
                     .into((ImageView) holder.itemView.findViewById(R.id.repo_avatar));
+                    holder.itemView.findViewById(R.id.pin_remove).setVisibility(editing ? View.VISIBLE : View.GONE);
+                    holder.itemView.findViewById(R.id.drag_handle).setVisibility(editing ? View.VISIBLE : View.GONE);
+                    int side = editing ? 0 : (int) (12 * getResources().getDisplayMetrics().density);
+                    holder.itemView.setPaddingRelative(side, 0, side, 0);
+                    holder.itemView.setOnClickListener(editing ? null : v ->
+                            com.maohub.ui.activity.RepositoryActivity.show(getActivity(),
+                                    owner, fullName.substring(slash + 1)));
+                    holder.itemView.setClickable(!editing);
         }
 
         @Override
         public int getItemCount() {
             return pins.size();
+        }
+    }
+    
+    private boolean editing;
+    
+    public void setEditing(boolean editing) {
+        this.editing = editing;
+        list.getAdapter().notifyDataSetChanged();
+    }
+    
+    @Override
+    public void onResume() {
+        super.onResume();
+        if (!editing) {
+            pins = com.maohub.util.PinnedRepos.getAll();
+            list.getAdapter().notifyDataSetChanged();
+        }
+        android.widget.LinearLayout bar = getView().findViewById(R.id.bottom_bar);
+        List<String> ids = com.maohub.util.HomeTiles.getBar();
+        com.maohub.util.BottomBar.fill(bar, ids, com.maohub.util.HomeTiles.isAvatar(), -1);
+        for (int i = 0; i < ids.size(); i++) {
+            String id = ids.get(i);
+            bar.getChildAt(i).setOnClickListener(v -> startActivity(new android.content.Intent(
+                    getActivity(), com.maohub.ui.activity.MainActivity.class).putExtra("tab", id)));
         }
     }
 }

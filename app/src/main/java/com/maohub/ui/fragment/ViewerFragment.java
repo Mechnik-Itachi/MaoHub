@@ -3,18 +3,22 @@ package com.maohub.ui.fragment;
 
 import com.maohub.databinding.FragmentViewerBinding;
 
+import android.net.Uri;
 import android.os.Bundle;
-import androidx.annotation.NonNull;
-import androidx.annotation.Nullable;
 import android.view.Menu;
 import android.view.MenuItem;
 import android.view.View;
 import android.widget.ProgressBar;
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.recyclerview.widget.LinearLayoutManager;
+import androidx.recyclerview.widget.RecyclerView;
 
 import com.afollestad.materialdialogs.DialogAction;
 import com.afollestad.materialdialogs.MaterialDialog;
 
 import io.github.rosemoe.sora.widget.CodeEditor;
+import io.github.rosemoe.sora.widget.schemes.EditorColorScheme;
 
 import com.maohub.util.AutoAccess;
 import com.maohub.R;
@@ -23,13 +27,16 @@ import com.maohub.inject.component.AppComponent;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IViewerContract;
+import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.CommitFile;
 import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.presenter.ViewerPresenter;
 import com.maohub.ui.activity.CodeEditorActivity;
 import com.maohub.ui.activity.MarkdownEditorActivity;
 import com.maohub.ui.activity.ViewerActivity;
+import com.maohub.ui.adapter.BranchesAdapter;
 import com.maohub.ui.fragment.base.BaseFragment;
+import com.maohub.ui.widget.CommitDialog;
 import com.maohub.ui.widget.webview.CodeWebView;
 import com.maohub.util.AppOpener;
 import com.maohub.util.AppUtils;
@@ -38,6 +45,7 @@ import com.maohub.util.CodeHighlighter;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
+import java.util.ArrayList;
 
 /**
  * Created by ThirtyDegreesRay on 2017/8/19 15:59:55
@@ -50,6 +58,8 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     CodeWebView webView;
     CodeEditor codeView;
     ProgressBar loader;
+    View infoBar, branchChip;
+    android.widget.TextView fileNameView, branchNameView;
 
     @AutoAccess boolean wrap = false;
     //store scroll y percent, recover position when needed
@@ -120,6 +130,9 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         wrap = PrefUtils.isCodeWrap();
         loader.setVisibility(View.VISIBLE);
         loader.setIndeterminate(true);
+        fileNameView.setText(((ViewerActivity) getActivity()).getViewerTitle());
+        infoBar.findViewById(R.id.position_display).setVisibility(View.GONE);
+        branchChip.setVisibility(View.GONE);
     }
 
     @Override
@@ -196,12 +209,14 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
 
     @Override
     public void loadImageUrl(@NonNull String url) {
+        refreshBranchChip();
         webView.loadImage(url);
         webView.setContentChangedListener(this);
     }
 
     @Override
     public void loadMdText(@NonNull String text, @NonNull String baseUrl) {
+        refreshBranchChip();
         webView.setMdSource(text, baseUrl);
         webView.setContentChangedListener(this);
         loader.setVisibility(View.VISIBLE);
@@ -210,6 +225,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
 
     @Override
     public void loadCode(@NonNull String text, @Nullable String extension) {
+        refreshBranchChip();
         webView.setVisibility(View.GONE);
         codeView.setVisibility(View.VISIBLE);
         codeView.setEditable(false);
@@ -304,28 +320,10 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     }
     public void onFileEdited(final String text) {
         mPresenter.saveDraft(text);
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.commit_message)
-                .input(getString(R.string.commit_message),
-                        "Update " + mPresenter.getFileModel().getName(), false,
-                        new MaterialDialog.InputCallback() {
-                            @Override
-                            public void onInput(@NonNull MaterialDialog dialog, CharSequence input) {
-                                mPresenter.commitFile(text, input.toString());
-                            }
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                
-                .neutralText(R.string.commit_new_branch)
-                .onNeutral(new MaterialDialog.SingleButtonCallback() {
-                    @Override
-                    public void onClick(@NonNull MaterialDialog dialog, @NonNull DialogAction which) {
-                        String m = dialog.getInputEditText().getText().toString().trim();
-                        if (m.isEmpty()) m = "Update " + mPresenter.getFileModel().getName();
-                        mPresenter.commitToNewBranch(text, m);
-                    }
-                })
+        new CommitDialog(getActivity(), R.string.save_changes, mPresenter.getFileModel().getPath(),
+                "Update " + mPresenter.getFileModel().getName(),
+                R.string.commit_ok, m -> mPresenter.commitFile(text, m))
+                .extra(R.string.commit_new_branch, m -> mPresenter.commitToNewBranch(text, m))
                 .show();
     }
 
@@ -363,20 +361,11 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     }
     
     private void showDeleteDialog() {
-        new MaterialDialog.Builder(getActivity())
-            .title(R.string.delete_file)
-            .content(R.string.delete_file_confirm)
-            .input(getString(R.string.commit_message),
-                    "Delete " + mPresenter.getFileModel().getName(), false,
-                    new MaterialDialog.InputCallback() {
-                        @Override
-                        public void onInput(@NonNull MaterialDialog dialog, CharSequence input) {
-                            mPresenter.deleteFile(input.toString());
-                        }
-                    })
-            .positiveText(R.string.delete)
-            .negativeText(android.R.string.cancel)
-            .show();
+        new CommitDialog(getActivity(), R.string.delete_file,
+            getString(R.string.delete_file_confirm) + "\n" + mPresenter.getFileModel().getPath(),
+            "Delete " + mPresenter.getFileModel().getName(),
+            R.string.delete, m -> mPresenter.deleteFile(m))
+            .danger().show();
     }
 
     @Override
@@ -394,21 +383,19 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     }
     
     private void showRenameDialog() {
-        final String oldPath = mPresenter.getFileModel().getPath();
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.rename_file)
-                .input(getString(R.string.new_file_name_hint), oldPath, false,
-                        (dialog, input) -> {
-                            String newPath = input.toString().trim();
-                            if (newPath.isEmpty() || newPath.endsWith("/") || newPath.equals(oldPath)) {
-                                showWarningToast(getString(R.string.new_file_name_hint));
-                                return;
-                            }
-                            mPresenter.renameFile(newPath, "Rename " + oldPath + " to " + newPath);
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        final String old = mPresenter.getFileModel().getPath();
+        int i = old.lastIndexOf('/');
+        new com.maohub.ui.widget.PathDialog(getActivity(), R.string.rename_file,
+                i < 0 ? "" : old.substring(0, i), old.substring(i + 1), "Rename " + old,
+                R.string.move_save, mPresenter::loadDirs, (folder, name, msg) -> {
+            String path = folder.isEmpty() ? name : folder + "/" + name;
+            if (path.equals(old)) return;
+            String def = "Rename " + old;
+            if (msg.isEmpty()) msg = def;
+            if (msg.equals(def) || msg.startsWith(def + "\n"))
+                msg = def + " to " + path + msg.substring(def.length());
+            mPresenter.renameFile(path, msg);
+        }).show();
     }
 
     @Override
@@ -435,5 +422,42 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         webView = binding.webView;
         codeView = binding.codeView;
         loader = binding.loader;
+        infoBar = root.findViewById(R.id.file_info_bar);
+        branchChip = root.findViewById(R.id.branch_chip);
+        fileNameView = root.findViewById(R.id.file_name);
+        branchNameView = root.findViewById(R.id.branch_name);
+    }
+    
+    private void refreshBranchChip() {
+        if (!ViewerActivity.ViewerType.RepoFile.equals(mPresenter.getViewerType())) return;
+        String ref = mPresenter.getCurrentRef();
+        branchNameView.setText((StringUtils.isBlank(ref) ? "default" : ref) + " ▾");
+        branchChip.setVisibility(View.VISIBLE);
+        branchChip.setOnClickListener(v -> mPresenter.loadBranches());
+    }
+
+    @Override
+    public void onRefSwitched(@Nullable String ref) {
+        refreshBranchChip();
+    }
+
+    @Override
+    public void showBranches(@NonNull final ArrayList<Branch> list, @Nullable final String curRef) {
+        BranchesAdapter adapter = new BranchesAdapter(getActivity(), curRef == null ? "" : curRef);
+        adapter.setData(list);
+        RecyclerView rv = new RecyclerView(getActivity());
+        rv.setLayoutManager(new LinearLayoutManager(getActivity()));
+        rv.setAdapter(adapter);
+        final androidx.appcompat.app.AlertDialog dialog = new androidx.appcompat.app.AlertDialog.Builder(getActivity())
+                .setCancelable(true)
+                .setTitle(getString(R.string.select_branch))
+                .setView(rv)
+                .setNegativeButton(getString(R.string.cancel), (d, w) -> d.cancel())
+                .show();
+        adapter.setOnItemClickListener((position, view) -> {
+            Branch b = list.get(position);
+            dialog.dismiss();
+            if (!b.getName().equals(curRef)) mPresenter.switchRef(b.getName());
+        });
     }
 }

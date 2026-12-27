@@ -102,6 +102,12 @@ public interface UserService {
             @Path("user") String user,
             @Query("page") int page
     );
+    
+    @NonNull @GET("users/{user}/social_accounts")
+    Observable<Response<ArrayList<com.google.gson.JsonObject>>> getSocialAccounts(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("user") String user
+    );
 
     @NonNull @GET("orgs/{org}/members")
     Observable<Response<ArrayList<User>>> getOrgMembers(
@@ -116,5 +122,8 @@ public interface UserService {
             @Path("user") String user
     );
 
-
+    @NonNull @retrofit2.http.POST("graphql")
+    Observable<Response<ResponseBody>> graphql(
+            @retrofit2.http.Body com.google.gson.JsonObject body
+    );
 }

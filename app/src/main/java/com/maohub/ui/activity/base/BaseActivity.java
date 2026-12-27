@@ -72,9 +72,10 @@ BaseActivity<P extends IBaseContract.Presenter>
         if((AppData.INSTANCE.getAuthUser() == null || AppData.INSTANCE.getLoggedUser() == null)
                 && !this.getClass().equals(SplashActivity.class)
                 && !this.getClass().equals(LoginActivity.class)){
-            super.onCreate(savedInstanceState);
-            finishAffinity();
-            startActivity(new Intent(getActivity(), SplashActivity.class));
+            super.onCreate(null);
+            startActivity(new Intent(this, SplashActivity.class)
+                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_CLEAR_TASK));
+            finish();
             return;
         }
 
@@ -161,8 +162,9 @@ BaseActivity<P extends IBaseContract.Presenter>
 
         androidx.core.view.WindowInsetsControllerCompat controller =
                 androidx.core.view.WindowCompat.getInsetsController(window, decor);
-        controller.setAppearanceLightStatusBars(
-                androidx.core.graphics.ColorUtils.calculateLuminance(primary) > 0.5);
+        final boolean behind = drawBehindStatusBar();
+        controller.setAppearanceLightStatusBars(!behind
+                && androidx.core.graphics.ColorUtils.calculateLuminance(primary) > 0.5);
         controller.setAppearanceLightNavigationBars(lightBg);
         window.setNavigationBarColor(android.graphics.Color.TRANSPARENT);
         if (android.os.Build.VERSION.SDK_INT >= 29) {
@@ -175,9 +177,10 @@ BaseActivity<P extends IBaseContract.Presenter>
                     androidx.core.view.WindowInsetsCompat.Type.systemBars()
                             | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
             androidx.core.graphics.Insets ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
-            statusBg.getLayoutParams().height = bars.top;
+            v.setPadding(bars.left, behind ? 0 : bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            statusBg.getLayoutParams().height = behind ? 0 : bars.top;
             statusBg.requestLayout();
+            onStatusBarInset(bars.top);
             return androidx.core.view.WindowInsetsCompat.CONSUMED;
         });
     }
@@ -540,4 +543,8 @@ BaseActivity<P extends IBaseContract.Presenter>
             super.onBackPressed();
         }
     }
+    
+    protected boolean drawBehindStatusBar() { return false; }
+
+    protected void onStatusBarInset(int top) {}
 }

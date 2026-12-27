@@ -32,6 +32,13 @@ public class WorkflowRunAdapter extends BaseAdapter<WorkflowRunAdapter.ViewHolde
 
     private MenuListener menuListener;
 
+    private boolean canWrite;
+    
+    public void setCanWrite(boolean value) {
+        canWrite = value;
+        notifyDataSetChanged();
+    }
+
     public void setMenuListener(MenuListener listener) {
         menuListener = listener;
     }
@@ -123,6 +130,7 @@ public class WorkflowRunAdapter extends BaseAdapter<WorkflowRunAdapter.ViewHolde
                 completed ? R.drawable.ic_run_delete : R.drawable.ic_run_cancel);
         holder.action.setContentDescription(context.getString(
                 completed ? R.string.run_delete : R.string.run_cancel));
+        holder.action.setVisibility(canWrite ? View.VISIBLE : View.GONE);
         holder.action.setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {

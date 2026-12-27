@@ -13,7 +13,6 @@ import io.github.rosemoe.sora.langs.textmate.registry.provider.AssetsFileResolve
 import io.github.rosemoe.sora.widget.CodeEditor;
 import io.github.rosemoe.sora.widget.component.EditorAutoCompletion;
 import io.github.rosemoe.sora.widget.ext.EditorSpanInteractionHandler;
-
 import org.eclipse.tm4e.core.registry.IThemeSource;
 
 import java.util.HashMap;
@@ -28,7 +27,7 @@ public final class CodeHighlighter {
     private static boolean inited = false;
     private static Typeface font;
     private static final java.util.Set<CodeEditor> HANDLED =
-        java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
+            java.util.Collections.newSetFromMap(new java.util.WeakHashMap<>());
 
     static {
         put("source.java", "java");
@@ -69,9 +68,7 @@ public final class CodeHighlighter {
         editor.setTypefaceText(font);
         editor.getProps().stickyScroll = true;
         editor.setLineSpacing(2f, 1.1f);
-        editor.setNonPrintablePaintingFlags(CodeEditor.FLAG_DRAW_WHITESPACE_LEADING
-                | CodeEditor.FLAG_DRAW_LINE_SEPARATOR
-                | CodeEditor.FLAG_DRAW_WHITESPACE_IN_SELECTION
+        editor.setNonPrintablePaintingFlags(CodeEditor.FLAG_DRAW_LINE_SEPARATOR
                 | CodeEditor.FLAG_DRAW_SOFT_WRAP);
         editor.getComponent(EditorAutoCompletion.class).setEnabledAnimation(true);
         if (HANDLED.add(editor)) new EditorSpanInteractionHandler(editor);

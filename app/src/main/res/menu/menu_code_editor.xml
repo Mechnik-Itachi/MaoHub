@@ -3,38 +3,58 @@
     xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto">
 
-    <item
-        android:id="@+id/action_undo"
-        android:title="Undo"
-        android:icon="@drawable/ic_undo_title"
-        app:showAsAction="ifRoom"/>
+    <item android:id="@+id/action_undo"
+    android:title="Undo"
+    android:icon="@drawable/ic_undo_title"
+    app:showAsAction="always"/>
 
-    <item
-        android:id="@+id/action_redo"
-        android:title="Redo"
-        android:icon="@drawable/ic_redo_title"
-        app:showAsAction="ifRoom"/>
+    <item android:id="@+id/action_redo"
+    android:title="Redo"
+    android:icon="@drawable/ic_redo_title"
+    app:showAsAction="always"/>
 
-    <item
-        android:id="@+id/action_search"
-        android:title="@string/search"
-        android:icon="@drawable/ic_search_title"
-        app:showAsAction="ifRoom"/>
+    <item android:id="@+id/action_search_panel"
+    android:title="@string/search"
+    android:icon="@drawable/ic_search_title"
+    app:showAsAction="always"/>
 
-    <item
-        android:id="@+id/action_commit"
-        android:title="@string/commit"
-        android:icon="@drawable/ic_done_title"
-        app:showAsAction="ifRoom"/>
+    <item android:id="@+id/action_commit"
+    android:title="@string/commit"
+    android:icon="@drawable/ic_commit_title"
+    app:showAsAction="always"/>
 
-    <item
-        android:id="@+id/action_changes"
-        android:title="@string/changes"
-        app:showAsAction="never"/>
+    <item android:title="@string/ce_cursor_actions">
+        <menu>
+            <item android:id="@+id/ce_goto_end" android:title="@string/ce_goto_end"/>
+            <item android:id="@+id/ce_move_up" android:title="@string/ce_move_up"/>
+            <item android:id="@+id/ce_move_down" android:title="@string/ce_move_down"/>
+            <item android:id="@+id/ce_move_left" android:title="@string/ce_move_left"/>
+            <item android:id="@+id/ce_move_right" android:title="@string/ce_move_right"/>
+            <item android:id="@+id/ce_home" android:title="@string/ce_home"/>
+            <item android:id="@+id/ce_end" android:title="@string/ce_end"/>
+        </menu>
+    </item>
+    
+    <item android:title="@string/ce_feature_switches">
+        <menu>
+            <item android:id="@+id/ce_wordwrap" android:checkable="true" android:title="@string/ce_wordwrap"/>
+            <item android:id="@+id/ce_color_preview" android:checkable="true" android:title="@string/ce_color_preview"/>
+            <item android:id="@+id/ce_line_number" android:checkable="true" android:title="@string/ce_line_number"/>
+            <item android:id="@+id/ce_pin_line_number" android:checkable="true" android:title="@string/ce_pin_line_number"/>
+            <item android:id="@+id/ce_magnifier" android:checkable="true" android:title="@string/ce_magnifier"/>
+            <item android:id="@+id/ce_icu" android:checkable="true" android:title="@string/ce_icu"/>
+            <item android:id="@+id/ce_completion_anim" android:checkable="true" android:title="@string/ce_completion_anim"/>
+            <item android:id="@+id/ce_soft_kbd" android:checkable="true" android:title="@string/ce_soft_kbd"/>
+            <item android:id="@+id/ce_hide_kbd_hard" android:checkable="true" android:title="@string/ce_hide_kbd_hard"/>
+        </menu>
+    </item>
 
-    <item
-        android:id="@+id/action_symbols"
-        android:title="Symbols"
-        app:showAsAction="never"/>
+    <item android:id="@+id/ce_switch_language" android:title="@string/ce_switch_language"/>
+    
+    <item android:id="@+id/ce_switch_colors" android:title="@string/ce_switch_colors"/>
+    
+    <item android:id="@+id/ce_switch_typeface" android:title="@string/ce_switch_typeface"/>
 
+    <item android:id="@+id/ce_symbol_panel" android:title="@string/ce_symbol_panel"/>
+    
 </menu>

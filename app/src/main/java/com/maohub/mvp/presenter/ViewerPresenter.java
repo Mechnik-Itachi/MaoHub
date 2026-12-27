@@ -12,11 +12,13 @@ import com.maohub.dao.DaoSession;
 import com.maohub.dao.EditDraft;
 import com.maohub.http.RepoService;
 import com.maohub.http.core.HttpObserver;
+import com.maohub.http.core.HttpProgressSubscriber;
 import com.maohub.http.core.HttpResponse;
 import com.maohub.http.model.ContentsRequestModel;
 import com.maohub.http.model.PullRequestRequestModel;
 import com.maohub.http.model.RefRequestModel;
 import com.maohub.mvp.contract.IViewerContract;
+import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.CommitFile;
 import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.Repository;
@@ -27,8 +29,8 @@ import com.maohub.util.GitHubHelper;
 import com.maohub.util.StringUtils;
 
 import java.io.IOException;
+import java.util.ArrayList;
 import java.util.Date;
-
 import javax.inject.Inject;
 
 import org.json.JSONArray;
@@ -152,6 +154,84 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
         return GitHubHelper.getExtension(fileModel.getUrl());
     }
 
+    private java.util.ArrayList<Branch> branchList;
+
+    public String getCurrentRef() {
+        return fileModel == null ? null : Uri.parse(fileModel.getUrl()).getQueryParameter("ref");
+    }
+
+    public void loadBranches() {
+        if (branchList != null) {
+            mView.showBranches(branchList, getCurrentRef());
+            return;
+        }
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final java.util.ArrayList<Branch> all = new java.util.ArrayList<>();
+        HttpProgressSubscriber<java.util.ArrayList<Branch>> subscriber = new HttpProgressSubscriber<>(
+                mView.getProgressDialog(getLoadTip()),
+                new HttpObserver<java.util.ArrayList<Branch>>() {
+                    @Override
+                    public void onError(Throwable error) {
+                        mView.showErrorToast(getErrorTip(error));
+                    }
+
+                    @Override
+                    public void onSuccess(HttpResponse<java.util.ArrayList<Branch>> response) {
+                        for (Branch b : response.body()) b.setBranch(false);
+                        all.addAll(response.body());
+                        branchList = all;
+                        mView.showBranches(branchList, getCurrentRef());
+                    }
+                });
+        Observable<Response<java.util.ArrayList<Branch>>> observable =
+                getRepoService().getBranches(owner, repo).flatMap(r -> {
+                    all.addAll(r.body());
+                    return getRepoService().getTags(owner, repo);
+                });
+        generalRxHttpExecute(observable, subscriber);
+    }
+
+    public void switchRef(final String ref) {
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final String path = Uri.encode(fileModel.getPath(), "/");
+        HttpObserver<ResponseBody> observer = new HttpObserver<ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<ResponseBody> response) {
+                try {
+                    JSONObject json = new JSONObject(response.body().string());
+                    fileModel.setSha(json.getString("sha"));
+                    fileModel.setUrl(json.getString("url"));
+                    fileModel.setHtmlUrl(json.getString("html_url"));
+                    fileModel.setDownloadUrl(json.isNull("download_url") ? null : json.getString("download_url"));
+                    editBaseSha = null;
+                } catch (Exception e) {
+                    mView.hideLoading();
+                    mView.showErrorToast(String.valueOf(e.getMessage()));
+                    return;
+                }
+                mView.onRefSwitched(ref);
+                load(true);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ResponseBody>() {
+            @Override
+            public Observable<Response<ResponseBody>> createObservable(boolean forceNetWork) {
+                return getRepoService().getContentInfo(owner, repo, path, ref);
+            }
+        }, observer, false);
+        mView.showLoading();
+    }
+
     public FileModel getFileModel() {
         return fileModel;
     }
@@ -214,8 +294,9 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
             public void onSuccess(HttpResponse<ResponseBody> response) {
                 mView.hideLoading();
                 try {
-                    editBaseSha = fileModel.getSha();          // ← новая строка
-                    mView.showEditor(response.body().string());
+                    byte[] data = response.body().bytes();
+                    editBaseSha = blobSha(data);
+                    mView.showEditor(new String(data, "UTF-8"));
                 } catch (IOException e) {
                     e.printStackTrace();
                 }
@@ -242,7 +323,10 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
             @Override
             public void onError(Throwable error) {
                 mView.hideLoading();
+                mView.showErrorToast(getErrorTip(error));
                 mView.onCommitResult(false, text);
+                String detail = error.getClass().getSimpleName() + ": " + error.getMessage();
+                mView.showErrorToast(detail);
             }
 
             @Override
@@ -312,6 +396,16 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
         }
     }
 
+    private static String blobSha(byte[] data){
+        try {
+            java.security.MessageDigest md = java.security.MessageDigest.getInstance("SHA-1");
+            md.update(("blob " + data.length + "\0").getBytes("UTF-8"));
+            return String.format("%040x", new java.math.BigInteger(1, md.digest(data)));
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+    }
+
     public void commitToNewBranch(final String text, final String message){
         Uri uri = Uri.parse(fileModel.getUrl());
         final String owner = uri.getPathSegments().get(1);
@@ -339,7 +433,8 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
                                 ContentsRequestModel.forCommit(message, text, editBaseSha, newBranch)))
                         .flatMap(r -> bodyOrError(r))
                         .flatMap(x -> service.createPullRequest(owner, repo,
-                                PullRequestRequestModel.of(message, newBranch, base, ""))));
+                                PullRequestRequestModel.of(message.split("\n", 2)[0], newBranch, base,
+                                        message.contains("\n") ? message.split("\n", 2)[1].trim() : ""))));
 
         HttpObserver<ResponseBody> httpObserver = new HttpObserver<ResponseBody>() {
             @Override
@@ -418,6 +513,38 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
         if (r.code() == 404) return Observable.just(r);
         return Observable.<Response<ResponseBody>>error(new RuntimeException(
                 r.isSuccessful() ? getString(R.string.rename_target_exists) : r.message()));
+    }
+
+    public interface DirsCallback {
+        void onDirs(ArrayList<String> names);
+    }
+    
+    public void loadDirs(final String path, final DirsCallback callback) {
+        Uri uri = Uri.parse(fileModel.getUrl());
+        final String owner = uri.getPathSegments().get(1);
+        final String repo = uri.getPathSegments().get(2);
+        final String ref = uri.getQueryParameter("ref");
+        HttpObserver<ArrayList<FileModel>> observer = new HttpObserver<ArrayList<FileModel>>() {
+            @Override
+            public void onError(Throwable error) {
+                mView.showErrorToast(getErrorTip(error));
+            }
+    
+            @Override
+            public void onSuccess(HttpResponse<ArrayList<FileModel>> response) {
+                ArrayList<String> names = new ArrayList<>();
+                for (FileModel file : response.body()) {
+                    if (file.isDir()) names.add(file.getName());
+                }
+                callback.onDirs(names);
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<ArrayList<FileModel>>() {
+            @Override
+            public Observable<Response<ArrayList<FileModel>>> createObservable(boolean forceNetWork) {
+                return getRepoService().getRepoFiles(owner, repo, Uri.encode(path, "/"), ref);
+            }
+        }, observer, false);
     }
 
     public void renameFile(final String newPath, final String message){

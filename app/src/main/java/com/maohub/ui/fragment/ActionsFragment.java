@@ -16,7 +16,6 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.Spinner;
 import android.widget.TextView;
-
 import androidx.annotation.NonNull;
 import androidx.appcompat.app.AlertDialog;
 import androidx.core.content.ContextCompat;
@@ -32,6 +31,7 @@ import com.maohub.mvp.model.FileModel;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.Workflow;
 import com.maohub.mvp.model.WorkflowRun;
+import com.maohub.mvp.model.RepositoryPermissions;
 import com.maohub.mvp.presenter.ActionsPresenter;
 import com.maohub.ui.activity.CodeEditorActivity;
 import com.maohub.ui.activity.RepositoryActivity;
@@ -39,6 +39,7 @@ import com.maohub.ui.activity.RunActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.WorkflowRunAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
+import com.maohub.ui.widget.CommitDialog;
 import com.maohub.util.BundleHelper;
 
 import java.util.ArrayList;
@@ -69,6 +70,9 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     private View workflowsScrim;
     private View panelProgress;
     private LinearLayout panelRows;
+    private boolean canWrite;
+    private View newRow;
+    private View newDivider;
 
     private final Handler pollHandler = new Handler(Looper.getMainLooper());
 
@@ -79,10 +83,12 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         }
     };
 
-    public static ActionsFragment create(@NonNull String user, @NonNull String repo) {
+    public static ActionsFragment create(@NonNull Repository repository) {
         ActionsFragment fragment = new ActionsFragment();
         fragment.setArguments(BundleHelper.builder()
-                .put("user", user).put("repo", repo).build());
+                .put("user", repository.getOwner().getLogin())
+                .put("repo", repository.getName())
+                .put("info", repository).build());
         return fragment;
     }
 
@@ -135,6 +141,9 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         runButton.setOnClickListener(v -> {
             if (selectedWorkflow != null) mPresenter.prepareRun(selectedWorkflow);
         });
+        newRow = view.findViewById(R.id.workflows_new_row);
+        newDivider = view.findViewById(R.id.workflows_new_divider);
+        updateCanWrite((Repository) getArguments().getParcelable("info"));
         updateBar();
     }
 
@@ -159,6 +168,17 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         int color = selected ? 0xFF06210F : 0xFFA0A4AB;
         runText.setTextColor(color);
         runIcon.setColorFilter(color);
+    }
+
+    private void updateCanWrite(Repository r) {
+        RepositoryPermissions p = r == null ? null : r.getPermissions();
+        if (p != null && (p.isAdmin() || p.isPush())) canWrite = true;
+        if (runButton == null) return;
+        int visibility = canWrite ? View.VISIBLE : View.GONE;
+        runButton.setVisibility(visibility);
+        newRow.setVisibility(visibility);
+        newDivider.setVisibility(visibility);
+        adapter.setCanWrite(canWrite);
     }
 
     private void togglePanel() {
@@ -344,6 +364,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     @Override
     public void onRepositoryInfoUpdated(Repository repository) {
         if (branchName == null) branchName = repository.getDefaultBranch();
+        updateCanWrite(repository);
     }
 
     @Override
@@ -354,24 +375,14 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     // ---------- новый workflow ----------
 
     private void askNewWorkflowName() {
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.workflow_new)
-                .input(getString(R.string.workflow_file_name_hint), "", false,
-                        (dialog, input) -> {
-                            String name = input.toString().trim();
-                            if (name.isEmpty() || name.contains("/")) {
-                                showWarningToast(getString(R.string.workflow_file_name_hint));
-                                return;
-                            }
-                            if (!name.endsWith(".yml") && !name.endsWith(".yaml")) name += ".yml";
-                            newWorkflowPath = ".github/workflows/" + name;
-                            startActivityForResult(CodeEditorActivity.createIntent(getActivity(),
-                                    R.string.new_file, workflowTemplate(name), null),
-                                    NEW_WORKFLOW_REQUEST_CODE);
-                        })
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        new com.maohub.ui.widget.PathDialog(getActivity(), R.string.workflow_new,
+                "", "", null, android.R.string.ok, null, (folder, name, msg) -> {
+            if (!name.endsWith(".yml") && !name.endsWith(".yaml")) name += ".yml";
+            newWorkflowPath = ".github/workflows/" + name;
+            startActivityForResult(CodeEditorActivity.createIntent(getActivity(),
+                    R.string.new_file, workflowTemplate(name), null),
+                    NEW_WORKFLOW_REQUEST_CODE);
+        }).show();
     }
 
     private String workflowTemplate(String fileName) {
@@ -394,14 +405,9 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
                 || resultCode != Activity.RESULT_OK || data == null) return;
         final String text = data.getStringExtra("text");
         final String path = newWorkflowPath;
-        new MaterialDialog.Builder(getActivity())
-                .title(R.string.commit_message)
-                .input(getString(R.string.commit_message), "Create " + path, false,
-                        (dialog, input) -> mPresenter.createWorkflowFile(
-                                path, text, input.toString(), branchName))
-                .positiveText(android.R.string.ok)
-                .negativeText(android.R.string.cancel)
-                .show();
+        new CommitDialog(getActivity(), R.string.workflow_new, path, "Create " + path,
+                R.string.commit_ok,
+                m -> mPresenter.createWorkflowFile(path, text, m, branchName)).show();
     }
 
     @Override
@@ -493,6 +499,6 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
         WorkflowRun run = adapter.getData().get(position);
-        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run);
+        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run, canWrite);
     }
 }

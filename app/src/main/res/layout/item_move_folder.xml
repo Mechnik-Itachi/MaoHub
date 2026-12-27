@@ -1,0 +1,4 @@
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android" style="@style/AddRow">
+    <ImageView android:id="@+id/row_icon" style="@style/AddRowIcon" />
+    <TextView android:id="@+id/row_text" style="@style/AddRowText" />
+</LinearLayout>

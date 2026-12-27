@@ -23,6 +23,7 @@ import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IRepoInfoContract;
 import com.maohub.mvp.model.Branch;
+import com.maohub.mvp.model.Release;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.RepositoryPermissions;
 import com.maohub.mvp.presenter.RepoInfoPresenter;
@@ -67,6 +68,8 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     ProgressBar readmeLoader;
     CodeWebView webView;
 
+    private FragmentRepoInfoBinding binding;
+
     private boolean isReadmeSetted = false;
 
     @Override
@@ -109,15 +112,19 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
 //        repoCreatedInfoText.setText(String.format(Locale.getDefault(), "Language %s, size %s",
 //                language, StringUtils.getSizeString(repository.getSize() * 1024)));
 
-        String createStr = (repository.isFork() ? getString(R.string.forked_at)
-                : getString(R.string.created_at)) + " " + StringUtils.getDateStr(repository.getCreatedAt());
-        if(repository.getPushedAt() != null){
-            String updateStr = getString(R.string.latest_commit) + ": "
-                    + StringUtils.getNewsTimeStr(getActivity(), repository.getPushedAt());
-            repoCreatedInfoText.setText(String.format("%s\n%s", createStr, updateStr));
-        } else {
-            repoCreatedInfoText.setText(createStr);
+        String language = StringUtils.isBlank(repository.getLanguage()) ?
+                getString(R.string.unknown) : repository.getLanguage();
+        String text = "● " + language + " · "
+                + StringUtils.getSizeString(repository.getSize() * 1024) + "\n"
+                + (repository.isFork() ? getString(R.string.forked_at) : getString(R.string.created_at))
+                + " " + StringUtils.getDateStr(repository.getCreatedAt());
+        if (repository.getPushedAt() != null) {
+            text += " · коммит " + android.text.format.DateUtils.getRelativeTimeSpanString(
+                    repository.getPushedAt().getTime(), System.currentTimeMillis(),
+                    android.text.format.DateUtils.MINUTE_IN_MILLIS,
+                    android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE);
         }
+        repoCreatedInfoText.setText(text);
 
         if (repository.isFork() && repository.getParent() != null) {
             forkInfoText.setVisibility(View.VISIBLE);
@@ -257,23 +264,55 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
     @Override
     protected void onBindViews(android.view.View root) {
         super.onBindViews(root);
-        FragmentRepoInfoBinding binding = FragmentRepoInfoBinding.bind(root);
+        binding = FragmentRepoInfoBinding.bind(root);
         nestedScrollView = binding.scrollView;
         repoTitleText = binding.repoTitleText;
         forkInfoText = binding.forkInfoText;
         repoCreatedInfoText = binding.repoCreatedInfoText;
-        issuesNumText = binding.issuesNumText;
-        issueLay = binding.issuesLay;
-        stargazersNumText = binding.stargazersNumText;
-        forksNumText = binding.forksNumText;
-        watchersNumText = binding.watchersNumText;
+        android.app.Activity act = getActivity();
+        issuesNumText = act.findViewById(R.id.issues_num_text);
+        issueLay = act.findViewById(R.id.issues_lay);
+        stargazersNumText = act.findViewById(R.id.stargazers_num_text);
+        forksNumText = act.findViewById(R.id.forks_num_text);
+        watchersNumText = act.findViewById(R.id.watchers_num_text);
+        for (int id : new int[]{R.id.issues_lay, R.id.stargazers_lay,
+                R.id.froks_lay, R.id.watchers_lay}) {
+            act.findViewById(id).setOnClickListener(this::onViewClicked);
+        }
         readmeTitle = binding.readmeTitle;
         readmeLoader = binding.readmeLoader;
         webView = binding.webView;
-        binding.issuesLay.setOnClickListener(v -> onViewClicked(v));
-        binding.stargazersLay.setOnClickListener(v -> onViewClicked(v));
-        binding.froksLay.setOnClickListener(v -> onViewClicked(v));
-        binding.watchersLay.setOnClickListener(v -> onViewClicked(v));
         binding.forkInfoText.setOnClickListener(v -> onViewClicked(v));
+    }
+    
+    @Override
+    public void showReleases(Release latest, int tagsCount) {
+        if (binding == null || (latest == null && tagsCount == 0)) return;
+        binding.releasesBtn.setVisibility(View.VISIBLE);
+        binding.releasesIcon.setColorFilter(binding.releasesName.getCurrentTextColor());
+        boolean isLatest = latest != null && !latest.isPreRelease() && !latest.isDraft();
+        binding.releasesLatest.setVisibility(isLatest ? View.VISIBLE : View.GONE);
+        if (latest != null) {
+            binding.releasesName.setText(StringUtils.isBlank(latest.getName())
+                    ? latest.getTagName() : latest.getName());
+            binding.releasesTime.setText(latest.getPublishedAt() == null ? "›"
+                    : android.text.format.DateUtils.getRelativeTimeSpanString(
+                            latest.getPublishedAt().getTime(), System.currentTimeMillis(),
+                            android.text.format.DateUtils.MINUTE_IN_MILLIS,
+                            android.text.format.DateUtils.FORMAT_ABBREV_RELATIVE) + " ›");
+        } else {
+            binding.releasesName.setText("Теги: " + (tagsCount >= 30 ? "30+" : tagsCount));
+            binding.releasesTime.setText("›");
+        }
+        binding.releasesBtn.setOnClickListener(v -> {
+            Repository repo = mPresenter.getRepository();
+            if (latest != null) {
+                com.maohub.ui.activity.ReleasesActivity.show(getActivity(),
+                        repo.getOwner().getLogin(), repo.getName());
+            } else {
+                com.maohub.util.AppOpener.openInBrowser(getActivity(),
+                        "https://github.com/" + repo.getFullName() + "/tags");
+            }
+        });
     }
 }
