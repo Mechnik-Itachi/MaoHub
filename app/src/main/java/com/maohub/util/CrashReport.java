@@ -23,33 +23,40 @@ public final class CrashReport {
 
     public static void show(Activity a) {
         if (android.os.Build.VERSION.SDK_INT < 30) return;
-        List<ApplicationExitInfo> list = a.getSystemService(ActivityManager.class)
-                .getHistoricalProcessExitReasons(null, 0, 1);
-        if (list.isEmpty()) return;
-        ApplicationExitInfo info = list.get(0);
-        int r = info.getReason();
-        if (r != ApplicationExitInfo.REASON_ANR && r != ApplicationExitInfo.REASON_CRASH
-                && r != ApplicationExitInfo.REASON_CRASH_NATIVE && r != ApplicationExitInfo.REASON_LOW_MEMORY
-                && r != ApplicationExitInfo.REASON_SIGNALED
-                && r != ApplicationExitInfo.REASON_EXCESSIVE_RESOURCE_USAGE) return;
-        SharedPreferences sp = a.getSharedPreferences("crash", Context.MODE_PRIVATE);
-        if (sp.getLong("time", 0) == info.getTimestamp()) return;
-        sp.edit().putLong("time", info.getTimestamp()).apply();
-
-        StringBuilder sb = new StringBuilder("reason=" + r + " status=" + info.getStatus()
-                + " pss=" + info.getPss() / 1024 + "MB\n" + info.getDescription() + "\n");
+        StringBuilder sb = new StringBuilder();
         try {
-            if (r == ApplicationExitInfo.REASON_CRASH) {
-                File file = new File(a.getFilesDir(), "crash.txt");
-                append(sb, new FileInputStream(file), null);
-                file.delete();
-            } else if (r == ApplicationExitInfo.REASON_ANR) {
-                append(sb, info.getTraceInputStream(), "\"main\"");
+            File file = new File(a.getFilesDir(), "crash.txt");
+            if (file.exists()) append(sb, new FileInputStream(file), null);
+            boolean traced = false;
+            for (ApplicationExitInfo info : a.getSystemService(ActivityManager.class)
+                    .getHistoricalProcessExitReasons(null, 0, 5)) {
+                sb.append("reason=").append(info.getReason())
+                        .append(" status=").append(info.getStatus())
+                        .append(" pss=").append(info.getPss() / 1024).append("MB ")
+                        .append(info.getDescription()).append('\n');
+                if (!traced && info.getReason() == ApplicationExitInfo.REASON_ANR) {
+                    append(sb, info.getTraceInputStream(), "\"main\"");
+                    traced = true;
+                }
             }
         } catch (Exception e) {
             sb.append(e);
         }
-        String text = sb.length() > 4000 ? sb.substring(0, 4000) : sb.toString();
+        String text = sb.length() == 0 ? "пусто" : sb.toString();
+        try {
+            ContentValues v = new ContentValues();
+            v.put(android.provider.MediaStore.MediaColumns.DISPLAY_NAME,
+                    "maohub_crash_" + System.currentTimeMillis() + ".txt");
+            v.put(android.provider.MediaStore.MediaColumns.MIME_TYPE, "text/plain");
+            android.net.Uri uri = a.getContentResolver().insert(
+                    android.provider.MediaStore.Downloads.EXTERNAL_CONTENT_URI, v);
+            try (OutputStream out = a.getContentResolver().openOutputStream(uri)) {
+                out.write(text.getBytes("UTF-8"));
+            }
+        } catch (Exception e) {
+            android.widget.Toast.makeText(a, "Не сохранилось: " + e,
+                    android.widget.Toast.LENGTH_LONG).show();
+        }
         new androidx.appcompat.app.AlertDialog.Builder(a)
                 .setMessage(text)
                 .setPositiveButton(android.R.string.copy, (d, w) ->
