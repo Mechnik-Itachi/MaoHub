@@ -153,7 +153,10 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
                         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
                         new int[]{0x33000000, 0xE6000000}));
         android.content.res.TypedArray bg = obtainStyledAttributes(new int[]{android.R.attr.windowBackground});
-        findViewById(R.id.toolbar_layout).setBackground(bg.getDrawable(0));
+        com.google.android.material.appbar.CollapsingToolbarLayout toolbarLayout =
+                findViewById(R.id.toolbar_layout);
+        toolbarLayout.setBackground(bg.getDrawable(0));
+        toolbarLayout.setContentScrim(bg.getDrawable(0));
         bg.recycle();
         View counters = findViewById(R.id.counters_lay);
         counters.getBackground().mutate().setAlpha(140);
