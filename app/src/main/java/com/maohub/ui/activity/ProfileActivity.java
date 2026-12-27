@@ -132,6 +132,10 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         setTransparentStatusBar();
         setToolbarBackEnable();
         toolbar.setTitleTextAppearance(getActivity(), R.style.Toolbar_TitleText);
+        android.content.res.TypedArray colors = obtainStyledAttributes(
+                new int[]{android.R.attr.textColorPrimary});
+        toolbar.setTitleTextColor(colors.getColor(0, 0));
+        colors.recycle();
         getSupportActionBar().setTitle("");
         setUserAvatar();
         if (android.os.Build.VERSION.SDK_INT >= 31) {
@@ -151,7 +155,7 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         ((android.view.ViewGroup) headerBg).getChildAt(1).setBackground(
                 new android.graphics.drawable.GradientDrawable(
                         android.graphics.drawable.GradientDrawable.Orientation.TOP_BOTTOM,
-                        new int[]{0x33000000, 0xE6000000}));
+                        new int[]{windowColor() & 0x33FFFFFF, windowColor() & 0xE6FFFFFF}));
         android.content.res.TypedArray bg = obtainStyledAttributes(new int[]{android.R.attr.windowBackground});
         com.google.android.material.appbar.CollapsingToolbarLayout toolbarLayout =
                 findViewById(R.id.toolbar_layout);
@@ -169,6 +173,14 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
             bar.getBackground().mutate().setAlpha(140 + Math.round(115 * collapsed));
             getSupportActionBar().setTitle(collapsed > 0.9f ? mPresenter.getLoginId() : "");
         });
+    }
+
+    private int windowColor() {
+        android.content.res.TypedArray a = obtainStyledAttributes(
+                new int[]{android.R.attr.windowBackground});
+        int color = a.getColor(0, 0xFF000000);
+        a.recycle();
+        return color;
     }
 
     private void setupTabs() {
@@ -317,6 +329,9 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
         super.onResume();
         //TODO Don't know why loader showImage automatic when resume from other page, conflict with screen transition
 //        loader.setVisibility(View.GONE);
+        androidx.core.view.WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView())
+                .setAppearanceLightStatusBars(
+                        androidx.core.graphics.ColorUtils.calculateLuminance(windowColor()) > 0.5);
     }
 
     @Override
