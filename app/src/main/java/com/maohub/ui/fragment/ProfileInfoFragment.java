@@ -219,6 +219,30 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
         }
     }
 
+    @Override
+    public void showSocials(java.util.ArrayList<com.google.gson.JsonObject> accounts) {
+        if (getView() == null) return;
+        FragmentProfileInfoBinding binding = FragmentProfileInfoBinding.bind(getView());
+        binding.socials.removeAllViews();
+        for (com.google.gson.JsonObject account : accounts) {
+            String url = account.get("url").getAsString();
+            TextView row = (TextView) getLayoutInflater().inflate(
+                    android.R.layout.simple_list_item_1, binding.socials, false);
+            row.setText(url.replaceFirst("^https?://(www\\.)?", ""));
+            row.setTextSize(android.util.TypedValue.COMPLEX_UNIT_PX,
+                    getResources().getDimension(R.dimen.text_small));
+            row.setTextColor(binding.link.getCurrentTextColor());
+            row.setMinHeight(0);
+            row.setPadding(binding.link.getPaddingStart(), binding.link.getPaddingTop(),
+                    binding.link.getPaddingEnd(), binding.link.getPaddingBottom());
+            row.setCompoundDrawablePadding(binding.link.getCompoundDrawablePadding());
+            row.setCompoundDrawablesRelativeWithIntrinsicBounds(R.drawable.ic_link_secondary, 0, 0, 0);
+            row.setSingleLine(true);
+            row.setOnClickListener(v -> AppOpener.openInCustomTabsOrBrowser(getActivity(), url));
+            binding.socials.addView(row);
+        }
+    }
+
     public void updateProfileInfo(User user){
         mPresenter.setUser(user);
         showProfileInfo(user);
