@@ -48,6 +48,7 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
             loadOrgs();
             loadReadme();
             loadPinned();
+            loadSocials();
         }
     }
 
@@ -147,6 +148,27 @@ public class ProfileInfoPresenter extends BasePagerPresenter<IProfileInfoContrac
                 return getUserService().graphql(body);
             }
         }, observer);
+    }
+    
+    private void loadSocials() {
+        HttpObserver<java.util.ArrayList<com.google.gson.JsonObject>> observer =
+                new HttpObserver<java.util.ArrayList<com.google.gson.JsonObject>>() {
+            @Override
+            public void onError(Throwable error) {
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<java.util.ArrayList<com.google.gson.JsonObject>> response) {
+                mView.showSocials(response.body());
+            }
+        };
+        generalRxHttpExecute(new IObservableCreator<java.util.ArrayList<com.google.gson.JsonObject>>() {
+            @Override
+            public Observable<Response<java.util.ArrayList<com.google.gson.JsonObject>>> createObservable(
+                    boolean forceNetWork) {
+                return getUserService().getSocialAccounts(forceNetWork, user.getLogin());
+            }
+        }, observer, true);
     }
     
     private android.content.SharedPreferences pinnedCache() {
