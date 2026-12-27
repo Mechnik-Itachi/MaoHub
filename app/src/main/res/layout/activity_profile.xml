@@ -15,8 +15,7 @@
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fitsSystemWindows="true"
-        android:theme="?appbar_theme">
+        android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/toolbar_layout"
@@ -67,7 +66,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="22sp"
-                    android:textColor="?title_color"
+                    android:textColor="?android:textcolorprimary"
                     android:layout_toEndOf="@+id/user_avatar"
                     android:layout_marginStart="@dimen/spacing_normal"
                     android:maxLines="1"
@@ -79,7 +78,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="@dimen/text_small"
-                    android:textColor="?title_color"
+                    android:textColor="?android:textcolorprimary"
                     android:layout_toEndOf="@+id/user_avatar"
                     android:layout_marginStart="@dimen/spacing_normal"
                     android:maxLines="1"
@@ -92,7 +91,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="@dimen/text_small"
-                    android:textColor="?title_color"
+                    android:textColor="?android:textcolorprimary"
                     android:layout_below="@+id/user_avatar"
                     android:layout_marginTop="12dp"
                     android:maxLines="2"
@@ -181,6 +180,7 @@
 
             <androidx.appcompat.widget.Toolbar
                 android:id="@+id/toolbar"
+                android:theme="@style/ProfileToolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
                 android:layout_marginStart="8dp"
@@ -203,8 +203,6 @@
                 android:background="@drawable/bg_tab_panel"
                 app:tabMode="scrollable"
                 app:tabGravity="fill"
-                app:tabPaddingStart="2dp"
-                app:tabPaddingEnd="2dp"
                 app:tabInlineLabel="true"
                 app:tabIndicator="@drawable/tab_indicator"
                 app:tabIndicatorGravity="bottom"
