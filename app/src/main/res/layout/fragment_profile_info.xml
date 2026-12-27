@@ -82,6 +82,12 @@
                     android:textColor="?android:colorAccent"
                     android:lines="1"/>
 
+                <LinearLayout
+                    android:id="@+id/socials"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"/>
+                
                 <TextView
                     android:id="@+id/joined"
                     android:layout_width="match_parent"
