@@ -94,10 +94,10 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         initialText = text == null ? "" : text;
         codeEdit.setText(initialText);
         codeEdit.setTextSize(PrefUtils.getCodeFontSize());
-        codeEdit.setWordwrap(PrefUtils.isCodeWrap());
+        codeEdit.setWordwrap(false);
         codeEdit.setLineNumberEnabled(PrefUtils.isCodeLineNumbers());
         codeEdit.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
-        CodeHighlighter.apply(codeEdit, null, AppUtils.isNightMode());
+        CodeHighlighter.apply(codeEdit, draftPath, AppUtils.isNightMode());
         applyEditorTheme();
         codeEdit.registerHighlightTextProvider(container -> {
             if (!PrefUtils.isCodeColorPreview()) return;
