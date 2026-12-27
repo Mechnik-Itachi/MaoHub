@@ -102,6 +102,12 @@ public interface UserService {
             @Path("user") String user,
             @Query("page") int page
     );
+    
+    @NonNull @GET("users/{user}/social_accounts")
+    Observable<Response<ArrayList<com.google.gson.JsonObject>>> getSocialAccounts(
+            @Header("forceNetWork") boolean forceNetWork,
+            @Path("user") String user
+    );
 
     @NonNull @GET("orgs/{org}/members")
     Observable<Response<ArrayList<User>>> getOrgMembers(
