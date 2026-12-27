@@ -89,7 +89,6 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
-        com.maohub.util.CrashReport.watch(this);
         setToolbarBackEnable();
         setToolbarTitle("");
         initialText = text == null ? "" : text;
