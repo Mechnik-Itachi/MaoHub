@@ -15,8 +15,7 @@
         android:id="@+id/app_bar"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:fitsSystemWindows="true"
-        android:theme="?appbar_theme">
+        android:fitsSystemWindows="true">
 
         <com.google.android.material.appbar.CollapsingToolbarLayout
             android:id="@+id/toolbar_layout"
@@ -69,7 +68,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:textSize="@dimen/text_small"
-                    android:textColor="?title_color"
+                    android:textColor="?android:textcolorprimary"
                     android:layout_toEndOf="@+id/user_avatar"
                     android:layout_marginStart="@dimen/spacing_normal"
                     android:layout_marginTop="@dimen/spacing_x_large"/>
@@ -80,7 +79,7 @@
                     android:layout_height="wrap_content"
                     android:gravity="center_vertical"
                     android:textSize="@dimen/text_small"
-                    android:textColor="?title_color"
+                    android:textColor="?android:textcolorprimary"
                     android:layout_below="@+id/location"
                     android:layout_toEndOf="@+id/user_avatar"
                     android:layout_marginStart="@dimen/spacing_normal"
@@ -92,6 +91,7 @@
                 android:id="@+id/toolbar"
                 android:layout_width="match_parent"
                 android:layout_height="?attr/actionBarSize"
+                android:theme="@style/AdaptiveToolbar"
                 app:layout_collapseMode="pin"
                 app:popupTheme="?popup_theme"/>
 
@@ -106,10 +106,8 @@
             android:paddingEnd="@dimen/spacing_normal"
             android:clipToPadding="false"
             app:tabMode="scrollable"
-            app:tabPaddingStart="@dimen/spacing_normal"
-            app:tabPaddingEnd="@dimen/spacing_normal"
             app:tabTextAppearance="@style/TextAppearance.Design.Tab"
-            app:tabSelectedTextColor="?title_color"/>
+            app:tabSelectedTextColor="?android:textcolorprimary"/>
 
     </com.google.android.material.appbar.AppBarLayout>
 
