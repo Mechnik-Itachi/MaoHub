@@ -91,7 +91,7 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
 
     @Override
     public void showProfileInfo(User user) {
-
+        ((View) location.getParent().getParent()).setVisibility(View.VISIBLE);
         ViewUtils.setTextView(location, user.getLocation());
         joined.setText(getString(R.string.joined_at).concat(" ")
                 .concat(StringUtils.getDateStr(user.getCreatedAt())));
