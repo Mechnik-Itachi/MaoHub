@@ -313,6 +313,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     
     @Override
     public void showEditor(@NonNull String text) {
+        com.maohub.util.CrashReport.watch(getActivity());
         getActivity().startActivityForResult(
                 CodeEditorActivity.createIntent(getActivity(), R.string.edit, text,
                         mPresenter.buildDraft(text)),
