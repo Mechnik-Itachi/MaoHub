@@ -6,10 +6,6 @@
       xmlns:tools="http://schemas.android.com/tools"
       tools:context="com.maohub.ui.activity.ProfileActivity">
     <item
-        android:id="@+id/action_follow"
-        android:title="@string/follow"
-        app:showAsAction="ifRoom"/>
-    <item
         android:id="@+id/action_share"
         android:title="@string/share"
         app:showAsAction="never"/>
@@ -24,5 +20,9 @@
     <item
         android:id="@+id/action_bookmark"
         android:title="@string/bookmark"
+        app:showAsAction="never"/>
+    <item
+        android:id="@+id/action_follow"
+        android:title="@string/follow"
         app:showAsAction="never"/>
 </menu>
