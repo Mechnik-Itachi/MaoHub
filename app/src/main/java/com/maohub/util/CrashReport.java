@@ -39,6 +39,9 @@ public final class CrashReport {
                     traced = true;
                 }
             }
+            File watch = new File(a.getFilesDir(), "watch.txt");
+            if (watch.exists()) sb.append(new String(
+                    java.nio.file.Files.readAllBytes(watch.toPath()), "UTF-8"));
         } catch (Exception e) {
             sb.append(e);
         }
@@ -76,5 +79,37 @@ public final class CrashReport {
                 if (on) sb.append(line).append('\n');
             }
         }
+    }
+    
+    public static void watch(Context c) {
+        File file = new File(c.getFilesDir(), "watch.txt");
+        Thread main = android.os.Looper.getMainLooper().getThread();
+        new Thread(() -> {
+            StringBuilder mem = new StringBuilder();
+            Runtime rt = Runtime.getRuntime();
+            for (int i = 0; i < 120; i++) {
+                mem.append(i).append(": java=")
+                        .append((rt.totalMemory() - rt.freeMemory()) >> 20)
+                        .append('/').append(rt.maxMemory() >> 20)
+                        .append(" native=")
+                        .append(android.os.Debug.getNativeHeapAllocatedSize() >> 20).append('\n');
+                StringBuilder sb = new StringBuilder(mem);
+                for (java.util.Map.Entry<Thread, StackTraceElement[]> e
+                        : Thread.getAllStackTraces().entrySet()) {
+                    Thread t = e.getKey();
+                    StackTraceElement[] s = e.getValue();
+                    if (t != main && (t.getState() != Thread.State.RUNNABLE || s.length == 0
+                            || t == Thread.currentThread())) continue;
+                    sb.append("--- ").append(t.getName()).append('\n');
+                    for (int k = 0; k < Math.min(s.length, 25); k++)
+                        sb.append(s[k]).append('\n');
+                }
+                try (PrintWriter w = new PrintWriter(file)) {
+                    w.print(sb);
+                    w.close();
+                    Thread.sleep(500);
+                } catch (Exception ignored) {}
+            }
+        }).start();
     }
 }
