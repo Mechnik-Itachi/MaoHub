@@ -116,8 +116,10 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
             getMenuInflater().inflate(R.menu.menu_profile, menu);
             MenuItem followItem = menu.findItem(R.id.action_follow);
             MenuItem bookmark = menu.findItem(R.id.action_bookmark);
-            followItem.setVisible(mPresenter.isUser() && !mPresenter.isMe());
+            followItem.setVisible(!mPresenter.isMe());
             followItem.setTitle(mPresenter.isFollowing() ? R.string.unfollow : R.string.follow);
+            followItem.setShowAsAction(mPresenter.isFollowing()
+                    ? MenuItem.SHOW_AS_ACTION_NEVER : MenuItem.SHOW_AS_ACTION_IF_ROOM);
             bookmark.setTitle(mPresenter.isBookmarked() ?
                     getString(R.string.remove_bookmark) : getString(R.string.bookmark));
         }
@@ -234,6 +236,7 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
     }
 
     private void showCounters(User user) {
+        findViewById(R.id.counters_lay).setVisibility(View.VISIBLE);
         membersCount.setText(R.string.view);
         reposCount.setText(String.valueOf(user.getPublicRepos()));
         gistsCount.setText(String.valueOf(user.getPublicGists()));
