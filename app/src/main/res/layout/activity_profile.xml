@@ -109,26 +109,73 @@
                 android:layout_marginEnd="8dp"
                 android:layout_marginBottom="68dp"
                 android:background="@drawable/bg_tab_panel">
-                <LinearLayout android:id="@+id/members_lay" style="@style/RepoCounter" android:contentDescription="@string/members">
-                    <ImageView style="@style/RepoCounterIcon" android:src="@drawable/ic_group" app:tint="?android:colorAccent" />
-                    <TextView android:id="@+id/members_count" style="@style/RepoCounterText" />
+                
+                <LinearLayout
+                    android:id="@+id/members_lay"
+                    style="@style/RepoCounter"
+                    android:visibility="gone"
+                    android:contentDescription="@string/members">
+                    <ImageView
+                        style="@style/RepoCounterIcon"
+                        android:src="@drawable/ic_group"
+                        app:tint="?android:colorAccent" />
+                    <TextView
+                        android:id="@+id/members_count"
+                        style="@style/RepoCounterText" />
                 </LinearLayout>
-                <LinearLayout android:id="@+id/repos_lay" style="@style/RepoCounter" android:contentDescription="@string/repositories">
-                    <ImageView style="@style/RepoCounterIcon" android:src="@drawable/ic_book" app:tint="?android:colorAccent" />
-                    <TextView android:id="@+id/repos_count" style="@style/RepoCounterText" />
+                
+                <LinearLayout
+                    android:id="@+id/repos_lay"
+                    style="@style/RepoCounter"
+                    android:contentDescription="@string/repositories">
+                    <ImageView
+                        style="@style/RepoCounterIcon"
+                        android:src="@drawable/ic_book"
+                        app:tint="?android:colorAccent" />
+                    <TextView
+                        android:id="@+id/repos_count"
+                        style="@style/RepoCounterText" />
                 </LinearLayout>
-                <LinearLayout android:id="@+id/gists_lay" style="@style/RepoCounter" android:contentDescription="@string/gists">
-                    <ImageView style="@style/RepoCounterIcon" android:src="@drawable/ic_code" app:tint="?android:colorAccent" />
-                    <TextView android:id="@+id/gists_count" style="@style/RepoCounterText" />
+                
+                <LinearLayout
+                    android:id="@+id/gists_lay"
+                    style="@style/RepoCounter"
+                    android:contentDescription="@string/gists">
+                    <ImageView
+                        style="@style/RepoCounterIcon"
+                        android:src="@drawable/ic_code"
+                        app:tint="?android:colorAccent" />
+                    <TextView
+                        android:id="@+id/gists_count"
+                        style="@style/RepoCounterText" />
                 </LinearLayout>
-                <LinearLayout android:id="@+id/followers_lay" style="@style/RepoCounter" android:contentDescription="@string/followers">
-                    <ImageView style="@style/RepoCounterIcon" android:src="@drawable/ic_group" app:tint="?android:colorAccent" />
-                    <TextView android:id="@+id/followers_count" style="@style/RepoCounterText" />
+                
+                <LinearLayout
+                    android:id="@+id/followers_lay"
+                    style="@style/RepoCounter"
+                    android:contentDescription="@string/followers">
+                    <ImageView
+                        style="@style/RepoCounterIcon"
+                        android:src="@drawable/ic_group"
+                        app:tint="?android:colorAccent" />
+                    <TextView
+                        android:id="@+id/followers_count"
+                        style="@style/RepoCounterText" />
                 </LinearLayout>
-                <LinearLayout android:id="@+id/following_lay" style="@style/RepoCounter" android:contentDescription="@string/following">
-                    <ImageView style="@style/RepoCounterIcon" android:src="@drawable/ic_menu_person" app:tint="?android:colorAccent" />
-                    <TextView android:id="@+id/following_count" style="@style/RepoCounterText" />
+                
+                <LinearLayout
+                android:id="@+id/following_lay"
+                style="@style/RepoCounter"
+                android:contentDescription="@string/following">
+                    <ImageView
+                        style="@style/RepoCounterIcon"
+                        android:src="@drawable/ic_menu_person"
+                        app:tint="?android:colorAccent" />
+                    <TextView
+                        android:id="@+id/following_count"
+                        style="@style/RepoCounterText" />
                 </LinearLayout>
+            
             </LinearLayout>
 
             <androidx.appcompat.widget.Toolbar
