@@ -58,99 +58,6 @@ public class ActivityPresenter extends BasePagerPresenter<IActivityContract.View
         loadEvents(false, 1);
     }
 
-    private void loadContributions() {
-        final android.content.SharedPreferences cache = com.maohub.AppApplication.get()
-                .getSharedPreferences("calendar", android.content.Context.MODE_PRIVATE);
-        final com.google.gson.JsonObject body = new com.google.gson.JsonObject();
-        body.addProperty("query", "query($login:String!){user(login:$login){contributionsCollection{"
-                + "contributionCalendar{totalContributions weeks{contributionDays{"
-                + "date weekday contributionLevel}}}}}}");
-        com.google.gson.JsonObject variables = new com.google.gson.JsonObject();
-        variables.addProperty("login", user);
-        body.add("variables", variables);
-
-        HttpObserver<okhttp3.ResponseBody> observer = new HttpObserver<okhttp3.ResponseBody>() {
-            @Override
-            public void onError(Throwable error) {
-            }
-
-            @Override
-            public void onSuccess(HttpResponse<okhttp3.ResponseBody> response) {
-                try {
-                    String json = response.body().string();
-                    showCalendar(json);
-                    cache.edit().putString(user, json).apply();
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        };
-        String cached = cache.getString(user, null);
-        if (cached != null) showCalendar(cached);
-        generalRxHttpExecute(new IObservableCreator<okhttp3.ResponseBody>() {
-            @Override
-            public Observable<Response<okhttp3.ResponseBody>> createObservable(boolean forceNetWork) {
-                return getUserService().graphql(body);
-            }
-        }, observer);
-    }
-
-    private void showCalendar(String json) {
-        try {
-            mView.showContributions(new com.google.gson.JsonParser().parse(json)
-                    .getAsJsonObject().getAsJsonObject("data").getAsJsonObject("user")
-                    .getAsJsonObject("contributionsCollection")
-                    .getAsJsonObject("contributionCalendar"));
-        } catch (Exception e) {
-            e.printStackTrace();
-        }
-    }
-
-    @Override
-    public void loadMonth(final String yearMonth) {
-        java.util.Calendar c = java.util.Calendar.getInstance();
-        c.clear();
-        c.set(Integer.parseInt(yearMonth.substring(0, 4)),
-                Integer.parseInt(yearMonth.substring(5)) - 1, 1);
-        final com.google.gson.JsonObject body = new com.google.gson.JsonObject();
-        body.addProperty("query", "query($login:String!,$from:DateTime!,$to:DateTime!){user(login:$login){"
-                + "contributionsCollection(from:$from,to:$to){totalCommitContributions "
-                + "totalPullRequestContributions totalIssueContributions totalRepositoryContributions "
-                + "commitContributionsByRepository(maxRepositories:25){repository{nameWithOwner} "
-                + "contributions{totalCount}}}}}");
-        com.google.gson.JsonObject variables = new com.google.gson.JsonObject();
-        variables.addProperty("login", user);
-        variables.addProperty("from", yearMonth + "-01T00:00:00Z");
-        variables.addProperty("to", yearMonth + "-"
-                + c.getActualMaximum(java.util.Calendar.DAY_OF_MONTH) + "T23:59:59Z");
-        body.add("variables", variables);
-
-        HttpObserver<okhttp3.ResponseBody> observer = new HttpObserver<okhttp3.ResponseBody>() {
-            @Override
-            public void onError(Throwable error) {
-                mView.showErrorToast(getErrorTip(error));
-            }
-
-            @Override
-            public void onSuccess(HttpResponse<okhttp3.ResponseBody> response) {
-                try {
-                    mView.showMonth(yearMonth, new com.google.gson.JsonParser()
-                            .parse(response.body().string()).getAsJsonObject()
-                            .getAsJsonObject("data").getAsJsonObject("user")
-                            .getAsJsonObject("contributionsCollection"));
-                } catch (Exception e) {
-                    e.printStackTrace();
-                }
-            }
-        };
-        generalRxHttpExecute(new IObservableCreator<okhttp3.ResponseBody>() {
-            @Override
-            public Observable<Response<okhttp3.ResponseBody>> createObservable(boolean forceNetWork) {
-                return getUserService().graphql(body);
-            }
-        }, observer);
-    }
-
     @Override
     public void loadEvents(final boolean isReload, final int page) {
         mView.showLoading();
@@ -250,5 +157,52 @@ public class ActivityPresenter extends BasePagerPresenter<IActivityContract.View
         }
     }
 
-}
 
+    private void loadContributions() {
+        final android.content.SharedPreferences cache = com.maohub.AppApplication.get()
+                .getSharedPreferences("calendar", android.content.Context.MODE_PRIVATE);
+        final com.google.gson.JsonObject body = new com.google.gson.JsonObject();
+        body.addProperty("query", "query($login:String!){user(login:$login){contributionsCollection{"
+                + "contributionCalendar{totalContributions weeks{contributionDays{"
+                + "date weekday contributionLevel}}}}}}");
+        com.google.gson.JsonObject variables = new com.google.gson.JsonObject();
+        variables.addProperty("login", user);
+        body.add("variables", variables);
+
+        HttpObserver<okhttp3.ResponseBody> observer = new HttpObserver<okhttp3.ResponseBody>() {
+            @Override
+            public void onError(Throwable error) {
+            }
+
+            @Override
+            public void onSuccess(HttpResponse<okhttp3.ResponseBody> response) {
+                try {
+                    String json = response.body().string();
+                    showCalendar(json);
+                    cache.edit().putString(user, json).apply();
+                } catch (Exception e) {
+                    e.printStackTrace();
+                }
+            }
+        };
+        String cached = cache.getString(user, null);
+        if (cached != null) showCalendar(cached);
+        generalRxHttpExecute(new IObservableCreator<okhttp3.ResponseBody>() {
+            @Override
+            public Observable<Response<okhttp3.ResponseBody>> createObservable(boolean forceNetWork) {
+                return getUserService().graphql(body);
+            }
+        }, observer);
+    }
+
+    private void showCalendar(String json) {
+        try {
+            mView.showContributions(new com.google.gson.JsonParser().parse(json)
+                    .getAsJsonObject().getAsJsonObject("data").getAsJsonObject("user")
+                    .getAsJsonObject("contributionsCollection")
+                    .getAsJsonObject("contributionCalendar"));
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+    }
+}
