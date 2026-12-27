@@ -138,6 +138,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+        com.maohub.util.CrashReport.show(this);
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(
         new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
             @Override
