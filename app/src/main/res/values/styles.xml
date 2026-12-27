@@ -92,4 +92,9 @@
         <item name="android:textSize">13sp</item>
     </style>
 
+    <style name="AdaptiveToolbar" parent="ThemeOverlay.AppCompat">
+        <item name="actionMenuTextColor">?android:textColorPrimary</item>
+        <item name="colorControlNormal">?android:textColorPrimary</item>
+    </style>
+
 </resources>
