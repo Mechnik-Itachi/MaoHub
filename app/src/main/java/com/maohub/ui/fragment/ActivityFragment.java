@@ -148,7 +148,7 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         ContextMenuRecyclerView.RecyclerViewContextMenuInfo info =
                 (ContextMenuRecyclerView.RecyclerViewContextMenuInfo) menuInfo;
         Event event = adapter.getData().get(info.getPosition()
-        - (getArguments().get("type") == ActivityType.User ? header.getItemCount() : 0));
+                - (getArguments().get("type") == ActivityType.User ? header.getItemCount() : 0));
         ArrayList<ActivityRedirectionModel> redirectionModels = mPresenter.getRedirectionList(event);
         for (ActivityRedirectionModel model : redirectionModels) {
             addRedirectionMenuItem(menu, model);
@@ -243,6 +243,7 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         if (mPresenter != null) mPresenter.prepareLoadData();
     }
 
+
     private final CalendarAdapter header = new CalendarAdapter();
 
     @Override
@@ -252,55 +253,6 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         header.calendar = calendar;
         header.notifyDataSetChanged();
         if (atTop) recyclerView.scrollToPosition(0);
-    }
-
-    @Override
-    public void showMonth(String yearMonth, com.google.gson.JsonObject data) {
-        if (getContext() == null) return;
-        com.google.android.material.bottomsheet.BottomSheetDialog dialog =
-                new com.google.android.material.bottomsheet.BottomSheetDialog(getContext());
-        android.widget.LinearLayout box = new android.widget.LinearLayout(getContext());
-        box.setOrientation(android.widget.LinearLayout.VERTICAL);
-        int pad = Math.round(16 * getResources().getDisplayMetrics().density);
-        box.setPadding(pad, pad, pad, pad);
-
-        android.widget.TextView title = new android.widget.TextView(getContext());
-        try {
-            title.setText(new java.text.SimpleDateFormat("LLLL yyyy").format(
-                    new java.text.SimpleDateFormat("yyyy-MM").parse(yearMonth)));
-        } catch (java.text.ParseException e) {
-            title.setText(yearMonth);
-        }
-        title.setTextSize(18);
-        box.addView(title);
-
-        android.widget.TextView totals = new android.widget.TextView(getContext());
-        totals.setText(getString(R.string.month_totals,
-                data.get("totalCommitContributions").getAsInt(),
-                data.get("totalPullRequestContributions").getAsInt(),
-                data.get("totalIssueContributions").getAsInt(),
-                data.get("totalRepositoryContributions").getAsInt()));
-        totals.setPadding(0, pad / 2, 0, pad / 2);
-        box.addView(totals);
-
-        for (com.google.gson.JsonElement element : data.getAsJsonArray("commitContributionsByRepository")) {
-            com.google.gson.JsonObject item = element.getAsJsonObject();
-            String full = item.getAsJsonObject("repository").get("nameWithOwner").getAsString();
-            android.widget.TextView row = new android.widget.TextView(getContext());
-            row.setText(full + "  ·  " + item.getAsJsonObject("contributions").get("totalCount").getAsInt());
-            row.setTextColor(0xFF00C853);
-            row.setPadding(0, pad / 2, 0, pad / 2);
-            row.setOnClickListener(v -> {
-                dialog.dismiss();
-                RepositoryActivity.show(getContext(), full.split("/")[0], full.split("/")[1]);
-            });
-            box.addView(row);
-        }
-
-        android.widget.ScrollView scroll = new android.widget.ScrollView(getContext());
-        scroll.addView(box);
-        dialog.setContentView(scroll);
-        dialog.show();
     }
 
     private class CalendarAdapter extends androidx.recyclerview.widget.RecyclerView.Adapter<
@@ -313,10 +265,10 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
             return calendar == null ? 0 : 1;
         }
 
-        @NonNull
+        @androidx.annotation.NonNull
         @Override
         public androidx.recyclerview.widget.RecyclerView.ViewHolder onCreateViewHolder(
-                @NonNull android.view.ViewGroup parent, int viewType) {
+                @androidx.annotation.NonNull android.view.ViewGroup parent, int viewType) {
             android.widget.LinearLayout box = new android.widget.LinearLayout(parent.getContext());
             box.setOrientation(android.widget.LinearLayout.VERTICAL);
             int pad = Math.round(16 * getResources().getDisplayMetrics().density);
@@ -326,24 +278,22 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         }
 
         @Override
-        public void onBindViewHolder(@NonNull androidx.recyclerview.widget.RecyclerView.ViewHolder holder,
-                                     int position) {
+        public void onBindViewHolder(@androidx.annotation.NonNull
+                androidx.recyclerview.widget.RecyclerView.ViewHolder holder, int position) {
             android.widget.LinearLayout box = (android.widget.LinearLayout) holder.itemView;
             box.removeAllViews();
             android.widget.TextView title = new android.widget.TextView(box.getContext());
-            title.setText(getString(R.string.contributions_year,
+            title.setText(getString(com.maohub.R.string.contributions_year,
                     calendar.get("totalContributions").getAsInt()));
             title.setPadding(0, 0, 0, box.getPaddingBottom() / 2);
             android.widget.HorizontalScrollView scroll =
                     new android.widget.HorizontalScrollView(box.getContext());
             scroll.setHorizontalScrollBarEnabled(false);
-            com.maohub.ui.widget.ContributionsView graph = new com.maohub.ui.widget.ContributionsView(
-                    box.getContext(), calendar.getAsJsonArray("weeks"));
-            graph.setOnMonthClick(month -> mPresenter.loadMonth(month));
-            scroll.addView(graph);
+            scroll.addView(new com.maohub.ui.widget.ContributionsView(box.getContext(),
+                    calendar.getAsJsonArray("weeks")));
             box.addView(title);
             box.addView(scroll);
-            scroll.post(() -> scroll.fullScroll(View.FOCUS_RIGHT));
+            scroll.post(() -> scroll.fullScroll(android.view.View.FOCUS_RIGHT));
         }
     }
 }
