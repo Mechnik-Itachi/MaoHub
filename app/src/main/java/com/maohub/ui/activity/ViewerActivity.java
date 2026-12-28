@@ -189,7 +189,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode != RESULT_OK || requestCode != EDIT_FILE_REQUEST_CODE) return;
-        getFragment().onFileEdited(data.getStringExtra("text"));
+        getFragment().onFileEdited(com.maohub.ui.activity.CodeEditorActivity.pendingText);
     }
     
     public String getViewerTitle() {
