@@ -193,7 +193,7 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         super.onActivityResult(requestCode, resultCode, data);
         if (resultCode != Activity.RESULT_OK || data == null) return;
         if (requestCode == NEW_FILE_REQUEST_CODE) {
-            final String text = data.getStringExtra("text");
+            final String text = com.maohub.ui.activity.CodeEditorActivity.pendingText;
             final String path = newFilePath;
             new CommitDialog(getActivity(), R.string.new_file, path, "Create " + path,
                     R.string.commit_ok, m -> mPresenter.createFile(path, text, m)).show();
