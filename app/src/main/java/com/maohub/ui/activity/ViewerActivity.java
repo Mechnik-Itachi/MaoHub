@@ -28,6 +28,8 @@ import com.maohub.util.StringUtils;
 
 public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Presenter, ViewerFragment> {
 
+    public static CommitFile pendingCommitFile;
+
     public enum ViewerType{
         RepoFile, MarkDown, DiffFile, Image, HtmlSource
     }
@@ -90,16 +92,16 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
     }
 
     public static void showForDiff(@NonNull Context context, @NonNull CommitFile commitFile){
+        pendingCommitFile = commitFile;
         Intent intent = new Intent(context, ViewerActivity.class);
-        intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.DiffFile)
-                .put("commitFile", commitFile).build());
+        intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.DiffFile).build());
         context.startActivity(intent);
     }
 
     @AutoAccess ViewerType viewerType;
 
     @AutoAccess FileModel fileModel;
-    @AutoAccess CommitFile commitFile;
+    CommitFile commitFile;
     @AutoAccess String repoName;
 
     @AutoAccess String title;
@@ -116,6 +118,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        if (ViewerType.DiffFile.equals(viewerType)) commitFile = pendingCommitFile;
         super.initView(savedInstanceState);
         setToolbarTitle("");
     }
