@@ -537,7 +537,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
 
     @Override
     protected void onDestroy() {
-        codeEdit.release();
+        if (codeEdit != null) codeEdit.release();
         super.onDestroy();
     }
 
