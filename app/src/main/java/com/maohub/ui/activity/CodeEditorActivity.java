@@ -35,11 +35,13 @@ import java.util.Date;
 public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         implements IBaseContract.View {
 
+    public static String pendingText;
+
     public static Intent createIntent(@NonNull Context context, @StringRes int title,
                                       @Nullable String text, @Nullable EditDraft draftInfo) {
         Intent intent = new Intent(context, CodeEditorActivity.class);
         intent.putExtra("title", title);
-        intent.putExtra("text", text);
+        pendingText = text;
         if (draftInfo != null) {
             intent.putExtra("draftKey", draftInfo.getKey());
             intent.putExtra("draftOwner", draftInfo.getOwner());
@@ -56,7 +58,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
     android.view.View symbolContainer;
     android.view.View symbolDivider;
 
-    @AutoAccess String text;
+    String text;
     @AutoAccess @StringRes int title;
     @AutoAccess String draftKey;
     @AutoAccess String draftOwner;
@@ -91,6 +93,8 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         super.initView(savedInstanceState);
         setToolbarBackEnable();
         setToolbarTitle("");
+        text = pendingText;
+        if (text == null) { finish(); return; }
         initialText = text == null ? "" : text;
         codeEdit.setText(initialText);
         codeEdit.setTextSize(PrefUtils.getCodeFontSize());
@@ -474,7 +478,7 @@ public class CodeEditorActivity extends BaseActivity<IBaseContract.Presenter>
         }
         if (item.getItemId() == R.id.action_commit) {
             Intent data = new Intent();
-            data.putExtra("text", codeEdit.getText().toString());
+            pendingText = codeEdit.getText().toString();
             setResult(RESULT_OK, data);
             finish();
             return true;
