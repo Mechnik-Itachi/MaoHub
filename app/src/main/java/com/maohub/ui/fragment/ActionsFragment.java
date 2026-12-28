@@ -403,7 +403,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != NEW_WORKFLOW_REQUEST_CODE
                 || resultCode != Activity.RESULT_OK || data == null) return;
-        final String text = data.getStringExtra("text");
+        final String text = com.maohub.ui.activity.CodeEditorActivity.pendingText;
         final String path = newWorkflowPath;
         new CommitDialog(getActivity(), R.string.workflow_new, path, "Create " + path,
                 R.string.commit_ok,
