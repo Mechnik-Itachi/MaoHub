@@ -59,7 +59,7 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
     @AutoAccess String source;
     @AutoAccess String imageUrl;
 
-    @AutoAccess CommitFile commitFile;
+    CommitFile commitFile;
 
     @Inject
     public ViewerPresenter(DaoSession daoSession) {
@@ -73,6 +73,7 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
             load(false);
             loadWritePermission();
         } else if(ViewerActivity.ViewerType.DiffFile.equals(viewerType)) {
+            commitFile = ViewerActivity.pendingCommitFile;
             mView.loadDiffFile(commitFile.getPatch());
         } else if(ViewerActivity.ViewerType.Image.equals(viewerType)) {
             mView.loadImageUrl(imageUrl);
