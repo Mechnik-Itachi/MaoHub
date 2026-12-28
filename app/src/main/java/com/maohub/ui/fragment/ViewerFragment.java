@@ -100,8 +100,8 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     @NonNull
     public static ViewerFragment createForDiff(@NonNull CommitFile commitFile) {
         ViewerFragment fragment = new ViewerFragment();
-        fragment.setArguments(BundleHelper.builder().put("viewerType", ViewerActivity.ViewerType.DiffFile)
-                .put("commitFile", commitFile).build());
+        fragment.setArguments(BundleHelper.builder()
+                .put("viewerType", ViewerActivity.ViewerType.DiffFile).build());
         return fragment;
     }
 
