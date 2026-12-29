@@ -525,7 +525,8 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
         int start = startNavId();
         int count = getSupportFragmentManager().getBackStackEntryCount();
-        if (count > 1 || (count > 0 && screenNested)) {
+        if (count > 1 || (count > 0 && (screenNested || "repository".equals(
+                getSupportFragmentManager().getBackStackEntryAt(count - 1).getName())))) {
             super.onBackPressed();
             return;
         }
@@ -635,8 +636,8 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             ((com.maohub.ui.fragment.HomeFragment) main).refresh();
         }
         int n = getSupportFragmentManager().getBackStackEntryCount();
-        setBehindStatusBar(n > 0 && "profile".equals(
-                getSupportFragmentManager().getBackStackEntryAt(n - 1).getName()));
+        String top = n > 0 ? getSupportFragmentManager().getBackStackEntryAt(n - 1).getName() : null;
+        setBehindStatusBar("profile".equals(top) || "repository".equals(top));
     }
     
     public void openSettings() {
