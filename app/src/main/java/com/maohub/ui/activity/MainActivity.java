@@ -525,7 +525,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
         int start = startNavId();
         int count = getSupportFragmentManager().getBackStackEntryCount();
-        if (count > 0 && screenNested) {
+        if (count > 1 || (count > 0 && screenNested)) {
             super.onBackPressed();
             return;
         }
@@ -591,6 +591,17 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                 .add(R.id.screen_container, screen)
                 .addToBackStack(id)
                 .commit();
+    }
+    
+    public void pushScreen(androidx.fragment.app.Fragment screen, String id) {
+        androidx.fragment.app.Fragment top = getSupportFragmentManager()
+                .findFragmentById(R.id.screen_container);
+        androidx.fragment.app.FragmentTransaction tx = getSupportFragmentManager()
+                .beginTransaction()
+                .add(R.id.screen_container, screen);
+        if (top != null) tx.hide(top);
+        findViewById(R.id.screen_container).setVisibility(View.VISIBLE);
+        tx.addToBackStack(id).commit();
     }
     
     private boolean nextNested, screenNested;
