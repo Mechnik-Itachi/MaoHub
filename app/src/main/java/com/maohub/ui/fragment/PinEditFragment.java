@@ -142,13 +142,14 @@ public class PinEditFragment extends BaseFragment<IBaseContract.Presenter> {
             pins = com.maohub.util.PinnedRepos.getAll();
             list.getAdapter().notifyDataSetChanged();
         }
-        android.widget.LinearLayout bar = getView().findViewById(R.id.bottom_bar);
-        List<String> ids = com.maohub.util.HomeTiles.getBar();
-        com.maohub.util.BottomBar.fill(bar, ids, com.maohub.util.HomeTiles.isAvatar(), -1);
-        for (int i = 0; i < ids.size(); i++) {
-            String id = ids.get(i);
-            bar.getChildAt(i).setOnClickListener(v -> startActivity(new android.content.Intent(
-                    getActivity(), com.maohub.ui.activity.MainActivity.class).putExtra("tab", id)));
-        }
+    }
+    
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        if (item.getItemId() != R.id.action_edit) return false;
+        if (editing) save();
+        setEditing(!editing);
+        item.setIcon(editing ? R.drawable.ic_done_title : R.drawable.ic_edit);
+        return true;
     }
 }
