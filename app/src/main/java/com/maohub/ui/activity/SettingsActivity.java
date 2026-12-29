@@ -127,4 +127,24 @@ public class SettingsActivity extends SingleFragmentActivity<SettingsPresenter, 
         android.view.View root = getWindow().getDecorView();
         rootLayout = root.findViewById(R.id.root_layout);
     }
+    
+    @Override
+    public void onAccounts() {
+        java.util.List<com.maohub.dao.AuthUser> users = mPresenter.getOtherAccounts();
+        String[] names = new String[users.size() + 1];
+        for (int i = 0; i < users.size(); i++) names[i] = users.get(i).getLoginId();
+        names[users.size()] = getString(R.string.add_account);
+        new androidx.appcompat.app.AlertDialog.Builder(this)
+                .setTitle(R.string.accounts)
+                .setItems(names, (d, which) -> {
+                    if (which == users.size()) {
+                        showLoginPage();
+                        return;
+                    }
+                    mPresenter.toggleAccount(names[which]);
+                    finishAffinity();
+                    startActivity(new Intent(this, SplashActivity.class));
+                })
+                .show();
+    }
 }
