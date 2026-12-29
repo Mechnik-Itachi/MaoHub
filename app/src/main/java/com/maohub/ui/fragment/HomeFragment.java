@@ -131,6 +131,9 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
             case "search": com.maohub.ui.activity.SearchActivity.show(getActivity()); break;
             case "history": TraceActivity.show(getActivity()); break;
             case "pinned": PinEditActivity.show(getActivity()); break;
+            case "public_news":
+            case "collections":
+            case "topics": ((com.maohub.ui.activity.MainActivity) getActivity()).openTab(id); break;
         }
     }
     
