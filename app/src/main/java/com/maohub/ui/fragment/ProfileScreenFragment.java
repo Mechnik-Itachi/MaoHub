@@ -131,6 +131,15 @@ public class ProfileScreenFragment extends BaseFragment<ProfilePresenter>
             bar.getBackground().mutate().setAlpha(140 + Math.round(115 * collapsed));
             toolbar.setTitle(collapsed > 0.9f ? mPresenter.getLoginId() : "");
         });
+        androidx.core.view.WindowInsetsCompat insets = androidx.core.view.ViewCompat
+                .getRootWindowInsets(requireActivity().getWindow().getDecorView());
+        if (insets != null) {
+            int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
+            ((android.view.ViewGroup.MarginLayoutParams) toolbar.getLayoutParams()).topMargin = top;
+            ((android.view.ViewGroup.MarginLayoutParams) root.findViewById(R.id.header_text)
+                    .getLayoutParams()).topMargin =
+                    top + Math.round(86 * getResources().getDisplayMetrics().density);
+        }
     }
 
     private int windowColor() {
