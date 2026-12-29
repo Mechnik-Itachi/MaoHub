@@ -118,6 +118,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
     }
 
     private void openTile(String id) {
+        ((com.maohub.ui.activity.MainActivity) getActivity()).markNested();
         String login = AppData.INSTANCE.getLoggedUser().getLogin();
         switch (id) {
             case "issues": IssuesActivity.showForUser(getActivity()); break;
