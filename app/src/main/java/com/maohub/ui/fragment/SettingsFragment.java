@@ -49,8 +49,8 @@ public class SettingsFragment extends PreferenceFragmentCompat
 
     public interface SettingsCallBack {
         void onLogout();
-
         void onRecreate();
+        void onAccounts();
     }
 
     private SettingsCallBack callBack;
@@ -84,6 +84,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
         updateDownloaderSummary();
         ((ColorChooserPreference) findPreference(PrefUtils.ACCENT_COLOR))
                 .setColorChooserCallback(this);
+        addItem(R.string.accounts, () -> callBack.onAccounts());
+        addItem(R.string.logout, this::logout);
+        addItem(R.string.about, () -> com.maohub.ui.activity.AboutActivity.show(requireContext()));
     }
 
     @Override
@@ -266,5 +269,15 @@ public class SettingsFragment extends PreferenceFragmentCompat
         }
         findPreference(PrefUtils.DOWNLOADER).setSummary(summary);
     }
-                
+    
+    private void addItem(int title, Runnable action) {
+        Preference p = new Preference(requireContext());
+        p.setTitle(title);
+        p.setPersistent(false);
+        p.setOnPreferenceClickListener(x -> {
+            action.run();
+            return true;
+        });
+        getPreferenceScreen().addPreference(p);
+    }
 }
