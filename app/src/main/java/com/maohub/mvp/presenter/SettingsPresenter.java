@@ -31,4 +31,20 @@ public class SettingsPresenter extends BasePresenter<ISettingsContract.View>
         mView.showLoginPage();
     }
 
+    public java.util.List<com.maohub.dao.AuthUser> getOtherAccounts() {
+        java.util.List<com.maohub.dao.AuthUser> users = daoSession.getAuthUserDao().loadAll();
+        for (int i = users.size() - 1; i >= 0; i--) {
+            if (users.get(i).getLoginId().equals(AppData.INSTANCE.getLoggedUser().getLogin())) {
+                users.remove(i);
+            }
+        }
+        return users;
+    }
+    
+    public void toggleAccount(String loginId) {
+        daoSession.getAuthUserDao().unselectByLoginId(AppData.INSTANCE.getLoggedUser().getLogin());
+        daoSession.getAuthUserDao().selectByLoginId(loginId);
+        AppData.INSTANCE.setAuthUser(null);
+        AppData.INSTANCE.setLoggedUser(null);
+    }
 }
