@@ -15,6 +15,12 @@ public class PinEditActivity extends
         SingleFragmentActivity<IBaseContract.Presenter, PinEditFragment> {
 
     public static void show(Activity activity) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).openScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(R.string.home_pinned_edit_title, new PinEditFragment())
+                    .withMenu(R.menu.menu_pin_edit), "pinned");
+            return;
+        }
         activity.startActivity(new Intent(activity, PinEditActivity.class));
     }
 
