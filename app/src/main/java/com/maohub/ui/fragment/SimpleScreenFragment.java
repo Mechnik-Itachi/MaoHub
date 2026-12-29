@@ -43,5 +43,19 @@ public class SimpleScreenFragment extends Fragment {
                     .add(R.id.container, content)
                     .commit();
         }
+        
+        int menu = requireArguments().getInt("menu");
+        if (menu != 0) {
+            toolbar.inflateMenu(menu);
+            toolbar.setOnMenuItemClickListener(item -> {
+                Fragment child = getChildFragmentManager().findFragmentById(R.id.container);
+                return child != null && child.onOptionsItemSelected(item);
+            });
+        }
+    }
+
+    public SimpleScreenFragment withMenu(int menu) {
+        requireArguments().putInt("menu", menu);
+        return this;
     }
 }
