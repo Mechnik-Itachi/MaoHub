@@ -519,7 +519,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                 && (drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.START)
                 || drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.END));
         if (!drawerOpen && getSupportFragmentManager().getBackStackEntryCount() == 0
-                && (selectedPage == R.id.nav_owned || selectedPage == R.id.nav_starred)) {
+                && (selectedPage == R.id.nav_owned || selectedPage == R.id.nav_starred || selectedPage == R.id.nav_public_news || selectedPage == R.id.nav_collections || selectedPage == R.id.nav_topics)) {
             openTab("home");
             return;
         }
@@ -545,6 +545,9 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             case "bookmarks": return R.id.nav_bookmarks;
             case "repos": return R.id.nav_owned;
             case "starred": return R.id.nav_starred;
+            case "public_news": return R.id.nav_public_news;
+            case "collections": return R.id.nav_collections;
+            case "topics": return R.id.nav_topics;
             default: return R.id.nav_drafts;
         }
     }
@@ -589,5 +592,9 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         int n = getSupportFragmentManager().getBackStackEntryCount();
         setBehindStatusBar(n > 0 && "profile".equals(
                 getSupportFragmentManager().getBackStackEntryAt(n - 1).getName()));
+    }
+    
+    public void openSettings() {
+        SettingsActivity.show(this, SETTINGS_REQUEST_CODE);
     }
 }
