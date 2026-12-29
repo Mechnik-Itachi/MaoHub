@@ -214,6 +214,10 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         mail.setText(StringUtils.isBlank(loginUser.getBio()) ? joinTime : loginUser.getBio());
 
         tabLayout.setVisibility(View.GONE);
+    
+        getSupportFragmentManager().addOnBackStackChangedListener(this::syncScreens);
+        findViewById(R.id.bottom_bar).setElevation(8 * getResources().getDisplayMetrics().density);
+        syncScreens();
     }
 
     @Override
@@ -257,6 +261,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             return;
         }
         int id = item.getItemId();
+        closeScreens();
         updateFragmentByNavId(id);
     }
 
@@ -499,6 +504,8 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         for (int i = 0; i < ids.size(); i++) {
             if (navId(ids.get(i)) == selectedPage) active = i;
         }
+        int count = getSupportFragmentManager().getBackStackEntryCount();
+        if (count > 0) active = ids.indexOf(getSupportFragmentManager().getBackStackEntryAt(count - 1).getName());
         com.maohub.util.BottomBar.fill(bar, ids, com.maohub.util.HomeTiles.isAvatar(), active);
         for (int i = 0; i < ids.size(); i++) {
             String id = ids.get(i);
@@ -507,6 +514,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     }
     
     public void openTab(String id) {
+        closeScreens();
         int navId = navId(id);
         updateFragmentByNavId(navId);
         if (FRAGMENT_NAV_ID_LIST.contains(navId)) navViewStart.setCheckedItem(navId);
@@ -539,5 +547,26 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         super.onNewIntent(intent);
         String tab = intent.getStringExtra("tab");
         if (tab != null) openTab(tab);
+    }
+    
+    public void openScreen(androidx.fragment.app.Fragment screen, String id) {
+        closeScreens();
+        findViewById(R.id.screen_container).setVisibility(View.VISIBLE);
+        getSupportFragmentManager().beginTransaction()
+                .add(R.id.screen_container, screen)
+                .addToBackStack(id)
+                .commit();
+    }
+    
+    private void closeScreens() {
+        if (getSupportFragmentManager().isStateSaved()) return;
+        getSupportFragmentManager().popBackStack(null,
+                androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+    }
+    
+    private void syncScreens() {
+        boolean open = getSupportFragmentManager().getBackStackEntryCount() > 0;
+        findViewById(R.id.screen_container).setVisibility(open ? View.VISIBLE : View.GONE);
+        updateBottomBar();
     }
 }
