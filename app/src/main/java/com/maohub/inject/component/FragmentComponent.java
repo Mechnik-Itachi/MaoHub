@@ -64,4 +64,5 @@ public interface FragmentComponent {
     void inject(JobsFragment fragment);
     void inject(LogFragment fragment);
     void inject(StepsFragment fragment);
+    void inject(com.maohub.ui.fragment.SearchScreenFragment fragment);
 }
