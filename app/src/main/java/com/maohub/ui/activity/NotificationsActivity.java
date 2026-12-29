@@ -23,8 +23,12 @@ import com.maohub.ui.fragment.NotificationsFragment;
 public class NotificationsActivity extends PagerActivity {
 
     public static void show(@NonNull Activity activity){
-        Intent intent = new Intent(activity, NotificationsActivity.class);
-        activity.startActivity(intent);
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).openScreen(
+                    new com.maohub.ui.fragment.NotificationsScreenFragment(), "notifications");
+            return;
+        }
+        activity.startActivity(new Intent(activity, NotificationsActivity.class));
     }
 
     @Override
@@ -78,5 +82,4 @@ public class NotificationsActivity extends PagerActivity {
         } else
             return -1;
     }
-
 }
