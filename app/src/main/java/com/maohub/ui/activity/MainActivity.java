@@ -513,6 +513,19 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
     }
     
+    @Override
+    public void onBackPressed() {
+        boolean drawerOpen = drawerLayout != null
+                && (drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.START)
+                || drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.END));
+        if (!drawerOpen && getSupportFragmentManager().getBackStackEntryCount() == 0
+                && (selectedPage == R.id.nav_owned || selectedPage == R.id.nav_starred)) {
+            openTab("home");
+            return;
+        }
+        super.onBackPressed();
+    }
+    
     public void openTab(String id) {
         closeScreens();
         int navId = navId(id);
