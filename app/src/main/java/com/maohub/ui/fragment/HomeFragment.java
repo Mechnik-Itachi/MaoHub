@@ -124,10 +124,8 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
             case "notifications": NotificationsActivity.show(getActivity()); break;
             case "trending": TrendingActivity.show(getActivity()); break;
             case "bookmarks": BookmarksActivity.show(getActivity()); break;
-            case "repos": RepoListActivity.show(getActivity(),
-                    RepositoriesFragment.RepositoriesType.OWNED, login); break;
-            case "starred": RepoListActivity.show(getActivity(),
-                    RepositoriesFragment.RepositoriesType.STARRED, login); break;
+            case "repos": ((com.maohub.ui.activity.MainActivity) getActivity()).openTab("repos"); break;
+            case "starred": ((com.maohub.ui.activity.MainActivity) getActivity()).openTab("starred"); break;
             case "drafts": DraftsActivity.show(getActivity()); break;
             case "news": ((com.maohub.ui.activity.MainActivity) getActivity()).openTab("news"); break;
             case "search": com.maohub.ui.activity.SearchActivity.show(getActivity()); break;
