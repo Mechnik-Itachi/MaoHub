@@ -288,18 +288,6 @@ public class ProfileScreenFragment extends BaseFragment<ProfilePresenter>
         loader.setVisibility(View.GONE);
     }
 
-    @Override
-    public void showLoading() {
-        super.showLoading();
-        loader.setVisibility(View.VISIBLE);
-    }
-
-    @Override
-    public void hideLoading() {
-        super.hideLoading();
-        loader.setVisibility(View.GONE);
-    }
-
     private void setUserAvatar() {
         if (isAvatarSetted || StringUtils.isBlank(mPresenter.getUserAvatar())) return;
         isAvatarSetted = true;
