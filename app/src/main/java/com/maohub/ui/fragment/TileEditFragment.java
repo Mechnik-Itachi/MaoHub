@@ -171,4 +171,12 @@ public class TileEditFragment extends BaseFragment<IBaseContract.Presenter> {
         HomeTiles.save(tiles, columns(), barIds,
                 avatar.isChecked(), history.isChecked(), pinned.isChecked());
     }
+    
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        if (item.getItemId() != R.id.action_save) return false;
+        save();
+        requireParentFragment().getParentFragmentManager().popBackStack();
+        return true;
+    }
 }
