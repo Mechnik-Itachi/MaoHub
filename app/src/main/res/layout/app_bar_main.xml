@@ -13,6 +13,15 @@
 
     <include layout="@layout/content_main"/>
 
+    <FrameLayout
+        android:id="@+id/screen_container"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:background="?android:attr/windowBackground"
+        android:clickable="true"
+        android:elevation="6dp"
+        android:visibility="gone"/>
+
     <include layout="@layout/layout_bottom_bar"/>
 
 </androidx.coordinatorlayout.widget.CoordinatorLayout>
