@@ -515,18 +515,31 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     
     @Override
     public void onBackPressed() {
-        boolean drawerOpen = drawerLayout != null
-                && (drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.START)
-                || drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.END));
-        if (!drawerOpen && getSupportFragmentManager().getBackStackEntryCount() == 0
-                && (selectedPage == R.id.nav_owned || selectedPage == R.id.nav_starred || selectedPage == R.id.nav_public_news || selectedPage == R.id.nav_collections || selectedPage == R.id.nav_topics)) {
-            openTab("home");
+        if (drawerLayout != null && (drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.START)
+                || drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.END))) {
+            super.onBackPressed();
             return;
         }
-        super.onBackPressed();
+        int start = startNavId();
+        int count = getSupportFragmentManager().getBackStackEntryCount();
+        if (count > 0 && screenNested) {
+            super.onBackPressed();
+            return;
+        }
+        int current = count > 0
+                ? navId(getSupportFragmentManager().getBackStackEntryAt(count - 1).getName())
+                : selectedPage;
+        if (current == start) {
+            finish();
+            return;
+        }
+        closeScreens();
+        updateFragmentByNavId(start);
+        if (FRAGMENT_NAV_ID_LIST.contains(start)) navViewStart.setCheckedItem(start);
     }
     
     public void openTab(String id) {
+        nextNested = false
         closeScreens();
         int navId = navId(id);
         updateFragmentByNavId(navId);
@@ -548,6 +561,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             case "public_news": return R.id.nav_public_news;
             case "collections": return R.id.nav_collections;
             case "topics": return R.id.nav_topics;
+            case "history": return R.id.nav_trace;
             default: return R.id.nav_drafts;
         }
     }
@@ -567,11 +581,28 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     
     public void openScreen(androidx.fragment.app.Fragment screen, String id) {
         closeScreens();
+        screenNested = nextNested;
+        nextNested = false;
         findViewById(R.id.screen_container).setVisibility(View.VISIBLE);
         getSupportFragmentManager().beginTransaction()
                 .add(R.id.screen_container, screen)
                 .addToBackStack(id)
                 .commit();
+    }
+    
+    private boolean nextNested, screenNested;
+    
+    public void markNested() {
+        nextNested = true;
+    }
+    
+    private int startNavId() {
+        int index = Arrays.asList(getResources().getStringArray(R.array.start_pages_id))
+                .indexOf(PrefUtils.getStartPage());
+        TypedArray ids = getResources().obtainTypedArray(R.array.start_pages_nav_id);
+        int id = ids.getResourceId(Math.max(index, 0), R.id.nav_home);
+        ids.recycle();
+        return id;
     }
     
     private void closeScreens() {
