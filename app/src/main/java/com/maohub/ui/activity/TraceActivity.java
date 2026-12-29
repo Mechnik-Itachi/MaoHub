@@ -17,14 +17,14 @@ import com.maohub.ui.fragment.TraceFragment;
 public class TraceActivity extends
         SingleFragmentActivity<IBaseContract.Presenter, TraceFragment> {
 
-    public static void show(Activity activity) {
+    public static void show(@NonNull Activity activity) {
         if (activity instanceof MainActivity) {
             ((MainActivity) activity).openScreen(com.maohub.ui.fragment.SimpleScreenFragment
-                    .create(R.string.home_pinned_edit_title, new PinEditFragment())
-                    .withMenu(R.menu.menu_pin_edit), "pinned");
+                    .create(R.string.trace, com.maohub.ui.fragment.TraceFragment.create())
+                    .withMenu(R.menu.menu_history), "history");
             return;
         }
-        activity.startActivity(new Intent(activity, PinEditActivity.class));
+        activity.startActivity(new Intent(activity, TraceActivity.class));
     }
 
     @Override
