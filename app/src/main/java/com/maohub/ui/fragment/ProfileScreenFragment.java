@@ -172,6 +172,10 @@ public class ProfileScreenFragment extends BaseFragment<ProfilePresenter>
     }
 
     private boolean onMenuClick(MenuItem item) {
+        if (item.getItemId() == R.id.nav_settings) {
+            ((com.maohub.ui.activity.MainActivity) requireActivity()).openSettings();
+            return true;
+        }
         if (item.getItemId() == R.id.action_follow) {
             mPresenter.followUser(!mPresenter.isFollowing());
             invalidateOptionsMenu();
@@ -201,6 +205,13 @@ public class ProfileScreenFragment extends BaseFragment<ProfilePresenter>
                 .setTitle(mPresenter.isFollowing() ? R.string.unfollow : R.string.follow);
         toolbar.getMenu().findItem(R.id.action_bookmark).setTitle(mPresenter.isBookmarked()
                 ? R.string.remove_bookmark : R.string.bookmark);
+        MenuItem gear = toolbar.getMenu().add(0, R.id.nav_settings, 0, R.string.settings);
+        gear.setIcon(R.drawable.ic_menu_settings);
+        gear.setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
+        android.content.res.TypedArray a = requireContext()
+                .obtainStyledAttributes(new int[]{android.R.attr.textColorPrimary});
+        gear.getIcon().mutate().setTint(a.getColor(0, 0));
+        a.recycle();
     }
 
     @Override
