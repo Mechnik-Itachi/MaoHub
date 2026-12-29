@@ -218,6 +218,9 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         getSupportFragmentManager().addOnBackStackChangedListener(this::syncScreens);
         findViewById(R.id.bottom_bar).setElevation(8 * getResources().getDisplayMetrics().density);
         syncScreens();
+        drawerLayout.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED,
+                androidx.core.view.GravityCompat.START);
+        toolbar.setNavigationIcon(null);
     }
 
     @Override
