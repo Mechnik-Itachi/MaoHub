@@ -22,8 +22,12 @@ import com.maohub.ui.fragment.UserListFragment;
 public class BookmarksActivity extends PagerActivity {
 
     public static void show(@NonNull Activity activity){
-        Intent intent = new Intent(activity, BookmarksActivity.class);
-        activity.startActivity(intent);
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).openScreen(
+                    new com.maohub.ui.fragment.BookmarksScreenFragment(), "bookmarks");
+            return;
+        }
+        activity.startActivity(new Intent(activity, BookmarksActivity.class));
     }
 
     @Override
