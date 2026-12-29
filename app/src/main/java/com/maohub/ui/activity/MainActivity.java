@@ -539,7 +539,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     }
     
     public void openTab(String id) {
-        nextNested = false
+        nextNested = false;
         closeScreens();
         int navId = navId(id);
         updateFragmentByNavId(navId);
