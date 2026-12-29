@@ -58,6 +58,12 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
 
     public static void show(@NonNull Activity activity, @Nullable View userAvatarView,
                             @NonNull String loginId, @Nullable String userAvatar) {
+        if (activity instanceof MainActivity
+                && loginId.equals(AppData.INSTANCE.getLoggedUser().getLogin())) {
+            ((MainActivity) activity).openScreen(
+                    com.maohub.ui.fragment.ProfileScreenFragment.create(loginId, userAvatar), "profile");
+            return;
+        }
         Intent intent = createIntent(activity, loginId, userAvatar);
         if (userAvatarView != null) {
             ActivityOptionsCompat optionsCompat = ActivityOptionsCompat
