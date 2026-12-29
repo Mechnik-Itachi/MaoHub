@@ -568,5 +568,10 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         boolean open = getSupportFragmentManager().getBackStackEntryCount() > 0;
         findViewById(R.id.screen_container).setVisibility(open ? View.VISIBLE : View.GONE);
         updateBottomBar();
+        androidx.fragment.app.Fragment main = getSupportFragmentManager()
+                .findFragmentById(R.id.frame_layout_content);
+        if (!open && main instanceof com.maohub.ui.fragment.HomeFragment && main.getView() != null) {
+            ((com.maohub.ui.fragment.HomeFragment) main).refresh();
+        }
     }
 }
