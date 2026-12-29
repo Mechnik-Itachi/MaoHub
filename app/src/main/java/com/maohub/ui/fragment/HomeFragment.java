@@ -139,6 +139,10 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
     @Override
     public void onResume() {
         super.onResume();
+        refresh();
+    }
+    
+    public void refresh() {
         loadTiles();
         loadRecent();
         loadPinned();
