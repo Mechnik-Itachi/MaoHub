@@ -573,5 +573,8 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         if (!open && main instanceof com.maohub.ui.fragment.HomeFragment && main.getView() != null) {
             ((com.maohub.ui.fragment.HomeFragment) main).refresh();
         }
+        int n = getSupportFragmentManager().getBackStackEntryCount();
+        setBehindStatusBar(n > 0 && "profile".equals(
+                getSupportFragmentManager().getBackStackEntryAt(n - 1).getName()));
     }
 }
