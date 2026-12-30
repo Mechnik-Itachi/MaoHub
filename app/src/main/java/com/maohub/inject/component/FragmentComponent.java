@@ -70,4 +70,5 @@ public interface FragmentComponent {
     void inject(com.maohub.ui.fragment.RepositoryScreenFragment fragment);
     void inject(com.maohub.ui.fragment.IssueScreenFragment fragment);
     void inject(com.maohub.ui.fragment.CommitScreenFragment fragment);
+    void inject(com.maohub.ui.fragment.UserScreenFragment fragment);
 }
