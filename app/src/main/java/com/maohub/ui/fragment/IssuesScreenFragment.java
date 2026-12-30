@@ -106,12 +106,12 @@ public class IssuesScreenFragment extends Fragment {
         toolbar.inflateMenu(R.menu.menu_sort);
         if (args != null) {
             toolbar.setSubtitle(args.getString("userId") + "/" + args.getString("repoName"));
-            toolbar.getMenu().add(0, R.id.addIssueBn, 0, "+")
+            toolbar.getMenu().add(0, R.id.add_issue_bn, 0, "+")
                     .setIcon(R.drawable.ic_add)
                     .setShowAsAction(MenuItem.SHOW_AS_ACTION_ALWAYS);
         }
         toolbar.setOnMenuItemClickListener(clicked -> {
-            if (clicked.getItemId() == R.id.addIssueBn) {
+            if (clicked.getItemId() == R.id.add_issue_bn) {
                 android.content.Intent add = new android.content.Intent(requireContext(),
                         com.maohub.ui.activity.EditIssueActivity.class);
                 add.putExtra("addMode", true);
