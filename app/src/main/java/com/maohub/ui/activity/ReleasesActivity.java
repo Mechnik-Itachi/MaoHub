@@ -18,6 +18,12 @@ import com.maohub.util.BundleHelper;
 public class ReleasesActivity extends SingleFragmentActivity<IBaseContract.Presenter, ReleasesFragment> {
 
     public static void show(Activity activity, String owner, String repo) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(R.string.releases, ReleasesFragment.create(owner, repo))
+                    .withSubtitle(owner + "/" + repo), "sub");
+            return;
+        }
         Intent intent = createIntent(activity, owner, repo);
         activity.startActivity(intent);
     }
