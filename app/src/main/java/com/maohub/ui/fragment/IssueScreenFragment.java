@@ -91,8 +91,7 @@ public class IssueScreenFragment extends BaseFragment<IssueDetailPresenter>
         ((android.view.ViewGroup.MarginLayoutParams) commentBn.getLayoutParams()).bottomMargin =
                 Math.round(92 * getResources().getDisplayMetrics().density);
     }
-
-    @Override
+    
     public void invalidateOptionsMenu() {
         if (toolbar == null || mPresenter.getIssue() == null) return;
         toolbar.getMenu().clear();
