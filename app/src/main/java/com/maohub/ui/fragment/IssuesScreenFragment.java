@@ -86,6 +86,7 @@ public class IssuesScreenFragment extends Fragment {
         toolbar.setNavigationOnClickListener(v -> getParentFragmentManager().popBackStack());
 
         Menu filters = new PopupMenu(requireContext(), toolbar).getMenu();
+        requireActivity().getMenuInflater().inflate(R.menu.drawer_menu_issues, filters);
         if (args != null) filters.findItem(R.id.nav_type_chooser).setVisible(false);
         boolean restored = false;
         for (int i = 0; i < GROUPS.length; i++) {
@@ -102,6 +103,7 @@ public class IssuesScreenFragment extends Fragment {
             }
         }
 
+        toolbar.inflateMenu(R.menu.menu_sort);
         if (args != null) {
             toolbar.setSubtitle(args.getString("userId") + "/" + args.getString("repoName"));
             toolbar.getMenu().add(0, R.id.addIssueBn, 0, "+")
