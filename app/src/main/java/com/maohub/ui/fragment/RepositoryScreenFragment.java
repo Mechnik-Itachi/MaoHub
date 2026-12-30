@@ -450,4 +450,12 @@ public class RepositoryScreenFragment extends BaseFragment<RepositoryPresenter>
         lp.topMargin = margin;
         view.setLayoutParams(lp);
     }
+    
+    public boolean handleBack() {
+        if (pages == null) return false;
+        Fragment current = pages.get(viewPager.getCurrentItem()).getFragment();
+        return current instanceof RepoFilesFragment && ((RepoFilesFragment) current).onKeyDown(
+                android.view.KeyEvent.KEYCODE_BACK, new android.view.KeyEvent(
+                        android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BACK));
+    }
 }
