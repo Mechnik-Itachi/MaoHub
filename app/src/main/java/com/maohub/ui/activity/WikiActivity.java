@@ -20,6 +20,12 @@ public class WikiActivity extends SingleFragmentActivity<IBaseContract.Presenter
 
     public static void show(@NonNull Activity activity, @NonNull String owner,
                             @NonNull String repo){
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(R.string.recent_wiki_updates, WikiFragment.create(owner, repo))
+                    .withSubtitle(owner + "/" + repo), "sub");
+            return;
+        }
         Intent intent = new Intent(activity, WikiActivity.class);
         intent.putExtras(BundleHelper.builder().put("owner", owner).put("repo", repo).build());
         activity.startActivity(intent);
