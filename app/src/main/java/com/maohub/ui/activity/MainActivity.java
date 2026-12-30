@@ -542,7 +542,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
         int start = startNavId();
         int count = getSupportFragmentManager().getBackStackEntryCount();
-        if (count > 1 || (count > 0 && (screenNested || java.util.Arrays.asList("repository", "issue")
+        if (count > 1 || (count > 0 && (screenNested || java.util.Arrays.asList("repository", "issue", "commit")
                 .contains(getSupportFragmentManager().getBackStackEntryAt(count - 1).getName())))) {
             super.onBackPressed();
             return;
