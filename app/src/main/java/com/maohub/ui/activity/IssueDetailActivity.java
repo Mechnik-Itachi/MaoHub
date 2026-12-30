@@ -56,25 +56,25 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         ActivityOptionsCompat optionsCompat = ActivityOptionsCompat
                 .makeSceneTransitionAnimation(activity, avatarPair, titlePair);
         intent.putExtras(BundleHelper.builder().put("issue", issue).build());
-        activity.startActivity(intent, optionsCompat.toBundle());
+        open(activity, intent);
     }
 
     public static void show(@NonNull Activity activity, @NonNull Issue issue) {
         Intent intent = new Intent(activity, IssueDetailActivity.class);
         intent.putExtras(BundleHelper.builder().put("issue", issue).build());
-        activity.startActivity(intent);
+        open(activity, intent);
     }
 
     public static void show(@NonNull Activity activity, @NonNull String issueUrl) {
         Intent intent = new Intent(activity, IssueDetailActivity.class);
         intent.putExtras(BundleHelper.builder().put("issueUrl", issueUrl).build());
-        activity.startActivity(intent);
+        open(activity, intent);
     }
 
     public static void show(@NonNull Activity activity, @NonNull String owner,
                             @NonNull String repoName, int issueNumber) {
         Intent intent = createIntent(activity, owner, repoName, issueNumber);
-        activity.startActivity(intent);
+        open(activity, intent);
     }
 
     public static Intent createIntent(@NonNull Activity activity, @NonNull String owner,
@@ -329,5 +329,14 @@ public class IssueDetailActivity extends BaseActivity<IssueDetailPresenter>
         binding.commentBn.setOnClickListener(v -> onCommentBnClicked());
         binding.editBn.setOnClickListener(v -> onEditBnClicked());
         binding.userAvatar.setOnClickListener(v -> onUserAvatarClick());
+    }
+    
+    private static void open(Activity activity, Intent intent) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.IssueScreenFragment
+                    .create(intent.getExtras()), "issue");
+            return;
+        }
+        activity.startActivity(intent);
     }
 }
