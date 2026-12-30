@@ -64,6 +64,11 @@ public class ProfileActivity extends PagerActivity<ProfilePresenter>
                     com.maohub.ui.fragment.ProfileScreenFragment.create(loginId, userAvatar), "profile");
             return;
         }
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(
+                    com.maohub.ui.fragment.UserScreenFragment.create(loginId, userAvatar), "user");
+            return;
+        }
         Intent intent = createIntent(activity, loginId, userAvatar);
         if (userAvatarView != null) {
             ActivityOptionsCompat optionsCompat = ActivityOptionsCompat
