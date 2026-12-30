@@ -30,6 +30,7 @@ import com.maohub.mvp.contract.IRepositoryContract;
 import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.presenter.RepositoryPresenter;
+import com.maohub.ui.activity.RepositoryActivity.RepositoryListener;
 import com.maohub.ui.adapter.BranchesAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.adapter.base.FragmentPagerModel;
@@ -436,11 +437,6 @@ public class RepositoryScreenFragment extends BaseFragment<RepositoryPresenter>
         counters.getBackground().mutate().setAlpha(140);
         counters.setClipToOutline(true);
         tabs.setClipToOutline(true);
-    }
-
-    public interface RepositoryListener{
-        void onRepositoryInfoUpdated(Repository repository);
-        void onBranchChanged(Branch branch);
     }
 
     private String pinName() {
