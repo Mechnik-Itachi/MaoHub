@@ -414,6 +414,11 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        androidx.fragment.app.Fragment top = getSupportFragmentManager()
+                .findFragmentById(R.id.screen_container);
+        if (top instanceof com.maohub.ui.fragment.IssueScreenFragment) {
+            top.onActivityResult(requestCode, resultCode, data);
+        }
         if (requestCode == SETTINGS_REQUEST_CODE && resultCode == RESULT_OK) {
             recreate();
         }
@@ -537,8 +542,8 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
         int start = startNavId();
         int count = getSupportFragmentManager().getBackStackEntryCount();
-        if (count > 1 || (count > 0 && (screenNested || "repository".equals(
-                getSupportFragmentManager().getBackStackEntryAt(count - 1).getName())))) {
+            java.util.Arrays.asList("repository", "issue").contains(
+                    getSupportFragmentManager().getBackStackEntryAt(count - 1).getName())
             super.onBackPressed();
             return;
         }
