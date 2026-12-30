@@ -40,9 +40,13 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
     implements ListFragment.ListScrollListener{
 
     public static void showForRepo(@NonNull Activity activity, @NonNull String userId,
-                                   @NonNull String repoName) {
-        Intent intent = createIntentForRepo(activity, userId, repoName);
-        activity.startActivity(intent);
+                                @NonNull String repoName) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.IssuesScreenFragment
+                    .createForRepo(userId, repoName), "issues");
+            return;
+        }
+        activity.startActivity(createIntentForRepo(activity, userId, repoName));
     }
 
     public static void showForUser(@NonNull Activity activity) {
