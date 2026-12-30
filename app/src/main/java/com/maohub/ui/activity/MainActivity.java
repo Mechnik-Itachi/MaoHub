@@ -147,6 +147,12 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                     @androidx.annotation.NonNull androidx.fragment.app.Fragment f,
                     @androidx.annotation.NonNull android.view.View v,
                     android.os.Bundle state) {
+                android.view.View scroll = v.findViewById(R.id.scroll_view);
+                if (scroll instanceof androidx.core.widget.NestedScrollView) {
+                    ((android.view.ViewGroup) scroll).setClipToPadding(false);
+                    scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(), scroll.getPaddingRight(),
+                            (int) (76 * getResources().getDisplayMetrics().density));
+                }
                 androidx.recyclerview.widget.RecyclerView list = v.findViewById(R.id.recycler_view);
                 if (list == null) return;
                 list.setClipToPadding(false);
@@ -521,6 +527,12 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         if (drawerLayout != null && (drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.START)
                 || drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.END))) {
             super.onBackPressed();
+            return;
+        }
+        androidx.fragment.app.Fragment topScreen = getSupportFragmentManager()
+                .findFragmentById(R.id.screen_container);
+        if (topScreen instanceof com.maohub.ui.fragment.RepositoryScreenFragment
+                && ((com.maohub.ui.fragment.RepositoryScreenFragment) topScreen).handleBack()) {
             return;
         }
         int start = startNavId();
