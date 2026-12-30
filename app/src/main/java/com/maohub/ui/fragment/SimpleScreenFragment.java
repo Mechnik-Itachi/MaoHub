@@ -35,6 +35,7 @@ public class SimpleScreenFragment extends Fragment {
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
         Toolbar toolbar = view.findViewById(R.id.toolbar);
         toolbar.setTitle(requireArguments().getInt("title"));
+        toolbar.setSubtitle(requireArguments().getString("subtitle"));
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         toolbar.setNavigationOnClickListener(v -> getParentFragmentManager().popBackStack());
 
@@ -56,6 +57,11 @@ public class SimpleScreenFragment extends Fragment {
 
     public SimpleScreenFragment withMenu(int menu) {
         requireArguments().putInt("menu", menu);
+        return this;
+    }
+    
+    public SimpleScreenFragment withSubtitle(String subtitle) {
+        requireArguments().putString("subtitle", subtitle);
         return this;
     }
 }
