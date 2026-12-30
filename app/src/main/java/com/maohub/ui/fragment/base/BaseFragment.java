@@ -305,6 +305,9 @@ public abstract class BaseFragment<P extends IBaseContract.Presenter>
                     .setAction(R.string.ok, v -> {
 
                     });
+        if (getActivity() instanceof com.maohub.ui.activity.MainActivity) {
+            snackbar.getView().setTranslationY(-76 * getResources().getDisplayMetrics().density);
+        }
             snackbar.show();
         }
     }
