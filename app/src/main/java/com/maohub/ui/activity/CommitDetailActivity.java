@@ -46,7 +46,7 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
     public static void show(@NonNull Activity activity, @NonNull String commitUrl) {
         Intent intent = new Intent(activity, CommitDetailActivity.class);
         intent.putExtras(BundleHelper.builder().put("commitUrl", commitUrl).build());
-        activity.startActivity(intent);
+        open(activity, intent);
     }
 
     public static void show(@NonNull Activity activity, @NonNull String user, @NonNull String repo,
@@ -56,7 +56,7 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
                 .put("commit", commit).build());
         ActivityOptionsCompat optionsCompat = ActivityOptionsCompat
                 .makeSceneTransitionAnimation(activity, userAvatar, "userAvatar");
-        activity.startActivity(intent, optionsCompat.toBundle());
+        open(activity, intent);
     }
 
     public static void show(@NonNull Activity activity, @NonNull String user, @NonNull String repo,
@@ -64,7 +64,7 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
         Intent intent = createIntent(activity, user, repo, commitSha, userAvatarUrl);
         ActivityOptionsCompat optionsCompat = ActivityOptionsCompat
                 .makeSceneTransitionAnimation(activity, userAvatar, "userAvatar");
-        activity.startActivity(intent, optionsCompat.toBundle());
+        open(activity, intent);
     }
 
     public static Intent createIntent(@NonNull Activity activity, @NonNull String user, @NonNull String repo,
@@ -243,4 +243,12 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
         if (commitFilesFragment != null) commitFilesFragment.scrollToTop();
     }
 
-                        }
+    private static void open(Activity activity, Intent intent) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.CommitScreenFragment
+                    .create(intent.getExtras()), "commit");
+            return;
+        }
+        activity.startActivity(intent);
+    }
+}
