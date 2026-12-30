@@ -201,6 +201,8 @@ public class UserScreenFragment extends BaseFragment<ProfilePresenter>
                 .setTitle(mPresenter.isFollowing() ? R.string.unfollow : R.string.follow);
         toolbar.getMenu().findItem(R.id.action_bookmark).setTitle(mPresenter.isBookmarked()
                 ? R.string.remove_bookmark : R.string.bookmark);
+        toolbar.getMenu().findItem(R.id.action_follow).setShowAsAction(
+                mPresenter.isFollowing() ? MenuItem.SHOW_AS_ACTION_NEVER : MenuItem.SHOW_AS_ACTION_ALWAYS);
     }
 
     @Override
