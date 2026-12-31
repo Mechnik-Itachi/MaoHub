@@ -74,6 +74,8 @@ public class ReleaseInfoScreenFragment extends BaseFragment<ReleaseInfoPresenter
 
         binding.userName.setOnClickListener(v -> onUserClick());
         binding.userAvatar.setOnClickListener(v -> onUserClick());
+        binding.webView.setVerticalScrollBarEnabled(false);
+        binding.webView.setHorizontalScrollBarEnabled(false);
     }
 
     private void onUserClick() {
