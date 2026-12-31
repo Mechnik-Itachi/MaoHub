@@ -70,7 +70,6 @@ public class ViewerScreenFragment extends Fragment {
         };
         requireActivity().getOnBackPressedDispatcher()
                 .addCallback(getViewLifecycleOwner(), fullScreenBack);
-        setBottomSpace(true);
 
         if (content() == null) {
             getChildFragmentManager().beginTransaction()
@@ -107,18 +106,12 @@ public class ViewerScreenFragment extends Fragment {
         }
     }
 
-    private void setBottomSpace(boolean space) {
-        int bottom = space ? (int) (76 * getResources().getDisplayMetrics().density) : 0;
-        requireView().findViewById(R.id.container).setPadding(0, 0, 0, bottom);
-    }
-
     private void setFullScreen(boolean full) {
         fullScreenBack.setEnabled(full);
         requireView().findViewById(R.id.app_bar).setVisibility(full ? View.GONE : View.VISIBLE);
         requireActivity().findViewById(R.id.bottom_bar).setVisibility(full ? View.GONE : View.VISIBLE);
         if (full) requireActivity().getWindow().addFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
         else requireActivity().getWindow().clearFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN);
-        setBottomSpace(!full);
     }
 
     @Override
