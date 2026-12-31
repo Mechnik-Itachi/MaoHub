@@ -350,7 +350,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
             getView().postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    if (mPresenter != null) mPresenter.loadWorkflowRuns(true, 1);
+                    if (getView() != null && mPresenter != null) mPresenter.loadWorkflowRuns(true, 1);
                 }
             }, 3000);
         }
@@ -438,7 +438,7 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
             getView().postDelayed(new Runnable() {
                 @Override
                 public void run() {
-                    if (mPresenter != null) mPresenter.refreshWorkflowRuns();
+                    if (getView() != null && mPresenter != null) mPresenter.refreshWorkflowRuns();
                 }
             }, 1500);
         }
