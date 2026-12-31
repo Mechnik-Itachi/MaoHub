@@ -92,12 +92,11 @@ public class SettingsScreenFragment extends BaseFragment<SettingsPresenter>
 
     @Override
     public void onPause() {
-        // диалог выбора цвета не сериализуется, иначе краш при сворачивании
         Fragment dialog = requireActivity().getSupportFragmentManager()
                 .findFragmentByTag(ColorChooserDialog.TAG_ACCENT);
         if (dialog != null) {
             requireActivity().getSupportFragmentManager().beginTransaction()
-                    .remove(dialog).commitNowAllowingStateLoss();
+                    .remove(dialog).commitAllowingStateLoss();
         }
         super.onPause();
     }
