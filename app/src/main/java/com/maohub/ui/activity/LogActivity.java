@@ -17,6 +17,14 @@ public class LogActivity extends SingleFragmentActivity<IBaseContract.Presenter,
     /** stepIndex = -1: весь лог job. */
     public static void show(@NonNull Activity activity, @NonNull String user, @NonNull String repo,
                             long jobId, @Nullable String jobJson, int stepIndex, @Nullable String title) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(R.string.app_name, com.maohub.ui.fragment.LogFragment
+                            .create(user, repo, jobId, jobJson, stepIndex))
+                    .withTitle(title)
+                    .withSubtitle(user + "/" + repo), "sub");
+            return;
+        }
         activity.startActivity(new Intent(activity, LogActivity.class)
                 .putExtras(BundleHelper.builder()
                         .put("user", user)
