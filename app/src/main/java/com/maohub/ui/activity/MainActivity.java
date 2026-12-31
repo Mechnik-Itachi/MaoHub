@@ -228,6 +228,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                 androidx.core.view.GravityCompat.START);
         toolbar.setNavigationIcon(null);
         if (savedInstanceState == null) handleDeepLink(getIntent());
+        else syncScreens();
     }
 
     @Override
