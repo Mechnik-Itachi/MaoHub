@@ -227,6 +227,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         drawerLayout.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED,
                 androidx.core.view.GravityCompat.START);
         toolbar.setNavigationIcon(null);
+        if (savedInstanceState == null) handleDeepLink(getIntent());
     }
 
     @Override
@@ -598,6 +599,14 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         super.onNewIntent(intent);
         String tab = intent.getStringExtra("tab");
         if (tab != null) openTab(tab);
+        handleDeepLink(intent);
+    }
+
+    private void handleDeepLink(Intent intent) {
+        android.net.Uri uri = intent.getData();
+        if (uri == null) return;
+        intent.setData(null);
+        BrowserFilterActivity.handleBrowserUri(this, uri);
     }
     
     public void openScreen(androidx.fragment.app.Fragment screen, String id) {
