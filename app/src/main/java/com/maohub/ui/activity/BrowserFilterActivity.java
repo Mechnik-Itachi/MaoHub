@@ -41,9 +41,6 @@ public class BrowserFilterActivity extends AppCompatActivity {
         } else {
             AppOpener.launchUrl(activity, uri);
         }
-        } else {
-            AppOpener.launchUrl(activity, uri);
-        }
     }
 
 }
