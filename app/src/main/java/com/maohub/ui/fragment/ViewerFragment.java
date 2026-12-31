@@ -135,6 +135,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
                 : ((ViewerScreenFragment) getParentFragment()).getViewerTitle());
         infoBar.findViewById(R.id.position_display).setVisibility(View.GONE);
         branchChip.setVisibility(View.GONE);
+        webView.bottomSpace = getParentFragment() instanceof ViewerScreenFragment;
     }
 
     @Override
@@ -409,6 +410,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     @Override
     public void onWritePermissionLoaded() {
         getActivity().invalidateOptionsMenu();
+        refreshMenu();
     }
     
     @Override
