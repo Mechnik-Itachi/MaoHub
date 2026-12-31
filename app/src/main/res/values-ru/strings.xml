@@ -595,4 +595,6 @@
     <string name="profile_pinned">Закреплённые</string>
     <string name="contributions_year">Вкладов за год: %1$d</string>
     <string name="accounts">Аккаунты</string>
+
+    <string name="log_not_ready">Лог будет после завершения Задачи</string>
 </resources>
