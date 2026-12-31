@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.core.widget.NestedScrollView
+    xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/scroll_view"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent">
+
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:padding="8dp">
+
+        <LinearLayout style="@style/AboutCard">
+            <TextView android:id="@+id/about_app" style="@style/AboutRow"
+                app:drawableStartCompat="@mipmap/logo"
+                app:drawableTint="@null"/>
+            <TextView android:id="@+id/about_version" style="@style/AboutRow"
+                app:drawableStartCompat="@drawable/ic_menu_about"/>
+            <TextView android:id="@+id/about_source" style="@style/AboutRow"
+                app:drawableStartCompat="@drawable/ic_code"/>
+        </LinearLayout>
+
+        <LinearLayout style="@style/AboutCard">
+            <TextView style="@style/AboutRow" android:text="@string/author"
+                android:textStyle="bold"/>
+            <TextView android:id="@+id/about_author" style="@style/AboutRow"
+                app:drawableStartCompat="@drawable/ic_menu_person"/>
+            <TextView android:id="@+id/about_follow" style="@style/AboutRow"
+                android:text="@string/follow_on_github"
+                app:drawableStartCompat="@drawable/ic_github"/>
+        </LinearLayout>
+
+        <LinearLayout style="@style/AboutCard">
+            <TextView style="@style/AboutRow" android:text="@string/feedback_and_share"
+                android:textStyle="bold"/>
+            <TextView android:id="@+id/about_share" style="@style/AboutRow"
+                android:text="@string/share_to_friends"
+                app:drawableStartCompat="@drawable/ic_share"/>
+            <TextView android:id="@+id/about_feedback" style="@style/AboutRow"
+                android:text="@string/feedback"
+                app:drawableStartCompat="@drawable/ic_feedback"/>
+        </LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>
