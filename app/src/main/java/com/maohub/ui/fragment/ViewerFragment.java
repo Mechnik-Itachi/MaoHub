@@ -130,7 +130,9 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         wrap = PrefUtils.isCodeWrap();
         loader.setVisibility(View.VISIBLE);
         loader.setIndeterminate(true);
-        fileNameView.setText(((ViewerActivity) getActivity()).getViewerTitle());
+        fileNameView.setText(getActivity() instanceof ViewerActivity
+                ? ((ViewerActivity) getActivity()).getViewerTitle()
+                : ((ViewerScreenFragment) getParentFragment()).getViewerTitle());
         infoBar.findViewById(R.id.position_display).setVisibility(View.GONE);
         branchChip.setVisibility(View.GONE);
     }
@@ -313,7 +315,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     
     @Override
     public void showEditor(@NonNull String text) {
-        getActivity().startActivityForResult(
+        startActivityForResult(
                 CodeEditorActivity.createIntent(getActivity(), R.string.edit, text,
                         mPresenter.buildDraft(text)),
                 ViewerActivity.EDIT_FILE_REQUEST_CODE);
@@ -371,7 +373,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     @Override
     public void onDeleteSuccess() {
         showSuccessToast(getString(R.string.delete_success));
-        getActivity().finish();
+        close();
     }
     
     @Override
@@ -401,7 +403,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     @Override
     public void onRenameSuccess() {
         showSuccessToast(getString(R.string.rename_success));
-        getActivity().finish();
+        close();
     }
     
     @Override
@@ -413,6 +415,26 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     public void onDestroyView() {
         if (codeView != null) codeView.release();
         super.onDestroyView();
+    }
+
+    private void close() {
+        if (getActivity() instanceof ViewerActivity) getActivity().finish();
+        else requireParentFragment().getParentFragmentManager().popBackStack();
+    }
+
+    private void refreshMenu() {
+        if (getParentFragment() instanceof ViewerScreenFragment) {
+            ((ViewerScreenFragment) getParentFragment()).refreshMenu();
+        }
+    }
+
+    @Override
+    public void onActivityResult(int requestCode, int resultCode, @Nullable android.content.Intent data) {
+        super.onActivityResult(requestCode, resultCode, data);
+        if (resultCode == android.app.Activity.RESULT_OK
+                && requestCode == ViewerActivity.EDIT_FILE_REQUEST_CODE) {
+            onFileEdited(CodeEditorActivity.pendingText);
+        }
     }
 
     @Override
