@@ -142,7 +142,7 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
     private WorkflowRun shownRun;
 
     @Override
-    public void onViewCreated(View view, @Nullable android.os.Bundle state) {
+    public void onViewCreated(View view, @androidx.annotation.Nullable android.os.Bundle state) {
         super.onViewCreated(view, state);
         updateMenu(new Gson().fromJson(getArguments().getString("runJson"), WorkflowRun.class));
     }
