@@ -99,7 +99,11 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
     public void onRunActionDone(int action) {
         pollCount = 0;
         if (action == JobsPresenter.ACTION_DELETE) {
-            getActivity().finish();
+            if (getParentFragment() instanceof SimpleScreenFragment) {
+                getParentFragment().getParentFragmentManager().popBackStack();
+            } else {
+                getActivity().finish();
+            }
             return;
         }
         showInfoToast(getString(action == JobsPresenter.ACTION_RERUN
@@ -135,6 +139,54 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
         }
     };
 
+    private WorkflowRun shownRun;
+
+    @Override
+    public void onViewCreated(View view, @Nullable android.os.Bundle state) {
+        super.onViewCreated(view, state);
+        updateMenu(new Gson().fromJson(getArguments().getString("runJson"), WorkflowRun.class));
+    }
+
+    private void updateMenu(WorkflowRun run) {
+        shownRun = run;
+        if (!(getParentFragment() instanceof SimpleScreenFragment)) return;
+        androidx.appcompat.widget.Toolbar toolbar =
+                getParentFragment().getView().findViewById(R.id.toolbar);
+        android.view.Menu menu = toolbar.getMenu();
+        boolean canWrite = getArguments().getBoolean("canWrite");
+        boolean completed = run != null && "completed".equals(run.getStatus());
+        menu.findItem(R.id.action_rerun).setVisible(canWrite && completed);
+        menu.findItem(R.id.action_cancel_run).setVisible(canWrite && !completed);
+        menu.findItem(R.id.action_delete_run).setVisible(canWrite);
+    }
+
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        int id = item.getItemId();
+        if (id == R.id.action_rerun) {
+            runAction(JobsPresenter.ACTION_RERUN);
+        } else if (id == R.id.action_cancel_run) {
+            confirm(R.string.run_cancel_confirm, JobsPresenter.ACTION_CANCEL);
+        } else if (id == R.id.action_delete_run) {
+            confirm(R.string.run_delete_confirm, JobsPresenter.ACTION_DELETE);
+        } else if (id == R.id.action_open_in_browser) {
+            if (shownRun != null && shownRun.getHtmlUrl() != null) {
+                AppOpener.openInCustomTabsOrBrowser(getActivity(), shownRun.getHtmlUrl());
+            }
+        } else {
+            return super.onOptionsItemSelected(item);
+        }
+        return true;
+    }
+
+    private void confirm(int message, int action) {
+        new androidx.appcompat.app.AlertDialog.Builder(getActivity())
+                .setMessage(message)
+                .setPositiveButton(android.R.string.ok, (d, w) -> runAction(action))
+                .setNegativeButton(android.R.string.cancel, null)
+                .show();
+    }
+
     @Override
     public void showRun(WorkflowRun run) {
         adapter.setRun(run);
@@ -142,6 +194,7 @@ public class JobsFragment extends ListFragment<JobsPresenter, JobsAdapter>
         if (getActivity() instanceof RunActivity) {
             ((RunActivity) getActivity()).onRunUpdated(run);
         }
+        updateMenu(run);
     }
 
     @Override
