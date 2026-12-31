@@ -35,6 +35,8 @@ public class CodeWebView extends WebView {
     private ContentChangedListener contentChangedListener;
     private int backgroundColor ;
 
+    public boolean bottomSpace;
+    
     public interface ContentChangedListener {
         void onContentChanged(int progress);
 
@@ -180,6 +182,7 @@ public class CodeWebView extends WebView {
     }
 
     private void loadPage(String page) {
+        if (bottomSpace) page += "<div style=\"height:76px\"></div>";
         loadPageWithBaseUrl("file:///android_asset/code_prettify/", page);
     }
 
