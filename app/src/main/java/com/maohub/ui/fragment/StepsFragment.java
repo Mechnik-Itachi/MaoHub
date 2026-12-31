@@ -39,6 +39,12 @@ public class StepsFragment extends ListFragment<StepsPresenter, StepsAdapter>
         if (steps != null) list.addAll(steps);
         adapter.setData(list);
         postNotifyDataSetChanged();
+        pollHandler.removeCallbacks(pollRunnable);
+        WorkflowJob job = new com.google.gson.Gson()
+                .fromJson(mPresenter.getJobJson(), WorkflowJob.class);
+        if (job != null && !"completed".equals(job.getStatus()) && pollCount++ < 120) {
+            pollHandler.postDelayed(pollRunnable, 5000);
+        }
     }
 
     @Override
