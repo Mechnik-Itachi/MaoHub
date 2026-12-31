@@ -61,7 +61,9 @@ public class SettingsFragment extends PreferenceFragmentCompat
     @Override
     public void onAttach(Context context) {
         super.onAttach(context);
-        callBack = (SettingsCallBack) context;
+        Object host = getParentFragment() instanceof SettingsCallBack
+                ? getParentFragment() : context;
+        callBack = (SettingsCallBack) host;
         idList = Arrays.asList(getResources().getStringArray(R.array.start_pages_id));
         nameList = Arrays.asList(getResources().getStringArray(R.array.start_pages_name));
     }
