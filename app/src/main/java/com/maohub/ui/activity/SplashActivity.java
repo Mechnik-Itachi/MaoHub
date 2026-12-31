@@ -31,7 +31,6 @@ public class SplashActivity extends BaseActivity<SplashPresenter> implements ISp
         Uri dataUri = getIntent().getData();
         startActivity(new Intent(getActivity(), MainActivity.class)
                 .setData(getIntent().getData()));
-        }
     }
 
     @Override
