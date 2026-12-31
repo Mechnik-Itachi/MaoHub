@@ -50,6 +50,11 @@ public class CommitDetailActivity extends BaseActivity<CommitDetailPresenter>
     }
 
     public static void show(@NonNull Activity activity, @NonNull String user, @NonNull String repo,
+                            @NonNull String commitSha) {
+        open(activity, createIntent(activity, user, repo, commitSha));
+    }
+
+    public static void show(@NonNull Activity activity, @NonNull String user, @NonNull String repo,
                             @NonNull RepoCommit commit, @NonNull View userAvatar) {
         Intent intent = new Intent(activity, CommitDetailActivity.class);
         intent.putExtras(BundleHelper.builder().put("user", user).put("repo", repo)
