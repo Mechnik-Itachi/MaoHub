@@ -226,7 +226,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         args.putInt("index", index);
         if (context instanceof MainActivity) {
             ((MainActivity) context).pushScreen(
-                    com.maohub.ui.fragment.ImagePagerFragment.create(args), "sub");
+                    com.maohub.ui.fragment.ImagePagerFragment.create(args), "image");
         } else {
             context.startActivity(new Intent(context, ImageViewerActivity.class).putExtras(args));
         }
