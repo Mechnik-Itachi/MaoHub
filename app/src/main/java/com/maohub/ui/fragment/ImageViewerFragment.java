@@ -78,8 +78,7 @@ public class ImageViewerFragment extends Fragment {
     private File file;
 
     private PhotoView photo;
-    private Toolbar toolbar;
-    private TextView info, status;
+    String infoText;
     private ProgressRing ring;
     private View loading, error;
 
@@ -136,26 +135,16 @@ public class ImageViewerFragment extends Fragment {
         downloadName = args.getString("downloadName");
 
         photo = view.findViewById(R.id.photo);
-        toolbar = view.findViewById(R.id.image_toolbar);
-        info = view.findViewById(R.id.image_info);
         status = view.findViewById(R.id.image_status);
         ring = view.findViewById(R.id.image_progress);
         loading = view.findViewById(R.id.image_loading);
         error = view.findViewById(R.id.image_error);
 
-        toolbar.setTitle(name);
-        toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
-        toolbar.setNavigationOnClickListener(v -> close());
-        toolbar.inflateMenu(R.menu.menu_image_viewer);
-        toolbar.getMenu().findItem(R.id.action_delete_file).setVisible(args.getBoolean("canDelete"));
-        toolbar.setOnMenuItemClickListener(this::onMenuClick);
-
         photo.setMaximumScale(10f);
         photo.setMediumScale(3f);
-        photo.setOnViewTapListener((v, x, y) -> togglePanels());
+        photo.setOnViewTapListener((v, x, y) -> pager().togglePanels());
         view.findViewById(R.id.image_retry).setOnClickListener(v -> load());
 
-        setBottomBar(View.GONE);
         load();
     }
 
@@ -163,24 +152,7 @@ public class ImageViewerFragment extends Fragment {
     public void onDestroyView() {
         if (call != null) call.cancel();
         if (file != null) file.delete();
-        setBottomBar(View.VISIBLE);
         super.onDestroyView();
-    }
-
-    private void setBottomBar(int visibility) {
-        View bar = requireActivity().findViewById(R.id.bottom_bar);
-        if (bar != null) bar.setVisibility(visibility);
-    }
-
-    private void close() {
-        if (requireActivity() instanceof MainActivity) getParentFragmentManager().popBackStack();
-        else requireActivity().finish();
-    }
-
-    private void togglePanels() {
-        int visibility = toolbar.getVisibility() == View.VISIBLE ? View.INVISIBLE : View.VISIBLE;
-        toolbar.setVisibility(visibility);
-        info.setVisibility(visibility);
     }
 
     private void load() {
@@ -326,7 +298,8 @@ public class ImageViewerFragment extends Fragment {
 
     private void showLoaded(String what, long size) {
         loading.setVisibility(View.GONE);
-        info.setText(what + " · " + Formatter.formatShortFileSize(requireContext(), size));
+        infoText = what + " · " + Formatter.formatShortFileSize(requireContext(), size);
+        pager().refresh(this);
     }
 
     private void showError(String message) {
@@ -336,7 +309,7 @@ public class ImageViewerFragment extends Fragment {
                 StringUtils.isBlank(message) ? getString(R.string.image_load_failed) : message);
     }
 
-    private boolean onMenuClick(MenuItem item) {
+    boolean onMenuClick(MenuItem item) {
         int id = item.getItemId();
         if (id == R.id.action_share) {
             AppOpener.shareText(requireActivity(), pageUrl);
@@ -383,7 +356,11 @@ public class ImageViewerFragment extends Fragment {
                     if (!isAdded()) return;
                     requireActivity().getSupportFragmentManager()
                             .setFragmentResult(FILE_DELETED, new Bundle());
-                    if (!getParentFragmentManager().isStateSaved()) close();
+                    if (!requireParentFragment().getParentFragmentManager().isStateSaved()) pager().close();
                 }, e -> Toast.makeText(context, e.getMessage(), Toast.LENGTH_LONG).show());
+    }
+    
+    private ImagePagerFragment pager() {
+        return (ImagePagerFragment) requireParentFragment();
     }
 }
