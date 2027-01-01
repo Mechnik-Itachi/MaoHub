@@ -8,7 +8,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import androidx.core.view.ViewCompat;
 import androidx.core.view.WindowInsetsCompat;
 
-import com.maohub.ui.fragment.ImageViewerFragment;
+import com.maohub.ui.fragment.ImagePagerFragment;
 
 /** Просмотрщик картинок поверх редактора, чтобы не закрывать его. */
 public class ImageViewerActivity extends AppCompatActivity {
@@ -26,7 +26,7 @@ public class ImageViewerActivity extends AppCompatActivity {
         });
         if (state == null) {
             getSupportFragmentManager().beginTransaction()
-                    .add(android.R.id.content, ImageViewerFragment.create(getIntent().getExtras()))
+                    .add(android.R.id.content, ImagePagerFragment.create(getIntent().getExtras()))
                     .commit();
         }
     }
