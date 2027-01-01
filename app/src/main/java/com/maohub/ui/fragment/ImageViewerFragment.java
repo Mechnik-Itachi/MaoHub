@@ -175,6 +175,18 @@ public class ImageViewerFragment extends Fragment {
         View root = requireView();
         File target = new File(requireContext().getCacheDir(), "viewer_" + System.nanoTime());
         file = target;
+        String source = requireArguments().getString("svg");
+        if (source != null) {
+            try (OutputStream out = new FileOutputStream(target)) {
+                out.write(source.getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                out.flush();
+                photo.setBackgroundColor(0xFF6E7681);
+                showSvg(renderSvg(target), target.length());
+            } catch (Exception e) {
+                showError(e.getMessage());
+            }
+            return;
+        }
         call = CLIENT.newCall(request.build());
         call.enqueue(new Callback() {
             @Override
