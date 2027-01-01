@@ -273,4 +273,27 @@ public class ViewUtils {
         return labelsText;
     }
 
+    public static void withStatusBarHeight(@NonNull View view,
+            @NonNull androidx.core.util.Consumer<Integer> action) {
+        if (!androidx.core.view.ViewCompat.isAttachedToWindow(view)) {
+            view.addOnAttachStateChangeListener(new View.OnAttachStateChangeListener() {
+                @Override
+                public void onViewAttachedToWindow(View v) {
+                    v.removeOnAttachStateChangeListener(this);
+                    withStatusBarHeight(v, action);
+                }
+    
+                @Override
+                public void onViewDetachedFromWindow(View v) {
+                }
+            });
+            return;
+        }
+        androidx.core.view.WindowInsetsCompat insets =
+                androidx.core.view.ViewCompat.getRootWindowInsets(view);
+        if (insets != null) {
+            action.accept(insets.getInsets(
+                    androidx.core.view.WindowInsetsCompat.Type.statusBars()).top);
+        }
+    }
 }
