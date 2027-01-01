@@ -28,6 +28,8 @@ public class ImagePagerFragment extends Fragment {
     private TextView info;
     private ImageViewerFragment current;
 
+    public static ArrayList<Bundle> pendingItems;
+
     public static ImagePagerFragment create(@NonNull Bundle args) {
         ImagePagerFragment fragment = new ImagePagerFragment();
         fragment.setArguments(args);
@@ -42,9 +44,13 @@ public class ImagePagerFragment extends Fragment {
 
     @Override
     public void onViewCreated(@NonNull View view, @Nullable Bundle state) {
-        ArrayList<Bundle> items = requireArguments().getParcelableArrayList("items");
         toolbar = view.findViewById(R.id.image_toolbar);
         info = view.findViewById(R.id.image_info);
+        final ArrayList<Bundle> items = pendingItems;
+        if (items == null) {
+            view.post(this::close);
+            return;
+        }
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         toolbar.setNavigationOnClickListener(v -> close());
         toolbar.inflateMenu(R.menu.menu_image_viewer);
