@@ -9,6 +9,10 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.widget.Toolbar;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
 import androidx.fragment.app.Fragment;
 import androidx.fragment.app.FragmentStatePagerAdapter;
 import androidx.viewpager.widget.ViewPager;
@@ -71,10 +75,20 @@ public class ImagePagerFragment extends Fragment {
         });
         pager.setCurrentItem(requireArguments().getInt("index"));
         setBottomBar(View.GONE);
+        if (requireActivity() instanceof MainActivity) {
+            view.post(() -> {
+                WindowInsetsCompat insets = ViewCompat.getRootWindowInsets(view);
+                if (insets != null) {
+                    toolbar.setPadding(0,
+                            insets.getInsets(WindowInsetsCompat.Type.statusBars()).top, 0, 0);
+                }
+            });
+        }
     }
 
     @Override
     public void onDestroyView() {
+        showSystemBars(true);
         setBottomBar(View.VISIBLE);
         current = null;
         super.onDestroyView();
@@ -90,9 +104,19 @@ public class ImagePagerFragment extends Fragment {
     }
 
     void togglePanels() {
-        int visibility = toolbar.getVisibility() == View.VISIBLE ? View.INVISIBLE : View.VISIBLE;
-        toolbar.setVisibility(visibility);
-        info.setVisibility(visibility);
+        boolean show = toolbar.getVisibility() != View.VISIBLE;
+        toolbar.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
+        info.setVisibility(show ? View.VISIBLE : View.INVISIBLE);
+        showSystemBars(show);
+    }
+    
+    private void showSystemBars(boolean show) {
+        WindowInsetsControllerCompat controller = WindowCompat.getInsetsController(
+                requireActivity().getWindow(), requireView());
+        controller.setSystemBarsBehavior(
+                WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE);
+        if (show) controller.show(WindowInsetsCompat.Type.systemBars());
+        else controller.hide(WindowInsetsCompat.Type.systemBars());
     }
 
     void close() {
