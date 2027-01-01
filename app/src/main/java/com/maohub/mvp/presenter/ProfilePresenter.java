@@ -38,7 +38,7 @@ public class ProfilePresenter extends BasePresenter<IProfileContract.View>
     @AutoAccess String loginId;
     @AutoAccess String userAvatar;
     private User user;
-    private boolean following = false;
+    private Boolean following;
 
     private boolean isTransitionComplete = false;
     private boolean isWaitForTransition = false;
@@ -110,7 +110,11 @@ public class ProfilePresenter extends BasePresenter<IProfileContract.View>
     }
 
     public boolean isFollowing() {
-        return following;
+        return Boolean.TRUE.equals(following);
+    }
+    
+    public boolean isFollowingKnown() {
+        return following != null;
     }
 
     public boolean isUser(){
@@ -122,16 +126,21 @@ public class ProfilePresenter extends BasePresenter<IProfileContract.View>
     }
 
     private void checkFollowingStatus(){
-        checkStatus(
-                getUserService().checkFollowing(loginId),
-                new CheckStatusCallback() {
+        generalRxHttpExecute(getUserService().checkFollowing(loginId),
+                new com.maohub.http.core.HttpSubscriber<>(new HttpObserver<okhttp3.ResponseBody>() {
                     @Override
-                    public void onChecked(boolean status) {
-                        following = status;
+                    public void onError(Throwable error) {
+                    }
+    
+                    @Override
+                    public void onSuccess(HttpResponse<okhttp3.ResponseBody> response) {
+                        int code = response.getOriResponse().code();
+                        // 204 = подписан, 404 = нет, остальное (лимит, 5xx) ничего не значит
+                        if (code != 204 && code != 404) return;
+                        following = code == 204;
                         mView.invalidateOptionsMenu();
                     }
-                }
-        );
+                }));
     }
 
     @Override
