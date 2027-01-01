@@ -134,6 +134,7 @@ public interface RepoService {
 
     @NonNull @GET("repos/{owner}/{repo}/contents/{path}")
     Observable<Response<ArrayList<FileModel>>> getRepoFiles(
+            @Header("forceNetWork") boolean forceNetWork,
             @Path("owner") String owner,
             @Path("repo") String repo,
             @Path(value = "path", encoded = true) String path,
