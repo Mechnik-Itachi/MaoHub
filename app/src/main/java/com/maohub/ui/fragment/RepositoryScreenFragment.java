@@ -121,14 +121,11 @@ public class RepositoryScreenFragment extends BaseFragment<RepositoryPresenter>
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         toolbar.setNavigationOnClickListener(v -> getParentFragmentManager().popBackStack());
         toolbar.setOnMenuItemClickListener(this::onMenuClick);
-        androidx.core.view.WindowInsetsCompat insets = androidx.core.view.ViewCompat
-                .getRootWindowInsets(requireActivity().getWindow().getDecorView());
-        if (insets != null) {
-            int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
+        com.maohub.util.ViewUtils.withStatusBarHeight(root, top -> {
             setTopMargin(toolbar, top);
             setTopMargin(root.findViewById(R.id.header_text),
                     top + Math.round(86 * getResources().getDisplayMetrics().density));
-        }
+        });
         toolbarTitle.setText(mPresenter.getRepoName());
         toolbarTitle.setSelected(true);
         toolbarTitleContainer.setOnClickListener(v -> {
