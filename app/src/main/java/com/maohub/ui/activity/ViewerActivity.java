@@ -63,6 +63,15 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         open(context, intent);
     }
 
+    public static void showFromFiles(@NonNull Context context, @NonNull FileModel fileModel,
+                                    @Nullable String repoName, boolean canDelete) {
+        Intent intent = new Intent(context, ViewerActivity.class);
+        intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.RepoFile)
+                .put("fileModel", fileModel).put("repoName", repoName).build());
+        intent.putExtra("canDelete", canDelete);
+        open(context, intent);
+    }
+
     public static void show(@NonNull Context context, @NonNull String url
             , @Nullable String htmlUrl){
         show(context, url, htmlUrl, null);
