@@ -253,14 +253,14 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
         codeView.setPinLineNumber(PrefUtils.isCodeLineNumbersPin());
         CodeHighlighter.apply(codeView, "f." + extension, AppUtils.isNightMode());
         loader.setVisibility(View.GONE);
-        getActivity().invalidateOptionsMenu();
+        updateMenu();
     }
 
     @Override
     public void loadDiffFile(@NonNull String text) {
         webView.setDiffFileSource(text, wrap);
         webView.setContentChangedListener(this);
-        getActivity().invalidateOptionsMenu();
+        updateMenu();
         loader.setVisibility(View.VISIBLE);
         loader.setIndeterminate(false);
     }
@@ -426,7 +426,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     
     @Override
     public void onWritePermissionLoaded() {
-        getActivity().invalidateOptionsMenu();
+        updateMenu();
         refreshMenu();
     }
     
@@ -505,5 +505,13 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     private void notifyFilesChanged() {
         requireActivity().getSupportFragmentManager().setFragmentResult(
                 ImageViewerFragment.FILE_DELETED, new Bundle());
+    }
+    
+    private void updateMenu() {
+        if (getParentFragment() instanceof ViewerScreenFragment) {
+            ((ViewerScreenFragment) getParentFragment()).refreshMenu();
+        } else {
+            getActivity().invalidateOptionsMenu();
+        }
     }
 }
