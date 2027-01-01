@@ -109,7 +109,7 @@ public class VectorToSvg {
             out.append(' ').append(kind).append("=\"none\"");
             return;
         }
-        long argb = argb(tint != null ? tint : value);
+                long argb = tinted(argb(value));
         out.append(' ').append(kind).append("=\"").append(rgb(argb)).append("\" ")
                 .append(kind).append("-opacity=\"")
                 .append(alpha * (argb >>> 24) / 255f).append('"');
@@ -151,7 +151,7 @@ public class VectorToSvg {
     }
 
     private void stop(float offset, String color) {
-        long argb = argb(color);
+        long argb = tinted(argb(color));
         defs.append("<stop offset=\"").append(offset).append("\" stop-color=\"")
                 .append(rgb(argb)).append("\" stop-opacity=\"")
                 .append((argb >>> 24) / 255f).append("\"/>");
@@ -184,5 +184,12 @@ public class VectorToSvg {
     private static void copy(StringBuilder out, Element e, String from, String to) {
         String v = e.getAttribute(from);
         if (!v.isEmpty()) out.append(' ').append(to).append("=\"").append(v).append('"');
+    }
+    
+    private long tinted(long color) {
+        if (tint == null) return color;
+        long t = argb(tint);
+        long alpha = (color >>> 24) * (t >>> 24) / 255;
+        return (alpha << 24) | (t & 0xFFFFFF);
     }
 }
