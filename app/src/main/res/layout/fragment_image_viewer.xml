@@ -60,20 +60,4 @@
             android:textColor="#00C853"/>
     </LinearLayout>
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/image_toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="#CC000000"
-        android:theme="@style/ThemeOverlay.AppCompat.Dark.ActionBar"
-        app:popupTheme="@style/ThemeOverlay.AppCompat.Dark"/>
-
-    <TextView
-        android:id="@+id/image_info"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_gravity="bottom"
-        android:gravity="center"
-        android:padding="12dp"
-        android:textColor="#8B949E"/>
 </FrameLayout>
