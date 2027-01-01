@@ -597,4 +597,6 @@
     <string name="accounts">Аккаунты</string>
 
     <string name="log_not_ready">Лог будет после завершения Задачи</string>
+    <string name="retry">Повторить</string>
+    <string name="image_load_failed">Не удалось загрузить картинку</string>
 </resources>
