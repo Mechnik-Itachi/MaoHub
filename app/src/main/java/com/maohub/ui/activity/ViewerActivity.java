@@ -206,12 +206,9 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
     private static void open(Context context, Intent intent) {
         android.os.Bundle image = com.maohub.ui.fragment.ImageViewerFragment.argsFrom(intent.getExtras());
         if (image != null) {
-            if (context instanceof MainActivity) {
-                ((MainActivity) context).pushScreen(
-                        com.maohub.ui.fragment.ImageViewerFragment.create(image), "sub");
-            } else {
-                context.startActivity(new Intent(context, ImageViewerActivity.class).putExtras(image));
-            }
+            java.util.ArrayList<android.os.Bundle> one = new java.util.ArrayList<>();
+            one.add(image);
+            openPager(context, one, 0);
             return;
         }
         if (context instanceof MainActivity) {
@@ -220,5 +217,54 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
             return;
         }
         context.startActivity(intent);
+    }
+    
+    private static void openPager(Context context,
+                                java.util.ArrayList<android.os.Bundle> items, int index) {
+        android.os.Bundle args = new android.os.Bundle();
+        args.putParcelableArrayList("items", items);
+        args.putInt("index", index);
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).pushScreen(
+                    com.maohub.ui.fragment.ImagePagerFragment.create(args), "sub");
+        } else {
+            context.startActivity(new Intent(context, ImageViewerActivity.class).putExtras(args));
+        }
+    }
+    
+    public static void showFolderImages(Context context, java.util.List<FileModel> files,
+                                        FileModel clicked, String repoName, boolean canDelete) {
+        java.util.ArrayList<android.os.Bundle> items = new java.util.ArrayList<>();
+        int index = 0;
+        for (FileModel file : files) {
+            android.os.Bundle extras = BundleHelper.builder().put("viewerType", ViewerType.RepoFile)
+                    .put("fileModel", file).put("repoName", repoName).build();
+            extras.putBoolean("canDelete", canDelete);
+            android.os.Bundle item = com.maohub.ui.fragment.ImageViewerFragment.argsFrom(extras);
+            if (item == null || file.isDir()) continue;
+            if (file == clicked) index = items.size();
+            items.add(item);
+        }
+        if (!items.isEmpty()) openPager(context, items, index);
+    }
+    
+    /** false, если нажатой картинки нет в списке. */
+    public static boolean showPageImages(Context context, org.json.JSONArray images, String clicked) {
+        java.util.ArrayList<android.os.Bundle> items = new java.util.ArrayList<>();
+        int index = -1;
+        for (int i = 0; i < images.length(); i++) {
+            org.json.JSONObject image = images.optJSONObject(i);
+            String src = image.optString("src"), name = image.optString("name");
+            android.os.Bundle extras = BundleHelper.builder().put("viewerType", ViewerType.Image)
+                    .put("imageUrl", src)
+                    .put("title", name.substring(name.lastIndexOf('/') + 1)).build();
+            android.os.Bundle item = com.maohub.ui.fragment.ImageViewerFragment.argsFrom(extras);
+            if (item == null) continue;
+            if (clicked.equals(src) || clicked.equals(image.optString("href"))) index = items.size();
+            items.add(item);
+        }
+        if (index < 0) return false;
+        openPager(context, items, index);
+        return true;
     }
 }
