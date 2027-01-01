@@ -636,4 +636,6 @@
     <string name="log_not_ready">The log will be available when the job finishes</string>
     <string name="retry">Retry</string>
     <string name="image_load_failed">Could not load the image</string>
+
+    <string name="preview_vector">Preview</string>
 </resources>
