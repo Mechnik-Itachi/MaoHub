@@ -228,7 +228,24 @@ public class CodeWebView extends WebView {
 
     private void startActivity(Uri uri){
         if(uri == null) return;
-        AppOpener.launchUrl(getContext(), uri);
+        String url = uri.toString();
+        if (!com.maohub.util.GitHubHelper.isImage(url)
+                && !"camo.githubusercontent.com".equals(uri.getHost())) {
+            AppOpener.launchUrl(getContext(), uri);
+            return;
+        }
+        // все картинки страницы, кроме мелких значков
+        String js = "Array.from(document.images)"
+                + ".filter(i => !(i.naturalHeight > 0 && i.naturalHeight < 48))"
+                + ".map(i => ({src: i.src, name: i.dataset.canonicalSrc || i.src,"
+                + " href: i.closest('a') ? i.closest('a').href : ''}))";
+        evaluateJavascript(js, value -> {
+            try {
+                if (com.maohub.ui.activity.ViewerActivity.showPageImages(
+                        getContext(), new org.json.JSONArray(value), url)) return;
+            } catch (org.json.JSONException ignored) {
+            }
+            AppOpener.launchUrl(getContext(), uri);
+        });
     }
 }
-
