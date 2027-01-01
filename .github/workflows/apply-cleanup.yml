@@ -1,0 +1,37 @@
+name: Apply cleanup
+
+on:
+  push:
+    paths: ['maohub-cleanup.zip']
+
+permissions:
+  contents: write
+
+jobs:
+  apply:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unpack, delete old Activities, commit
+        run: |
+          unzip -o maohub-cleanup.zip
+          rm -f app/src/main/java/com/maohub/ui/activity/AboutActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/CommitDetailActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/CommitsListActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/IssueDetailActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/IssuesActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/ProfileActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/ReleaseInfoActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/ReleasesActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/RepoListActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/RepositoryActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/SearchActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/SettingsActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/TrendingActivity.java
+          rm -f app/src/main/java/com/maohub/ui/activity/UserListActivity.java
+          rm maohub-cleanup.zip
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git commit -m "Remove old Activities"
+          git push
