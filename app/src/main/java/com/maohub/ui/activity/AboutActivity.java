@@ -27,6 +27,11 @@ import com.maohub.util.ThemeHelper;
 public class AboutActivity extends MaterialAboutActivity {
 
     public static void show(@NonNull Context context){
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).pushScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(R.string.about, new com.maohub.ui.fragment.AboutFragment()), "sub");
+            return;
+        }
         Intent intent = new Intent(context, AboutActivity.class);
         context.startActivity(intent);
     }

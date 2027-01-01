@@ -23,7 +23,8 @@ public class BrowserFilterActivity extends AppCompatActivity {
     protected void onCreate(@Nullable Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         if(AppData.INSTANCE.getLoggedUser() != null){
-            handleBrowserUri(this, getIntent().getData());
+            startActivity(new Intent(this, MainActivity.class)
+                    .setData(getIntent().getData()));
         } else {
             Intent intent = new Intent(this, SplashActivity.class);
             intent.setData(getIntent().getData());
@@ -33,11 +34,10 @@ public class BrowserFilterActivity extends AppCompatActivity {
     }
 
     public static void handleBrowserUri(@NonNull Activity activity, @NonNull Uri uri){
-        //handle shortcuts redirection
         if (uri.toString().equals("trending")){
-            activity.startActivity(new Intent(activity, TrendingActivity.class));
+            TrendingActivity.show(activity);
         } else if (uri.toString().equals("search")){
-            activity.startActivity(new Intent(activity, SearchActivity.class));
+            SearchActivity.show(activity);
         } else {
             AppOpener.launchUrl(activity, uri);
         }

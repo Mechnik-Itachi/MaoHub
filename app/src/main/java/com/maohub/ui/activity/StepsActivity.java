@@ -18,6 +18,14 @@ public class StepsActivity extends SingleFragmentActivity<IBaseContract.Presente
 
     public static void show(@NonNull Activity activity, @NonNull String user,
                             @NonNull String repo, @NonNull WorkflowJob job) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(R.string.app_name, com.maohub.ui.fragment.StepsFragment
+                            .create(user, repo, job.getId(), new Gson().toJson(job)))
+                    .withTitle(job.getName())
+                    .withSubtitle(user + "/" + repo), "sub");
+            return;
+        }
         activity.startActivity(new Intent(activity, StepsActivity.class)
                 .putExtras(BundleHelper.builder()
                         .put("user", user)

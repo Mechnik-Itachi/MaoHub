@@ -28,6 +28,8 @@ import com.maohub.util.StringUtils;
 
 public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Presenter, ViewerFragment> {
 
+    public static CommitFile pendingCommitFile;
+
     public enum ViewerType{
         RepoFile, MarkDown, DiffFile, Image, HtmlSource
     }
@@ -37,7 +39,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         Intent intent = new Intent(context, ViewerActivity.class);
         intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.HtmlSource)
                 .put("title", title).put("source", htmlSource).build());
-        context.startActivity(intent);
+        open(context, intent);
     }
 
     public static void showMdSource(@NonNull Context context, @NonNull String title,
@@ -45,7 +47,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         Intent intent = new Intent(context, ViewerActivity.class);
         intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.MarkDown)
                 .put("title", title).put("source", mdSource).build());
-        context.startActivity(intent);
+        open(context, intent);
     }
 
     public static void showImage(@NonNull Context context, @NonNull String imageUrl){
@@ -58,7 +60,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         Intent intent = new Intent(context, ViewerActivity.class);
         intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.Image)
                 .put("title", title).put("imageUrl", imageUrl).build());
-        context.startActivity(intent);
+        open(context, intent);
     }
 
     public static void show(@NonNull Context context, @NonNull String url
@@ -86,20 +88,20 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         Intent intent = new Intent(context, ViewerActivity.class);
         intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.RepoFile)
                 .put("fileModel", fileModel).put("repoName", repoName).build());
-        context.startActivity(intent);
+        open(context, intent);
     }
 
     public static void showForDiff(@NonNull Context context, @NonNull CommitFile commitFile){
+        pendingCommitFile = commitFile;
         Intent intent = new Intent(context, ViewerActivity.class);
-        intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.DiffFile)
-                .put("commitFile", commitFile).build());
-        context.startActivity(intent);
+        intent.putExtras(BundleHelper.builder().put("viewerType", ViewerType.DiffFile).build());
+        open(context, intent);
     }
 
     @AutoAccess ViewerType viewerType;
 
     @AutoAccess FileModel fileModel;
-    @AutoAccess CommitFile commitFile;
+    CommitFile commitFile;
     @AutoAccess String repoName;
 
     @AutoAccess String title;
@@ -116,6 +118,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
 
     @Override
     protected void initView(Bundle savedInstanceState) {
+        if (ViewerType.DiffFile.equals(viewerType)) commitFile = pendingCommitFile;
         super.initView(savedInstanceState);
         setToolbarTitle("");
     }
@@ -184,17 +187,19 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
     }
     
     public static final int EDIT_FILE_REQUEST_CODE = 101;
-
-    @Override
-    protected void onActivityResult(int requestCode, int resultCode, Intent data) {
-        super.onActivityResult(requestCode, resultCode, data);
-        if (resultCode != RESULT_OK || requestCode != EDIT_FILE_REQUEST_CODE) return;
-        getFragment().onFileEdited(com.maohub.ui.activity.CodeEditorActivity.pendingText);
-    }
     
     public String getViewerTitle() {
         if (ViewerType.RepoFile.equals(viewerType)) return fileModel.getName();
         if (ViewerType.DiffFile.equals(viewerType)) return commitFile.getShortFileName();
         return title;
+    }
+    
+    private static void open(Context context, Intent intent) {
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).pushScreen(
+                    com.maohub.ui.fragment.ViewerScreenFragment.create(intent.getExtras()), "sub");
+            return;
+        }
+        context.startActivity(intent);
     }
 }

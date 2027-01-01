@@ -138,4 +138,14 @@ public class TraceFragment extends ListFragment<TracePresenter, TraceAdapter>
         mPresenter.clearTraces();
     }
     
+    @Override
+    public boolean onOptionsItemSelected(android.view.MenuItem item) {
+        if (item.getItemId() != R.id.action_clear) return false;
+        new androidx.appcompat.app.AlertDialog.Builder(getActivity())
+                .setMessage(R.string.history_clear_confirm)
+                .setPositiveButton(R.string.history_clear, (d, w) -> clearHistory())
+                .setNegativeButton(R.string.cancel, null)
+                .show();
+        return true;
+    }
 }

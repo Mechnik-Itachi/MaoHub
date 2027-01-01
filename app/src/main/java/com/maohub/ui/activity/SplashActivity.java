@@ -29,11 +29,8 @@ public class SplashActivity extends BaseActivity<SplashPresenter> implements ISp
     public void showMainPage() {
         delayFinish();
         Uri dataUri = getIntent().getData();
-        if (dataUri == null) {
-            startActivity(new Intent(getActivity(), MainActivity.class));
-        } else {
-            BrowserFilterActivity.handleBrowserUri(getActivity(), dataUri);
-        }
+        startActivity(new Intent(getActivity(), MainActivity.class)
+                .setData(getIntent().getData()));
     }
 
     @Override

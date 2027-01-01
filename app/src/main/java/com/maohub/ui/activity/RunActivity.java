@@ -26,6 +26,17 @@ public class RunActivity extends SingleFragmentActivity<IBaseContract.Presenter,
 
     public static void show(@NonNull Activity activity, @NonNull String user,
                         @NonNull String repo, @NonNull WorkflowRun run, boolean canWrite) {
+        if (activity instanceof MainActivity) {
+            com.maohub.ui.fragment.JobsFragment jobs = com.maohub.ui.fragment.JobsFragment
+                    .create(user, repo, run.getId(), new Gson().toJson(run));
+            jobs.getArguments().putBoolean("canWrite", canWrite);
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(R.string.app_name, jobs)
+                    .withTitle("#" + run.getRunNumber())
+                    .withSubtitle(user + "/" + repo)
+                    .withMenu(R.menu.menu_run), "sub");
+            return;
+        }
         activity.startActivity(new Intent(activity, RunActivity.class)
                 .putExtras(BundleHelper.builder()
                         .put("user", user)

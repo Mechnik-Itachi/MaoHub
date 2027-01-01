@@ -157,68 +157,61 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
 
     private void addRedirectionMenuItem(ContextMenu menu, ActivityRedirectionModel model) {
         String text = null;
-        Intent intent = null;
+        Runnable action = null;
         String owner = model.getOwner();
         String repo = model.getRepoName();
         switch (model.getType()) {
             case User:
                 text = getString(R.string.user) + " " + model.getActor();
-                intent = ProfileActivity.createIntent(getActivity(), model.getActor());
+                action = () -> ProfileActivity.show(getActivity(), model.getActor());
                 break;
             case Repo:
                 text = getString(R.string.repo) + " " + repo;
-                intent = RepositoryActivity.createIntent(getActivity(), owner, repo);
+                action = () -> RepositoryActivity.show(getActivity(), owner, repo);
                 break;
             case Fork:
                 text = getString(R.string.forks) + " " + repo;
-                intent = RepositoryActivity.createIntent(getActivity(), model.getActor(), repo);
+                action = () -> RepositoryActivity.show(getActivity(), model.getActor(), repo);
                 break;
-
             case Issues:
                 text = getString(R.string.issues_list);
-                intent = IssuesActivity.createIntentForRepo(getActivity(), owner, repo);
+                action = () -> IssuesActivity.showForRepo(getActivity(), owner, repo);
                 break;
             case Issue:
                 text = getString(R.string.issue) + " " + model.getIssue().getNumber();
-                intent = IssueDetailActivity.createIntent(getActivity(), owner,
-                        repo, model.getIssue().getNumber());
+                action = () -> IssueDetailActivity.show(getActivity(), owner, repo,
+                        model.getIssue().getNumber());
                 break;
-
             case Commits:
                 text = getString(R.string.commits_list);
-                intent = CommitsListActivity.createIntentForRepo(getActivity(), owner,
-                        repo, model.getBranch());
+                action = () -> CommitsListActivity.showForRepo(getActivity(), owner, repo,
+                        model.getBranch());
                 break;
             case CommitCompare:
                 text = getString(R.string.compare);
-                intent = CommitsListActivity.createIntentForCompare(getActivity(), owner,
-                        repo, model.getDiffBefore(), model.getDiffHead());
+                action = () -> CommitsListActivity.showForCompare(getActivity(), owner, repo,
+                        model.getDiffBefore(), model.getDiffHead());
                 break;
             case Commit:
                 text = getString(R.string.commit) + " " + model.getCommitSha().substring(0, 7);
-                intent = CommitDetailActivity.createIntent(getActivity(), owner,
-                        repo, model.getCommitSha());
+                action = () -> CommitDetailActivity.show(getActivity(), owner, repo,
+                        model.getCommitSha());
                 break;
-
             case Releases:
                 text = getString(R.string.releases_list);
-                intent = ReleasesActivity.createIntent(getActivity(), owner, repo);
+                action = () -> ReleasesActivity.show(getActivity(), owner, repo);
                 break;
             case Release:
                 text = getString(R.string.release) + " " + model.getRelease().getTagName();
-                intent = ReleaseInfoActivity.createIntent(getActivity(), owner,
-                        repo, model.getRelease().getTagName());
+                action = () -> ReleaseInfoActivity.show(getActivity(), owner, repo,
+                        model.getRelease().getTagName());
                 break;
         }
-        menu.add(text).setIntent(intent);
-    }
-
-    @Override
-    public boolean onContextItemSelected(MenuItem item) {
-        if (item.getIntent() != null) {
-            startActivity(item.getIntent());
-        }
-        return true;
+        Runnable target = action;
+        menu.add(text).setOnMenuItemClickListener(item -> {
+            if (target != null) target.run();
+            return true;
+        });
     }
 
     @Override

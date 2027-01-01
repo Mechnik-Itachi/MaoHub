@@ -18,6 +18,12 @@ public class TraceActivity extends
         SingleFragmentActivity<IBaseContract.Presenter, TraceFragment> {
 
     public static void show(@NonNull Activity activity) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).openScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(R.string.trace, com.maohub.ui.fragment.TraceFragment.create())
+                    .withMenu(R.menu.menu_history), "history");
+            return;
+        }
         activity.startActivity(new Intent(activity, TraceActivity.class));
     }
 

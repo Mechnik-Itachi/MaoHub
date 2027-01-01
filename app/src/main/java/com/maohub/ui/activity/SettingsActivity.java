@@ -33,6 +33,11 @@ public class SettingsActivity extends SingleFragmentActivity<SettingsPresenter, 
         SettingsFragment.SettingsCallBack{
 
     public static void show(@NonNull Activity activity, int requestCode){
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(
+                    new com.maohub.ui.fragment.SettingsScreenFragment(), "sub");
+            return;
+        }
         Intent intent = new Intent(activity, SettingsActivity.class);
         activity.startActivityForResult(intent, requestCode);
     }

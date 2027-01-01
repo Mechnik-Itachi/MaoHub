@@ -34,7 +34,7 @@ public class RepoListActivity extends SingleFragmentActivity<IBaseContract.Prese
                             @NonNull String user){
         Intent intent = new Intent(context, RepoListActivity.class);
         intent.putExtras(BundleHelper.builder().put("type", type).put("user", user).build());
-        context.startActivity(intent);
+        open(context, intent);
     }
 
     public static void showCollection(@NonNull Context context, @NonNull Collection collection){
@@ -43,7 +43,7 @@ public class RepoListActivity extends SingleFragmentActivity<IBaseContract.Prese
                 .put("type", RepositoriesFragment.RepositoriesType.COLLECTION)
                 .put("collection", collection)
                 .build());
-        context.startActivity(intent);
+        open(context, intent);
     }
 
     public static void showTopic(@NonNull Context context, @NonNull Topic topic){
@@ -52,7 +52,7 @@ public class RepoListActivity extends SingleFragmentActivity<IBaseContract.Prese
                 .put("type", RepositoriesFragment.RepositoriesType.TOPIC)
                 .put("topic", topic)
                 .build());
-        context.startActivity(intent);
+        open(context, intent);
     }
 
     public static void showForks(@NonNull Context context,
@@ -63,7 +63,7 @@ public class RepoListActivity extends SingleFragmentActivity<IBaseContract.Prese
                 .put("user", user)
                 .put("repo", repo)
                 .build());
-        context.startActivity(intent);
+        open(context, intent);
     }
 
     @AutoAccess RepositoriesFragment.RepositoriesType type;
@@ -203,4 +203,12 @@ public class RepoListActivity extends SingleFragmentActivity<IBaseContract.Prese
         }
     }
 
+    private static void open(Context context, Intent intent) {
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).pushScreen(com.maohub.ui.fragment.RepoListScreenFragment
+                    .create(intent.getExtras()), "sub");
+            return;
+        }
+        context.startActivity(intent);
+    }
 }

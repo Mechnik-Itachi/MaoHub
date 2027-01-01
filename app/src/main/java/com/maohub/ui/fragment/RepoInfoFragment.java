@@ -269,7 +269,8 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         repoTitleText = binding.repoTitleText;
         forkInfoText = binding.forkInfoText;
         repoCreatedInfoText = binding.repoCreatedInfoText;
-        android.app.Activity act = getActivity();
+        android.view.View act = getParentFragment() != null ? getParentFragment().requireView()
+                : requireActivity().findViewById(android.R.id.content);
         issuesNumText = act.findViewById(R.id.issues_num_text);
         issueLay = act.findViewById(R.id.issues_lay);
         stargazersNumText = act.findViewById(R.id.stargazers_num_text);

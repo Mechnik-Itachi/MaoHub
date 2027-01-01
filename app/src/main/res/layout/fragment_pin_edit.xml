@@ -9,6 +9,5 @@
         android:padding="6dp"
         android:paddingBottom="76dp"
         android:clipToPadding="false"/>
-
-    <include layout="@layout/layout_bottom_bar"/>
+        
 </FrameLayout>

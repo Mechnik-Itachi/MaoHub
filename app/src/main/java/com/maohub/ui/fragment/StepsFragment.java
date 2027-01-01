@@ -39,11 +39,23 @@ public class StepsFragment extends ListFragment<StepsPresenter, StepsAdapter>
         if (steps != null) list.addAll(steps);
         adapter.setData(list);
         postNotifyDataSetChanged();
+        pollHandler.removeCallbacks(pollRunnable);
+        WorkflowJob job = new com.google.gson.Gson()
+                .fromJson(mPresenter.getJobJson(), WorkflowJob.class);
+        if (job != null && !"completed".equals(job.getStatus()) && pollCount++ < 120) {
+            pollHandler.postDelayed(pollRunnable, 5000);
+        }
     }
 
     @Override
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
+        WorkflowJob job = new com.google.gson.Gson()
+                .fromJson(mPresenter.getJobJson(), WorkflowJob.class);
+        if (job == null || !"completed".equals(job.getStatus())) {
+            showInfoToast(getString(R.string.log_not_ready));
+            return;
+        }
         WorkflowJob.Step step = adapter.getData().get(position);
         LogActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(),
                 mPresenter.getJobId(), mPresenter.getJobJson(), position - 1, step.getName());

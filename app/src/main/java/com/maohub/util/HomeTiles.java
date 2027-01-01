@@ -14,7 +14,7 @@ public class HomeTiles {
     /** все доступные кнопки */
     public static final List<String> ALL = Arrays.asList(
             "issues", "trending", "repos", "starred", "notifications", "bookmarks",
-            "drafts", "news", "search", "history", "pinned", "home", "profile");
+            "drafts", "news", "search", "history", "pinned", "public_news", "collections", "topics", "home", "profile");
 
     private static final List<String> DEFAULT_BAR = Arrays.asList(
             "home", "news", "search", "notifications", "profile");
@@ -45,7 +45,8 @@ public class HomeTiles {
     }
 
     public static boolean canBeBar(String id) {
-        return !"history".equals(id) && !"pinned".equals(id);
+        return !"history".equals(id) && !"pinned".equals(id) && !"public_news".equals(id)
+                && !"collections".equals(id) && !"topics".equals(id);
     }
     
     public static List<String> getAll() {
@@ -108,6 +109,9 @@ public class HomeTiles {
             case "profile": return R.drawable.ic_menu_person;
             case "history": return R.drawable.ic_history_clock;
             case "pinned": return R.drawable.ic_menu_repo;
+            case "public_news": return R.drawable.ic_menu_news;
+            case "collections": return R.drawable.ic_collections;
+            case "topics": return R.drawable.ic_topic;
             default: return R.drawable.ic_edit;
         }
     }
@@ -126,6 +130,9 @@ public class HomeTiles {
             case "profile": return R.string.profile;
             case "history": return R.string.trace;
             case "pinned": return R.string.pinned;
+            case "public_news": return R.string.public_news;
+            case "collections": return R.string.repo_collections;
+            case "topics": return R.string.topics;
             default: return R.string.drafts;
         }
     }

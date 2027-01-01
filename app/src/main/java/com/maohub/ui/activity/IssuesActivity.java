@@ -40,12 +40,21 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
     implements ListFragment.ListScrollListener{
 
     public static void showForRepo(@NonNull Activity activity, @NonNull String userId,
-                                   @NonNull String repoName) {
-        Intent intent = createIntentForRepo(activity, userId, repoName);
-        activity.startActivity(intent);
+                                @NonNull String repoName) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.IssuesScreenFragment
+                    .createForRepo(userId, repoName), "issues");
+            return;
+        }
+        activity.startActivity(createIntentForRepo(activity, userId, repoName));
     }
 
     public static void showForUser(@NonNull Activity activity) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).openScreen(
+                    new com.maohub.ui.fragment.IssuesScreenFragment(), "issues");
+            return;
+        }
         Intent intent = new Intent(activity, IssuesActivity.class);
         intent.putExtras(BundleHelper.builder()
                 .put("issuesType", IssuesFilter.Type.User).build());
@@ -170,18 +179,22 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
     }
 
     private IssuesFilter getIssuesFilter(boolean open) {
+        return getIssuesFilter(navViewEnd.getMenu(), issuesType, open);
+    }
+    
+    public static IssuesFilter getIssuesFilter(Menu menu, IssuesFilter.Type issuesType, boolean open) {
         IssuesFilter issuesFilter = new IssuesFilter(issuesType, open ? Issue.IssueState.open
                 : Issue.IssueState.closed);
         if (IssuesFilter.Type.User.equals(issuesType)) {
             MenuItem selectedUserFilterMenu = ViewUtils.getSelectedMenu(
-                    navViewEnd.getMenu().findItem(R.id.nav_type_chooser));
+                    menu.findItem(R.id.nav_type_chooser));
             if (selectedUserFilterMenu != null) {
                 IssuesFilter.UserIssuesFilterType userFilterType =
                         getUserIssuesFilterType(selectedUserFilterMenu.getItemId());
                 issuesFilter.setUserIssuesFilterType(userFilterType);
             }
         }
-        MenuItem sortMenu = ViewUtils.getSelectedMenu(navViewEnd.getMenu().findItem(R.id.nav_sort));
+        MenuItem sortMenu = ViewUtils.getSelectedMenu(menu.findItem(R.id.nav_sort));
         IssuesFilter.SortType sortType = IssuesFilter.SortType.Created;
         SortDirection sortDirection = SortDirection.Desc;
         if (sortMenu != null) {
@@ -210,7 +223,7 @@ public class IssuesActivity extends PagerActivity<IssuesActPresenter>
         return issuesFilter;
     }
 
-    private IssuesFilter.UserIssuesFilterType getUserIssuesFilterType(int itemId) {
+    private static IssuesFilter.UserIssuesFilterType getUserIssuesFilterType(int itemId) {
         if (itemId == R.id.nav_all) {
             return IssuesFilter.UserIssuesFilterType.All;
         } else if (itemId == R.id.nav_created) {

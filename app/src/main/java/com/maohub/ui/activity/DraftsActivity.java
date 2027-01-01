@@ -13,8 +13,13 @@ import com.maohub.ui.fragment.DraftsFragment;
 public class DraftsActivity extends SingleFragmentActivity<IBaseContract.Presenter, DraftsFragment> {
 
     public static void show(@NonNull Activity activity){
-        Intent intent = new Intent(activity, DraftsActivity.class);
-        activity.startActivity(intent);
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).openScreen(
+                    com.maohub.ui.fragment.SimpleScreenFragment.create(
+                            R.string.drafts, com.maohub.ui.fragment.DraftsFragment.create()), "drafts");
+            return;
+        }
+        activity.startActivity(new Intent(activity, DraftsActivity.class));
     }
 
     @Override

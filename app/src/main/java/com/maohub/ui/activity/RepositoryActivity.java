@@ -67,12 +67,22 @@ public class RepositoryActivity extends PagerActivity<RepositoryPresenter>
     public static void show(@NonNull Context activity, @NonNull String owner,
                             @NonNull String repoName) {
         Intent intent = createIntent(activity, owner, repoName);
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.RepositoryScreenFragment
+                    .create(intent.getExtras()), "repository");
+            return;
+        }
         activity.startActivity(intent);
     }
-
+    
     public static void show(@NonNull Context activity, @NonNull Repository repository) {
         Intent intent = new Intent(activity, RepositoryActivity.class);
         intent.putExtra("repository", repository);
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.RepositoryScreenFragment
+                    .create(intent.getExtras()), "repository");
+            return;
+        }
         activity.startActivity(intent);
     }
 

@@ -64,4 +64,13 @@ public interface FragmentComponent {
     void inject(JobsFragment fragment);
     void inject(LogFragment fragment);
     void inject(StepsFragment fragment);
+    void inject(com.maohub.ui.fragment.SearchScreenFragment fragment);
+    void inject(com.maohub.ui.fragment.ProfileScreenFragment fragment);
+    void inject(com.maohub.ui.fragment.TrendingScreenFragment fragment);
+    void inject(com.maohub.ui.fragment.RepositoryScreenFragment fragment);
+    void inject(com.maohub.ui.fragment.IssueScreenFragment fragment);
+    void inject(com.maohub.ui.fragment.CommitScreenFragment fragment);
+    void inject(com.maohub.ui.fragment.UserScreenFragment fragment);
+    void inject(com.maohub.ui.fragment.ReleaseInfoScreenFragment fragment);
+        void inject(com.maohub.ui.fragment.SettingsScreenFragment fragment);
 }

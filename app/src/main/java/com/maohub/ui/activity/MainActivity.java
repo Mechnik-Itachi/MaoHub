@@ -138,6 +138,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @Override
     protected void initView(Bundle savedInstanceState) {
         super.initView(savedInstanceState);
+        com.maohub.util.CrashReport.show(this);
         getSupportFragmentManager().registerFragmentLifecycleCallbacks(
         new androidx.fragment.app.FragmentManager.FragmentLifecycleCallbacks() {
             @Override
@@ -146,6 +147,12 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                     @androidx.annotation.NonNull androidx.fragment.app.Fragment f,
                     @androidx.annotation.NonNull android.view.View v,
                     android.os.Bundle state) {
+                android.view.View scroll = v.findViewById(R.id.scroll_view);
+                if (scroll instanceof androidx.core.widget.NestedScrollView) {
+                    ((android.view.ViewGroup) scroll).setClipToPadding(false);
+                    scroll.setPadding(scroll.getPaddingLeft(), scroll.getPaddingTop(), scroll.getPaddingRight(),
+                            (int) (76 * getResources().getDisplayMetrics().density));
+                }
                 androidx.recyclerview.widget.RecyclerView list = v.findViewById(R.id.recycler_view);
                 if (list == null) return;
                 list.setClipToPadding(false);
@@ -213,6 +220,15 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         mail.setText(StringUtils.isBlank(loginUser.getBio()) ? joinTime : loginUser.getBio());
 
         tabLayout.setVisibility(View.GONE);
+    
+        getSupportFragmentManager().addOnBackStackChangedListener(this::syncScreens);
+        findViewById(R.id.bottom_bar).setElevation(8 * getResources().getDisplayMetrics().density);
+        syncScreens();
+        drawerLayout.setDrawerLockMode(androidx.drawerlayout.widget.DrawerLayout.LOCK_MODE_LOCKED_CLOSED,
+                androidx.core.view.GravityCompat.START);
+        toolbar.setNavigationIcon(null);
+        if (savedInstanceState == null) handleDeepLink(getIntent());
+        else syncScreens();
     }
 
     @Override
@@ -256,6 +272,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             return;
         }
         int id = item.getItemId();
+        closeScreens();
         updateFragmentByNavId(id);
     }
 
@@ -399,6 +416,11 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     @Override
     protected void onActivityResult(int requestCode, int resultCode, Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
+        androidx.fragment.app.Fragment top = getSupportFragmentManager()
+                .findFragmentById(R.id.screen_container);
+        if (top instanceof com.maohub.ui.fragment.IssueScreenFragment) {
+            top.onActivityResult(requestCode, resultCode, data);
+        }
         if (requestCode == SETTINGS_REQUEST_CODE && resultCode == RESULT_OK) {
             recreate();
         }
@@ -498,6 +520,8 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         for (int i = 0; i < ids.size(); i++) {
             if (navId(ids.get(i)) == selectedPage) active = i;
         }
+        int count = getSupportFragmentManager().getBackStackEntryCount();
+        if (count > 0) active = ids.indexOf(getSupportFragmentManager().getBackStackEntryAt(count - 1).getName());
         com.maohub.util.BottomBar.fill(bar, ids, com.maohub.util.HomeTiles.isAvatar(), active);
         for (int i = 0; i < ids.size(); i++) {
             String id = ids.get(i);
@@ -505,7 +529,41 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
     }
     
+    @Override
+    public void onBackPressed() {
+        if (drawerLayout != null && (drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.START)
+                || drawerLayout.isDrawerOpen(androidx.core.view.GravityCompat.END))) {
+            super.onBackPressed();
+            return;
+        }
+        androidx.fragment.app.Fragment topScreen = getSupportFragmentManager()
+                .findFragmentById(R.id.screen_container);
+        if (topScreen instanceof com.maohub.ui.fragment.RepositoryScreenFragment
+                && ((com.maohub.ui.fragment.RepositoryScreenFragment) topScreen).handleBack()) {
+            return;
+        }
+        int start = startNavId();
+        int count = getSupportFragmentManager().getBackStackEntryCount();
+        if (count > 1 || (count > 0 && (screenNested || java.util.Arrays.asList("repository", "issue", "commit", "sub", "user")
+                .contains(getSupportFragmentManager().getBackStackEntryAt(count - 1).getName())))) {
+            super.onBackPressed();
+            return;
+        }
+        int current = count > 0
+                ? navId(getSupportFragmentManager().getBackStackEntryAt(count - 1).getName())
+                : selectedPage;
+        if (current == start) {
+            finish();
+            return;
+        }
+        closeScreens();
+        updateFragmentByNavId(start);
+        if (FRAGMENT_NAV_ID_LIST.contains(start)) navViewStart.setCheckedItem(start);
+    }
+    
     public void openTab(String id) {
+        nextNested = false;
+        closeScreens();
         int navId = navId(id);
         updateFragmentByNavId(navId);
         if (FRAGMENT_NAV_ID_LIST.contains(navId)) navViewStart.setCheckedItem(navId);
@@ -523,6 +581,10 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             case "bookmarks": return R.id.nav_bookmarks;
             case "repos": return R.id.nav_owned;
             case "starred": return R.id.nav_starred;
+            case "public_news": return R.id.nav_public_news;
+            case "collections": return R.id.nav_collections;
+            case "topics": return R.id.nav_topics;
+            case "history": return R.id.nav_trace;
             default: return R.id.nav_drafts;
         }
     }
@@ -538,5 +600,74 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         super.onNewIntent(intent);
         String tab = intent.getStringExtra("tab");
         if (tab != null) openTab(tab);
+        handleDeepLink(intent);
+    }
+
+    private void handleDeepLink(Intent intent) {
+        android.net.Uri uri = intent.getData();
+        if (uri == null) return;
+        intent.setData(null);
+        BrowserFilterActivity.handleBrowserUri(this, uri);
+    }
+    
+    public void openScreen(androidx.fragment.app.Fragment screen, String id) {
+        closeScreens();
+        screenNested = nextNested;
+        nextNested = false;
+        findViewById(R.id.screen_container).setVisibility(View.VISIBLE);
+        getSupportFragmentManager().beginTransaction()
+                .add(R.id.screen_container, screen)
+                .addToBackStack(id)
+                .commit();
+    }
+    
+    public void pushScreen(androidx.fragment.app.Fragment screen, String id) {
+        androidx.fragment.app.Fragment top = getSupportFragmentManager()
+                .findFragmentById(R.id.screen_container);
+        androidx.fragment.app.FragmentTransaction tx = getSupportFragmentManager()
+                .beginTransaction()
+                .add(R.id.screen_container, screen);
+        if (top != null) tx.hide(top);
+        findViewById(R.id.screen_container).setVisibility(View.VISIBLE);
+        tx.addToBackStack(id).commit();
+    }
+    
+    private boolean nextNested, screenNested;
+    
+    public void markNested() {
+        nextNested = true;
+    }
+    
+    private int startNavId() {
+        int index = Arrays.asList(getResources().getStringArray(R.array.start_pages_id))
+                .indexOf(PrefUtils.getStartPage());
+        TypedArray ids = getResources().obtainTypedArray(R.array.start_pages_nav_id);
+        int id = ids.getResourceId(Math.max(index, 0), R.id.nav_home);
+        ids.recycle();
+        return id;
+    }
+    
+    private void closeScreens() {
+        if (getSupportFragmentManager().isStateSaved()) return;
+        getSupportFragmentManager().popBackStack(null,
+                androidx.fragment.app.FragmentManager.POP_BACK_STACK_INCLUSIVE);
+    }
+    
+    private void syncScreens() {
+        boolean open = getSupportFragmentManager().getBackStackEntryCount() > 0;
+        findViewById(R.id.screen_container).setVisibility(open ? View.VISIBLE : View.GONE);
+        updateBottomBar();
+        androidx.fragment.app.Fragment main = getSupportFragmentManager()
+                .findFragmentById(R.id.frame_layout_content);
+        if (!open && main instanceof com.maohub.ui.fragment.HomeFragment && main.getView() != null) {
+            ((com.maohub.ui.fragment.HomeFragment) main).refresh();
+        }
+        int n = getSupportFragmentManager().getBackStackEntryCount();
+        String top = n > 0 ? getSupportFragmentManager().getBackStackEntryAt(n - 1).getName() : null;
+        setBehindStatusBar("profile".equals(top) || "repository".equals(top) || "user".equals(top));
+    }
+    
+    public void openSettings() {
+        SettingsActivity.show(this, SETTINGS_REQUEST_CODE);
     }
 }

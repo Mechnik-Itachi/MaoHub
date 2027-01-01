@@ -33,8 +33,12 @@ public class TrendingActivity extends PagerActivity<TrendingPresenter>
         implements ITrendingContract.View {
 
     public static void show(@NonNull Context context){
-        Intent intent = new Intent(context, TrendingActivity.class);
-        context.startActivity(intent);
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).openScreen(
+                    new com.maohub.ui.fragment.TrendingScreenFragment(), "trending");
+            return;
+        }
+        context.startActivity(new Intent(context, TrendingActivity.class));
     }
 
     private final int SORT_LANGUAGE_REQUEST_CODE = 100;

@@ -15,6 +15,12 @@ public class TileEditActivity extends
         SingleFragmentActivity<IBaseContract.Presenter, TileEditFragment> {
 
     public static void show(Activity activity) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).openScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(R.string.home_tiles_edit, new com.maohub.ui.fragment.TileEditFragment())
+                    .withMenu(R.menu.menu_tile_edit), "tiles");
+            return;
+        }
         activity.startActivity(new Intent(activity, TileEditActivity.class));
     }
 

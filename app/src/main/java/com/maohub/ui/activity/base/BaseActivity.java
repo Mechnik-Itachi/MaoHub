@@ -143,6 +143,23 @@ BaseActivity<P extends IBaseContract.Presenter>
         toolbarLayout = root.findViewById(R.id.toolbar_layout);
     }
 
+    private boolean behindStatusBar;
+    
+    protected void setBehindStatusBar(boolean value) {
+        behindStatusBar = value;
+        android.view.View content = findViewById(android.R.id.content);
+        androidx.core.view.WindowCompat.getInsetsController(getWindow(), content)
+                .setAppearanceLightStatusBars(false);
+        if (!value) {
+            android.util.TypedValue tv = new android.util.TypedValue();
+            getTheme().resolveAttribute(androidx.appcompat.R.attr.colorPrimary, tv, true);
+            androidx.core.view.WindowCompat.getInsetsController(getWindow(), content)
+                    .setAppearanceLightStatusBars(
+                            androidx.core.graphics.ColorUtils.calculateLuminance(tv.data) > 0.5);
+        }
+        androidx.core.view.ViewCompat.requestApplyInsets(content);
+    }
+
     private void applySystemBars() {
         final android.view.Window window = getWindow();
         final android.view.ViewGroup decor = (android.view.ViewGroup) window.getDecorView();
@@ -173,12 +190,13 @@ BaseActivity<P extends IBaseContract.Presenter>
 
         androidx.core.view.ViewCompat.setOnApplyWindowInsetsListener(
                 findViewById(android.R.id.content), (v, insets) -> {
+                    boolean top0 = behind || behindStatusBar;
             androidx.core.graphics.Insets bars = insets.getInsets(
                     androidx.core.view.WindowInsetsCompat.Type.systemBars()
                             | androidx.core.view.WindowInsetsCompat.Type.displayCutout());
             androidx.core.graphics.Insets ime = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.ime());
-            v.setPadding(bars.left, behind ? 0 : bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
-            statusBg.getLayoutParams().height = behind ? 0 : bars.top;
+            v.setPadding(bars.left, top0 ? 0 : bars.top, bars.right, Math.max(bars.bottom, ime.bottom));
+            statusBg.getLayoutParams().height = top0 ? 0 : bars.top;
             statusBg.requestLayout();
             onStatusBarInset(bars.top);
             return androidx.core.view.WindowInsetsCompat.CONSUMED;

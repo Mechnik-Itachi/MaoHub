@@ -24,13 +24,13 @@ public class CommitsListActivity extends SingleFragmentActivity<IBaseContract.Pr
     public static void showForRepo(@NonNull Activity activity, @NonNull String user,
                                    @NonNull String repo, @Nullable String branch) {
         Intent intent = createIntentForRepo(activity, user, repo, branch);
-        activity.startActivity(intent);
+        open(activity, intent);
     }
 
     public static void showForCompare(@NonNull Activity activity, @NonNull String user,
                                       @NonNull String repo, @NonNull String before, @NonNull String head) {
         Intent intent = createIntentForCompare(activity, user, repo, before, head);
-        activity.startActivity(intent);
+        open(activity, intent);
     }
 
     public static Intent createIntentForCompare(@NonNull Activity activity, @NonNull String user,
@@ -97,5 +97,26 @@ public class CommitsListActivity extends SingleFragmentActivity<IBaseContract.Pr
         }
     }
 
+    private static void open(Activity activity, Intent intent) {
+        if (!(activity instanceof MainActivity)) {
+            activity.startActivity(intent);
+            return;
+        }
+        Bundle args = intent.getExtras();
+        String user = args.getString("user");
+        String repo = args.getString("repo");
+        boolean compare = args.getSerializable("type") == CommitsListType.Compare;
 
+        CommitsFragment content = compare
+                ? CommitsFragment.createForCompare(user, repo,
+                        args.getString("before"), args.getString("head"))
+                : CommitsFragment.createForRepo(user, repo, args.getString("branch"));
+        String title = compare ? activity.getString(R.string.compare)
+                : activity.getString(R.string.commits) + " " + args.getString("branch");
+
+        ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                .create(R.string.commits, content)
+                .withTitle(title)
+                .withSubtitle(user + "/" + repo), "sub");
+    }
 }

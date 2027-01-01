@@ -50,8 +50,12 @@ public class SearchActivity extends PagerActivity<SearchPresenter>
         SearchView.OnQueryTextListener {
 
     public static void show(@NonNull Context context) {
-        Intent intent = new Intent(context, SearchActivity.class);
-        context.startActivity(intent);
+        if (context instanceof MainActivity) {
+            ((MainActivity) context).openScreen(
+                    new com.maohub.ui.fragment.SearchScreenFragment(), "search");
+            return;
+        }
+        context.startActivity(new Intent(context, SearchActivity.class));
     }
 
     private final Map<Integer, List<Integer>> MENU_ID_MAP = new HashMap<>();

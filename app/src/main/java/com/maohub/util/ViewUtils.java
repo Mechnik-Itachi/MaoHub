@@ -100,7 +100,7 @@ public class ViewUtils {
         boolean find = false;
         for (int i = 0; i < menu.size(); i++) {
             if (!findSub) {
-                menu.getItem(i).setChecked(menu.getItem(i).getItemId() == itemId);
+                if (menu.getItem(i).getItemId() != itemId) menu.getItem(i).setChecked(false);
             } else {
                 if (menu.getItem(i).getItemId() == itemId) {
                     find = true;
@@ -109,6 +109,8 @@ public class ViewUtils {
         }
 
         if (!findSub) {
+            MenuItem target = menu.findItem(itemId);
+            if (target != null) target.setChecked(true);
             return;
         } else if (find) {
             selectMenuItem(menu, itemId, false);

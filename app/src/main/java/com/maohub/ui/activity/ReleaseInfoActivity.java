@@ -44,7 +44,7 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
     public static void show(Activity activity, @NonNull String owner, @NonNull String repoName,
                             @NonNull String tagName) {
         Intent intent = createIntent(activity, owner, repoName, tagName);
-        activity.startActivity(intent);
+        open(activity, intent);
     }
 
     public static void show(Activity activity, @NonNull String owner,
@@ -52,7 +52,7 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
         Intent intent = new Intent(activity, ReleaseInfoActivity.class);
         intent.putExtras(BundleHelper.builder().put("release", release)
                 .put("owner", owner).put("repoName", repoName).build());
-        activity.startActivity(intent);
+        open(activity, intent);
     }
 
     public static Intent createIntent(Activity activity, @NonNull String owner, @NonNull String repoName,
@@ -70,6 +70,15 @@ public class ReleaseInfoActivity extends BaseActivity<ReleaseInfoPresenter>
     TextView userName;
     FloatingActionButton downloadBn;
     ProgressBar loader;
+
+    private static void open(Activity activity, Intent intent) {
+        if (activity instanceof MainActivity) {
+            ((MainActivity) activity).pushScreen(com.maohub.ui.fragment.ReleaseInfoScreenFragment
+                    .create(intent.getExtras()), "sub");
+            return;
+        }
+        activity.startActivity(intent);
+    }
 
     @Override
     public void showReleaseInfo(Release release) {

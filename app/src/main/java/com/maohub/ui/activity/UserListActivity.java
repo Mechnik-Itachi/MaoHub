@@ -27,6 +27,18 @@ public class UserListActivity extends SingleFragmentActivity<IBaseContract.Prese
 
     public static void show(Activity context, UserListFragment.UserListType type,
                             String user, String repo){
+        if (context instanceof MainActivity) {
+            int title = type == UserListFragment.UserListType.STARGAZERS ? R.string.stargazers
+                    : type == UserListFragment.UserListType.WATCHERS ? R.string.watchers
+                    : type == UserListFragment.UserListType.FOLLOWERS ? R.string.followers
+                    : type == UserListFragment.UserListType.FOLLOWING ? R.string.following
+                    : type == UserListFragment.UserListType.ORG_MEMBERS ? R.string.members
+                    : R.string.users;
+            ((MainActivity) context).pushScreen(com.maohub.ui.fragment.SimpleScreenFragment
+                    .create(title, UserListFragment.create(type, user, repo))
+                    .withSubtitle(repo == null ? user : user + "/" + repo), "sub");
+            return;
+        }
         Intent intent = new Intent(context, UserListActivity.class);
         intent.putExtras(BundleHelper.builder()
                 .put("type", type)
