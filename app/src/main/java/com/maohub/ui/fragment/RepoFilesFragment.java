@@ -39,6 +39,7 @@ import com.maohub.ui.adapter.RepoFilesAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.ui.widget.CommitDialog;
 import com.maohub.util.BundleHelper;
+import com.maohub.util.GitHubHelper;
 import com.maohub.util.StringUtils;
 
 import java.util.ArrayList;
@@ -144,7 +145,12 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         }else{
             requireActivity().getSupportFragmentManager().setFragmentResultListener(
                     ImageViewerFragment.FILE_DELETED, this, (key, result) -> mPresenter.loadFiles(true));
-            ViewerActivity.showFromFiles(getActivity(), model, mPresenter.getRepoName(), canWrite);
+            if (GitHubHelper.isImage(model.getName())) {
+                ViewerActivity.showFolderImages(getActivity(), adapter.getData(), model,
+                        mPresenter.getRepoName(), canWrite);
+            } else {
+                ViewerActivity.showFromFiles(getActivity(), model, mPresenter.getRepoName(), canWrite);
+            }
         }
     }
 
