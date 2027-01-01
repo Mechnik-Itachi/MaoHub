@@ -268,9 +268,9 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         return true;
     }
     
-    public static void showVector(Context context, FileModel model, String svg) {
+    public static void showVector(Context context, FileModel model, java.io.File svg) {
         android.os.Bundle item = new android.os.Bundle();
-        item.putString("svg", svg);
+        item.putString("svgFile", svg.getPath());
         item.putString("url", model.getDownloadUrl());
         item.putString("pageUrl", model.getHtmlUrl());
         item.putString("name", model.getName());
