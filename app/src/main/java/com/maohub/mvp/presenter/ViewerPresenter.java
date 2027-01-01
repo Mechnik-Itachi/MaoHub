@@ -543,7 +543,7 @@ public class ViewerPresenter extends BasePresenter<IViewerContract.View>
         generalRxHttpExecute(new IObservableCreator<ArrayList<FileModel>>() {
             @Override
             public Observable<Response<ArrayList<FileModel>>> createObservable(boolean forceNetWork) {
-                return getRepoService().getRepoFiles(owner, repo, Uri.encode(path, "/"), ref);
+                return getRepoService().getRepoFiles(true, owner, repo, Uri.encode(path, "/"), ref);
             }
         }, observer, false);
     }
