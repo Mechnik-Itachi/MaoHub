@@ -2,6 +2,7 @@
 
 package com.maohub.ui.adapter;
 
+import com.maohub.ui.Screens;
 import android.app.Activity;
 import android.content.Context;
 import android.graphics.Typeface;
@@ -20,7 +21,6 @@ import com.maohub.common.GlideApp;
 import com.maohub.mvp.model.Event;
 import com.maohub.mvp.model.EventPayload;
 import com.maohub.mvp.model.PushEventCommit;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.adapter.base.BaseAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.fragment.base.BaseFragment;
@@ -95,7 +95,7 @@ public class ActivitiesAdapter extends BaseAdapter<ActivitiesAdapter.ViewHolder,
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
                 String loginId = data.get(getAdapterPosition()).getActor().getLogin();
                 String userAvatar = data.get(getAdapterPosition()).getActor().getAvatarUrl();
-                ProfileActivity.show((Activity) context, ViewHolder.this.userAvatar, loginId, userAvatar);
+                Screens.profile((Activity) context, loginId, userAvatar);
             }
         }
 

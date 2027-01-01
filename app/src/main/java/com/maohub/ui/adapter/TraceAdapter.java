@@ -1,5 +1,6 @@
 package com.maohub.ui.adapter;
 
+import com.maohub.ui.Screens;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -16,7 +17,6 @@ import com.maohub.common.GlideApp;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.TraceExt;
 import com.maohub.mvp.model.User;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.adapter.base.BaseAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.fragment.base.BaseFragment;
@@ -185,7 +185,7 @@ public class TraceAdapter extends BaseAdapter<BaseViewHolder, TraceExt>
 
         public void onUserClick(){
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
-                ProfileActivity.show((Activity) context, ivUserAvatar,
+                Screens.profile((Activity) context,
                         data.get(getAdapterPosition()).getRepository().getOwner().getLogin(),
                         data.get(getAdapterPosition()).getRepository().getOwner().getAvatarUrl());
             }

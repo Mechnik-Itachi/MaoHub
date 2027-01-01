@@ -1,5 +1,6 @@
 package com.maohub.ui.adapter;
 
+import com.maohub.ui.Screens;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -15,7 +16,6 @@ import com.maohub.R;
 import com.maohub.common.GlideApp;
 import com.maohub.mvp.model.IssueEvent;
 import com.maohub.mvp.model.Label;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.adapter.base.BaseAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.fragment.base.BaseFragment;
@@ -144,7 +144,7 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
 
         public void onUserClicked() {
             if (getAdapterPosition() != RecyclerView.NO_POSITION) {
-                ProfileActivity.show((Activity) context, userAvatar, data.get(getAdapterPosition()).getUser().getLogin(),
+                Screens.profile((Activity) context, data.get(getAdapterPosition()).getUser().getLogin(),
                         data.get(getAdapterPosition()).getUser().getAvatarUrl());
             }
         }
@@ -187,7 +187,7 @@ public class IssueTimelineAdapter extends BaseAdapter<BaseViewHolder, IssueEvent
 
         public void onUserClicked() {
             if (getAdapterPosition() != RecyclerView.NO_POSITION) {
-                ProfileActivity.show((Activity) context, userAvatar, data.get(getAdapterPosition()).getActor().getLogin(),
+                Screens.profile((Activity) context, data.get(getAdapterPosition()).getActor().getLogin(),
                         data.get(getAdapterPosition()).getActor().getAvatarUrl());
             }
         }

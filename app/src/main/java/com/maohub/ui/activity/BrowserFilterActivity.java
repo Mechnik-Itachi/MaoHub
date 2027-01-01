@@ -2,6 +2,7 @@
 
 package com.maohub.ui.activity;
 
+import com.maohub.ui.Screens;
 import android.app.Activity;
 import android.content.Intent;
 import android.net.Uri;
@@ -35,9 +36,9 @@ public class BrowserFilterActivity extends AppCompatActivity {
 
     public static void handleBrowserUri(@NonNull Activity activity, @NonNull Uri uri){
         if (uri.toString().equals("trending")){
-            TrendingActivity.show(activity);
+            Screens.trending(activity);
         } else if (uri.toString().equals("search")){
-            SearchActivity.show(activity);
+            Screens.search(activity);
         } else {
             AppOpener.launchUrl(activity, uri);
         }

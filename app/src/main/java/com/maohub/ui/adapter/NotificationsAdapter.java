@@ -2,6 +2,7 @@
 
 package com.maohub.ui.adapter;
 
+import com.maohub.ui.Screens;
 import android.app.Activity;
 import android.content.Context;
 import android.content.res.ColorStateList;
@@ -16,8 +17,6 @@ import com.maohub.common.GlideApp;
 import com.maohub.mvp.model.Notification;
 import com.maohub.mvp.model.NotificationSubject;
 import com.maohub.mvp.model.Repository;
-import com.maohub.ui.activity.ProfileActivity;
-import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.adapter.base.BaseAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.adapter.base.DoubleTypesModel;
@@ -150,14 +149,14 @@ public class NotificationsAdapter extends BaseAdapter<BaseViewHolder,
 
         public void onUserClicked() {
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
-                ProfileActivity.show((Activity) context, userAvatar,
+                Screens.profile((Activity) context,
                         getRepository().getOwner().getLogin(), getRepository().getOwner().getAvatarUrl());
             }
         }
 
         public void onRepoClicked() {
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
-                RepositoryActivity.show(context, getRepository().getOwner().getLogin(),
+                Screens.repository(context, getRepository().getOwner().getLogin(),
                         getRepository().getName());
             }
         }

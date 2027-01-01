@@ -1,5 +1,6 @@
 package com.maohub.ui.adapter;
 
+import com.maohub.ui.Screens;
 import android.app.Activity;
 import android.content.Context;
 import androidx.annotation.NonNull;
@@ -11,7 +12,6 @@ import android.widget.TextView;
 import com.maohub.R;
 import com.maohub.common.GlideApp;
 import com.maohub.mvp.model.Issue;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.adapter.base.BaseAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.fragment.base.BaseFragment;
@@ -93,7 +93,7 @@ public class IssuesAdapter extends BaseAdapter<IssuesAdapter.ViewHolder, Issue> 
         public void onUserClick(){
             if(getAdapterPosition() != RecyclerView.NO_POSITION) {
                 Issue issue = data.get(getAdapterPosition());
-                ProfileActivity.show((Activity) context, userAvatar, issue.getUser().getLogin(),
+                Screens.profile((Activity) context, issue.getUser().getLogin(),
                         issue.getUser().getAvatarUrl());
             }
         }

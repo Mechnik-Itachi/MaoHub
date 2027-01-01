@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.content.DialogInterface;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
@@ -30,7 +31,6 @@ import com.maohub.mvp.contract.IRepositoryContract;
 import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.presenter.RepositoryPresenter;
-import com.maohub.ui.activity.RepositoryActivity.RepositoryListener;
 import com.maohub.ui.adapter.BranchesAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.adapter.base.FragmentPagerModel;
@@ -51,9 +51,6 @@ import androidx.appcompat.widget.Toolbar;
 import androidx.viewpager.widget.ViewPager;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
-import com.maohub.ui.activity.RepositoryActivity;
-import com.maohub.ui.activity.ReleasesActivity;
-import com.maohub.ui.activity.WikiActivity;
 import com.maohub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.maohub.ui.fragment.base.BaseFragment;
 import java.util.Arrays;
@@ -236,7 +233,7 @@ public class RepositoryScreenFragment extends BaseFragment<RepositoryPresenter>
             showReleases();
             return true;
         } else if (item.getItemId() == R.id.action_wiki) {
-            WikiActivity.show(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
+            Screens.wiki(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
                     mPresenter.getRepository().getName());
             return true;
         } else if (item.getItemId() == R.id.action_download_source_zip) {
@@ -371,7 +368,7 @@ public class RepositoryScreenFragment extends BaseFragment<RepositoryPresenter>
     }
 
     private void showReleases(){
-        ReleasesActivity.show(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
+        Screens.releases(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
                 mPresenter.getRepository().getName());
     }
 
@@ -457,5 +454,10 @@ public class RepositoryScreenFragment extends BaseFragment<RepositoryPresenter>
         return current instanceof RepoFilesFragment && ((RepoFilesFragment) current).onKeyDown(
                 android.view.KeyEvent.KEYCODE_BACK, new android.view.KeyEvent(
                         android.view.KeyEvent.ACTION_DOWN, android.view.KeyEvent.KEYCODE_BACK));
+    }
+
+    public interface RepositoryListener{
+        void onRepositoryInfoUpdated(Repository repository);
+        void onBranchChanged(Branch branch);
     }
 }

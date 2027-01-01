@@ -1,5 +1,6 @@
 package com.maohub.ui.activity;
 
+import com.maohub.ui.Screens;
 import android.content.Intent;
 import android.content.res.ColorStateList;
 import android.content.res.TypedArray;
@@ -61,8 +62,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     private AppCompatImageView toggleAccountBn;
 
     private final Map<Integer, String> TAG_MAP = new HashMap<>();
-
-    private final int SETTINGS_REQUEST_CODE = 100;
 
     @AutoAccess int selectedPage ;
     private boolean isAccountsAdded = false;
@@ -204,7 +203,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             ImageView notificationsBn = navViewStart.getHeaderView(0).findViewById(R.id.notifications_bn);
             notificationsBn.setOnClickListener(v -> {
                 closeDrawer();
-                NotificationsActivity.show(getActivity());
+                Screens.notifications(getActivity());
         });
         GlideApp.with(getActivity())
                 .load(loginUser.getAvatarUrl())
@@ -285,22 +284,22 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
             return;
         }
         if (id == R.id.nav_profile) {
-            ProfileActivity.show(getActivity(), AppData.INSTANCE.getLoggedUser().getLogin(),
+            Screens.profile(getActivity(), AppData.INSTANCE.getLoggedUser().getLogin(),
                     AppData.INSTANCE.getLoggedUser().getAvatarUrl());
         } else if (id == R.id.nav_issues) {
-            IssuesActivity.showForUser(getActivity());
+            Screens.userIssues(getActivity());
         } else if (id == R.id.nav_notifications) {
-            NotificationsActivity.show(getActivity());
+            Screens.notifications(getActivity());
         } else if (id == R.id.nav_trending) {
-            TrendingActivity.show(getActivity());
+            Screens.trending(getActivity());
         } else if (id == R.id.nav_search) {
-            SearchActivity.show(getActivity());
+            Screens.search(getActivity());
         } else if (id == R.id.nav_settings) {
-            SettingsActivity.show(getActivity(), SETTINGS_REQUEST_CODE);
+            Screens.settings(getActivity());
         } else if (id == R.id.nav_drafts) {
-            DraftsActivity.show(getActivity());
+            Screens.drafts(getActivity());
         } else if (id == R.id.nav_about) {
-            AboutActivity.show(getActivity());
+            Screens.about(getActivity());
         } else if (id == R.id.nav_logout) {
             logout();
         } else if (id == R.id.nav_add_account) {
@@ -420,9 +419,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
                 .findFragmentById(R.id.screen_container);
         if (top instanceof com.maohub.ui.fragment.IssueScreenFragment) {
             top.onActivityResult(requestCode, resultCode, data);
-        }
-        if (requestCode == SETTINGS_REQUEST_CODE && resultCode == RESULT_OK) {
-            recreate();
         }
     }
 
@@ -668,6 +664,6 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
     }
     
     public void openSettings() {
-        SettingsActivity.show(this, SETTINGS_REQUEST_CODE);
+        Screens.settings(this);
     }
 }

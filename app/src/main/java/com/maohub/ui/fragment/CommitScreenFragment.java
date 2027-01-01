@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import com.google.android.material.floatingactionbutton.FloatingActionButton;
@@ -26,7 +27,6 @@ import de.hdodenhof.circleimageview.CircleImageView;
 import androidx.appcompat.widget.Toolbar;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.fragment.base.BaseFragment;
 
 public class CommitScreenFragment extends BaseFragment<CommitDetailPresenter>
@@ -178,7 +178,7 @@ public class CommitScreenFragment extends BaseFragment<CommitDetailPresenter>
     public void onUserAvatarClick() {
         if (mPresenter.getCommit() != null && mPresenter.getCommit().getAuthor() != null) {
             RepoCommit commit = mPresenter.getCommit();
-            ProfileActivity.show(getActivity(), userAvatar,
+            Screens.profile(getActivity(),
                     commit.getAuthor().getLogin(), commit.getAuthor().getAvatarUrl());
         }
     }

@@ -18,7 +18,6 @@ import com.maohub.mvp.model.TrendingLanguage;
 import com.maohub.mvp.model.filter.TrendingSince;
 import com.maohub.mvp.presenter.TrendingPresenter;
 import com.maohub.ui.activity.LanguagesEditorActivity;
-import com.maohub.ui.activity.TrendingActivity;
 import com.maohub.ui.adapter.base.FragmentPagerModel;
 import com.maohub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.maohub.ui.fragment.base.BaseFragment;
@@ -114,7 +113,7 @@ public class TrendingScreenFragment extends BaseFragment<TrendingPresenter>
         if (selected != since) {
             since = selected;
             for (FragmentPagerModel model : pages) {
-                ((TrendingActivity.LanguageUpdateListener) model.getFragment()).onSinceUpdate(since);
+                ((TrendingScreenFragment.LanguageUpdateListener) model.getFragment()).onSinceUpdate(since);
             }
             updateTitle();
         }
@@ -139,7 +138,7 @@ public class TrendingScreenFragment extends BaseFragment<TrendingPresenter>
 
     private void notifyLanguage() {
         for (FragmentPagerModel model : pages) {
-            ((TrendingActivity.LanguageUpdateListener) model.getFragment()).onLanguageUpdate(language);
+            ((TrendingScreenFragment.LanguageUpdateListener) model.getFragment()).onLanguageUpdate(language);
         }
     }
 
@@ -154,5 +153,10 @@ public class TrendingScreenFragment extends BaseFragment<TrendingPresenter>
     public void onSaveInstanceState(Bundle outState) {
         super.onSaveInstanceState(outState);
         outState.putSerializable("since", since);
+    }
+
+    public interface LanguageUpdateListener {
+        void onLanguageUpdate(TrendingLanguage language);
+        void onSinceUpdate(TrendingSince since);
     }
 }

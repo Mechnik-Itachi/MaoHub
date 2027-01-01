@@ -2,6 +2,7 @@
 
 package com.maohub.mvp.presenter;
 
+import com.maohub.ui.Screens;
 import com.maohub.util.AutoAccess;
 import com.maohub.AppData;
 import com.maohub.R;
@@ -18,7 +19,6 @@ import com.maohub.mvp.contract.IRepositoryContract;
 import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.presenter.base.BasePresenter;
-import com.maohub.ui.activity.RepositoryActivity;
 
 import java.util.ArrayList;
 import java.util.Date;
@@ -141,7 +141,7 @@ public class RepositoryPresenter extends BasePresenter<IRepositoryContract.View>
             public void onSuccess(HttpResponse<Repository> response) {
                 if(response.body() != null) {
                     mView.showSuccessToast(getString(R.string.forked));
-                    RepositoryActivity.show(getContext(), response.body());
+                    Screens.repository(getContext(), response.body());
                 } else {
                     mView.showErrorToast(getString(R.string.fork_failed));
                 }

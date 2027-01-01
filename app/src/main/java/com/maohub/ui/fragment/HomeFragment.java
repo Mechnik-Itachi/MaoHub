@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import android.view.MotionEvent;
 import android.view.ViewGroup;
@@ -24,21 +25,9 @@ import com.maohub.inject.component.AppComponent;
 import com.maohub.mvp.contract.base.IBaseContract;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.User;
-import com.maohub.ui.activity.BookmarksActivity;
-import com.maohub.ui.activity.IssuesActivity;
-import com.maohub.ui.activity.NotificationsActivity;
-import com.maohub.ui.activity.PinEditActivity;
-import com.maohub.ui.activity.ProfileActivity;
-import com.maohub.ui.activity.RepositoryActivity;
-import com.maohub.ui.activity.SearchActivity;
-import com.maohub.ui.activity.TraceActivity;
-import com.maohub.ui.activity.TrendingActivity;
 import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.util.HomeTiles;
 import com.maohub.util.PinnedRepos;
-import com.maohub.ui.activity.DraftsActivity;
-import com.maohub.ui.activity.RepoListActivity;
-import com.maohub.ui.activity.TileEditActivity;
 import com.maohub.util.PrefUtils;
 import com.maohub.util.StringUtils;
 
@@ -84,10 +73,10 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         pinnedSection = root.findViewById(R.id.home_pinned_section);
         pinnedList = root.findViewById(R.id.home_pinned);
         root.findViewById(R.id.home_pinned_edit)
-            .setOnClickListener(v -> PinEditActivity.show(getActivity()));
+            .setOnClickListener(v -> Screens.pinEdit(getActivity()));
         historyAll = root.findViewById(R.id.home_history_all);
         historyEmpty = root.findViewById(R.id.home_history_empty);
-        historyAll.setOnClickListener(v -> TraceActivity.show(getActivity()));
+        historyAll.setOnClickListener(v -> Screens.history(getActivity()));
         historySection = root.findViewById(R.id.home_history_section);
     }
 
@@ -103,7 +92,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
                 .into(avatar);
         name.setText(StringUtils.isBlank(user.getName()) ? user.getLogin() : user.getName());
 
-        search.setOnClickListener(v -> SearchActivity.show(getActivity()));
+        search.setOnClickListener(v -> Screens.search(getActivity()));
     }
 
     private void loadTiles() {
@@ -111,7 +100,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
                 HomeTiles.getColumns(), (tile, id) -> {
                     tile.setOnClickListener(v -> openTile(id));
                     tile.setOnLongClickListener(v -> {
-                        TileEditActivity.show(getActivity());
+                        Screens.tileEdit(getActivity());
                         return true;
                     });
                 });
@@ -121,17 +110,17 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
         ((com.maohub.ui.activity.MainActivity) getActivity()).markNested();
         String login = AppData.INSTANCE.getLoggedUser().getLogin();
         switch (id) {
-            case "issues": IssuesActivity.showForUser(getActivity()); break;
-            case "notifications": NotificationsActivity.show(getActivity()); break;
-            case "trending": TrendingActivity.show(getActivity()); break;
-            case "bookmarks": BookmarksActivity.show(getActivity()); break;
+            case "issues": Screens.userIssues(getActivity()); break;
+            case "notifications": Screens.notifications(getActivity()); break;
+            case "trending": Screens.trending(getActivity()); break;
+            case "bookmarks": Screens.bookmarks(getActivity()); break;
             case "repos": ((com.maohub.ui.activity.MainActivity) getActivity()).openTab("repos"); break;
             case "starred": ((com.maohub.ui.activity.MainActivity) getActivity()).openTab("starred"); break;
-            case "drafts": DraftsActivity.show(getActivity()); break;
+            case "drafts": Screens.drafts(getActivity()); break;
             case "news": ((com.maohub.ui.activity.MainActivity) getActivity()).openTab("news"); break;
-            case "search": com.maohub.ui.activity.SearchActivity.show(getActivity()); break;
-            case "history": TraceActivity.show(getActivity()); break;
-            case "pinned": PinEditActivity.show(getActivity()); break;
+            case "search": Screens.search(getActivity()); break;
+            case "history": Screens.history(getActivity()); break;
+            case "pinned": Screens.pinEdit(getActivity()); break;
             case "public_news":
             case "collections":
             case "topics": ((com.maohub.ui.activity.MainActivity) getActivity()).openTab(id); break;
@@ -159,13 +148,13 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
                 if (localUser == null) continue;
                 String login = User.generateFromLocalUser(localUser).getLogin();
                 addChip(R.drawable.ic_menu_person, login,
-                        () -> ProfileActivity.show(getActivity(), login));
+                        () -> Screens.profile(getActivity(), login));
             } else {
                 LocalRepo localRepo = daoSession.getLocalRepoDao().load(trace.getRepoId());
                 if (localRepo == null) continue;
                 Repository repo = Repository.generateFromLocalRepo(localRepo);
                 addChip(R.drawable.ic_menu_repo, repo.getName(),
-                        () -> RepositoryActivity.show(getActivity(),
+                        () -> Screens.repository(getActivity(),
                                 repo.getOwner().getLogin(), repo.getName()));
             }
             if (recentList.getChildCount() == 8) break;
@@ -199,7 +188,7 @@ public class HomeFragment extends BaseFragment<IBaseContract.Presenter> {
             String repo = fullName.substring(slash + 1);
             View row = getLayoutInflater().inflate(R.layout.item_home_repo, pinnedList, false);
             ((TextView) row.findViewById(R.id.repo_name)).setText(fullName);
-            row.setOnClickListener(v -> RepositoryActivity.show(getActivity(), owner, repo));
+            row.setOnClickListener(v -> Screens.repository(getActivity(), owner, repo));
             pinnedList.addView(row);
         }
         pinnedSection.setVisibility(HomeTiles.isPinnedShown() && pinnedList.getChildCount() > 0

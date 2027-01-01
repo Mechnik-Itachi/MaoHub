@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -12,7 +13,6 @@ import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.ITopicsContract;
 import com.maohub.mvp.model.Topic;
 import com.maohub.mvp.presenter.TopicsPresenter;
-import com.maohub.ui.activity.RepoListActivity;
 import com.maohub.ui.adapter.TopicsAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.util.PrefUtils;
@@ -73,6 +73,6 @@ public class TopicsFragment extends ListFragment<TopicsPresenter, TopicsAdapter>
     @Override
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
-        RepoListActivity.showTopic(getActivity(), adapter.getData().get(position));
+        Screens.topic(getActivity(), adapter.getData().get(position));
     }
 }

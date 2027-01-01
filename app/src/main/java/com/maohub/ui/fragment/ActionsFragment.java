@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.app.Activity;
 import android.content.DialogInterface;
 import android.content.Intent;
@@ -34,8 +35,6 @@ import com.maohub.mvp.model.WorkflowRun;
 import com.maohub.mvp.model.RepositoryPermissions;
 import com.maohub.mvp.presenter.ActionsPresenter;
 import com.maohub.ui.activity.CodeEditorActivity;
-import com.maohub.ui.activity.RepositoryActivity;
-import com.maohub.ui.activity.RunActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.WorkflowRunAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
@@ -50,7 +49,7 @@ import java.util.Comparator;
  * GitHub Actions tab of the repository: top bar (workflow picker, run, sort) and list of runs.
  */
 public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunAdapter>
-        implements IActionsContract.View, RepositoryActivity.RepositoryListener {
+        implements IActionsContract.View, RepositoryScreenFragment.RepositoryListener {
 
     private static final int NEW_WORKFLOW_REQUEST_CODE = 104;
 
@@ -499,6 +498,6 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
         WorkflowRun run = adapter.getData().get(position);
-        RunActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run, canWrite);
+        Screens.run(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run, canWrite);
     }
 }

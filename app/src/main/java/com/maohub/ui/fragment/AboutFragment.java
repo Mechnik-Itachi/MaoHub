@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import android.text.SpannableStringBuilder;
 import android.text.Spanned;
@@ -15,9 +16,6 @@ import androidx.fragment.app.Fragment;
 
 import com.maohub.BuildConfig;
 import com.maohub.R;
-import com.maohub.ui.activity.IssuesActivity;
-import com.maohub.ui.activity.ProfileActivity;
-import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.util.AppOpener;
 
 public class AboutFragment extends Fragment {
@@ -38,19 +36,19 @@ public class AboutFragment extends Fragment {
                 getString(R.string.author_location));
 
         view.findViewById(R.id.about_source).setOnClickListener(v ->
-                RepositoryActivity.show(requireActivity(), getString(R.string.author_login_id),
+                Screens.repository(requireActivity(), getString(R.string.author_login_id),
                         getString(R.string.app_github_name)));
         view.findViewById(R.id.about_author).setOnClickListener(v -> openAuthor());
         view.findViewById(R.id.about_follow).setOnClickListener(v -> openAuthor());
         view.findViewById(R.id.about_share).setOnClickListener(v ->
                 AppOpener.shareText(requireActivity(), getString(R.string.cookapk_download_url)));
         view.findViewById(R.id.about_feedback).setOnClickListener(v ->
-                IssuesActivity.showForRepo(requireActivity(),
+                Screens.repoIssues(requireActivity(),
                         getString(R.string.author_login_id), getString(R.string.app_name)));
     }
 
     private void openAuthor() {
-        ProfileActivity.show(requireActivity(), getString(R.string.author_login_id),
+        Screens.profile(requireActivity(), getString(R.string.author_login_id),
                 getString(R.string.author_avatar_url));
     }
 

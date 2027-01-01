@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import com.google.android.material.snackbar.Snackbar;
@@ -13,8 +14,6 @@ import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IBookmarkContract;
 import com.maohub.mvp.model.BookmarkExt;
 import com.maohub.mvp.presenter.BookmarkPresenter;
-import com.maohub.ui.activity.ProfileActivity;
-import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.adapter.BookmarksAdapter;
 import com.maohub.ui.adapter.base.ItemTouchHelperCallback;
 import com.maohub.ui.fragment.base.ListFragment;
@@ -75,10 +74,10 @@ public class BookmarksFragment extends ListFragment<BookmarkPresenter, Bookmarks
         BookmarkExt bookmark = adapter.getData().get(position);
         if("user".equals(bookmark.getType())){
             View userAvatar = view.findViewById(R.id.avatar);
-            ProfileActivity.show(getActivity(), userAvatar, bookmark.getUser().getLogin(),
+            Screens.profile(getActivity(), bookmark.getUser().getLogin(),
                     bookmark.getUser().getAvatarUrl());
         } else {
-            RepositoryActivity.show(getActivity(), bookmark.getRepository().getOwner().getLogin(),
+            Screens.repository(getActivity(), bookmark.getRepository().getOwner().getLogin(),
                     bookmark.getRepository().getName());
         }
     }

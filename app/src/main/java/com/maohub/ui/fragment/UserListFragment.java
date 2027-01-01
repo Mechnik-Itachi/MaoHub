@@ -2,6 +2,7 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import android.view.View;
@@ -16,10 +17,8 @@ import com.maohub.mvp.model.SearchModel;
 import com.maohub.mvp.model.TrendingLanguage;
 import com.maohub.mvp.model.User;
 import com.maohub.mvp.presenter.UserListPresenter;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.adapter.UsersAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
-import com.maohub.ui.activity.TrendingActivity;
 import com.maohub.util.BundleHelper;
 
 import java.util.ArrayList;
@@ -29,7 +28,7 @@ import java.util.ArrayList;
  */
 
 public class UserListFragment extends ListFragment<UserListPresenter, UsersAdapter>
-        implements IUserListContract.View, TrendingActivity.LanguageUpdateListener{
+        implements IUserListContract.View, TrendingScreenFragment.LanguageUpdateListener{
 
     public enum UserListType{
         STARGAZERS, WATCHERS, FOLLOWERS, FOLLOWING, SEARCH, ORG_MEMBERS, TRACE, BOOKMARK, TRENDING
@@ -126,7 +125,7 @@ public class UserListFragment extends ListFragment<UserListPresenter, UsersAdapt
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
         View userAvatar = view.findViewById(R.id.avatar);
-        ProfileActivity.show(getActivity(), userAvatar, adapter.getData().get(position).getLogin(),
+        Screens.profile(getActivity(), adapter.getData().get(position).getLogin(),
                 adapter.getData().get(position).getAvatarUrl());
     }
 

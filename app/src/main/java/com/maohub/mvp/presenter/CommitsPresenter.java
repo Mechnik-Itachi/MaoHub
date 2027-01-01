@@ -2,6 +2,7 @@
 
 package com.maohub.mvp.presenter;
 
+import com.maohub.ui.fragment.CommitsFragment;
 import androidx.annotation.NonNull;
 
 import com.maohub.util.AutoAccess;
@@ -13,7 +14,6 @@ import com.maohub.mvp.contract.ICommitsContract;
 import com.maohub.mvp.model.CommitsComparison;
 import com.maohub.mvp.model.RepoCommit;
 import com.maohub.mvp.presenter.base.BasePagerPresenter;
-import com.maohub.ui.activity.CommitsListActivity;
 import com.maohub.util.StringUtils;
 
 import java.util.ArrayList;
@@ -30,7 +30,7 @@ import io.reactivex.rxjava3.core.Observable;
 public class CommitsPresenter extends BasePagerPresenter<ICommitsContract.View>
         implements ICommitsContract.Presenter {
 
-    @AutoAccess CommitsListActivity.CommitsListType type ;
+    @AutoAccess CommitsFragment.CommitsListType type ;
     @AutoAccess String user ;
     @AutoAccess String repo ;
     @AutoAccess String branch ;
@@ -120,7 +120,7 @@ public class CommitsPresenter extends BasePagerPresenter<ICommitsContract.View>
 
     @Override
     public void loadCommits(boolean isReload, int page) {
-        if(CommitsListActivity.CommitsListType.Repo.equals(type)){
+        if(CommitsFragment.CommitsListType.Repo.equals(type)){
             loadCommits(branch, isReload, page);
         } else {
             loadCommitComparison(isReload);
@@ -147,7 +147,7 @@ public class CommitsPresenter extends BasePagerPresenter<ICommitsContract.View>
         this.repo = repo;
     }
 
-    public CommitsListActivity.CommitsListType getType() {
+    public CommitsFragment.CommitsListType getType() {
         return type;
     }
 }

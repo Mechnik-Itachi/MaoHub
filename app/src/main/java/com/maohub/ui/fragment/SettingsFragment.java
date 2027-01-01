@@ -2,6 +2,7 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.content.Context;
 import android.content.ComponentName;
 import android.content.Intent;
@@ -88,7 +89,7 @@ public class SettingsFragment extends PreferenceFragmentCompat
                 .setColorChooserCallback(this);
         addItem(R.string.accounts, () -> callBack.onAccounts());
         addItem(R.string.logout, this::logout);
-        addItem(R.string.about, () -> com.maohub.ui.activity.AboutActivity.show(requireContext()));
+        addItem(R.string.about, () -> Screens.about(requireActivity()));
     }
 
     @Override
