@@ -184,12 +184,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     @Override
     public boolean onOptionsItemSelected(MenuItem item) {
         if (item.getItemId() == R.id.action_preview_vector) {
-            try {
-                ViewerActivity.showVector(getActivity(), mPresenter.getFileModel(),
-                        com.maohub.util.VectorToSvg.convert(mPresenter.getDownloadSource()));
-            } catch (Exception e) {
-                showErrorToast(e.getMessage());
-            }
+            previewVector();
             return true;
         }
         if(item.getItemId() == R.id.action_wrap_lines){
@@ -221,6 +216,38 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
             ;return true;
         }
         return super.onOptionsItemSelected(item);
+    }
+
+    private void previewVector() {
+        String xml = mPresenter.getDownloadSource();
+        FileModel model = mPresenter.getFileModel();
+        java.io.File dir = requireContext().getCacheDir();
+        loader.setIndeterminate(true);
+        loader.setVisibility(View.VISIBLE);
+        io.reactivex.rxjava3.core.Single.fromCallable(() -> {
+                    java.io.File[] old = dir.listFiles((d, name) -> name.startsWith("vector_"));
+                    if (old != null) {
+                        long limit = System.currentTimeMillis() - 24 * 60 * 60 * 1000L;
+                        for (java.io.File f : old) if (f.lastModified() < limit) f.delete();
+                    }
+                    java.io.File target = new java.io.File(dir, "vector_" + xml.hashCode() + ".svg");
+                    try (java.io.OutputStream out = new java.io.FileOutputStream(target)) {
+                        out.write(com.maohub.util.VectorToSvg.convert(xml)
+                                .getBytes(java.nio.charset.StandardCharsets.UTF_8));
+                    }
+                    return target;
+                })
+                .subscribeOn(io.reactivex.rxjava3.schedulers.Schedulers.io())
+                .observeOn(io.reactivex.rxjava3.android.schedulers.AndroidSchedulers.mainThread())
+                .subscribe(target -> {
+                    if (getView() == null || isStateSaved()) return;
+                    loader.setVisibility(View.GONE);
+                    ViewerActivity.showVector(getActivity(), model, target);
+                }, e -> {
+                    if (getView() == null) return;
+                    loader.setVisibility(View.GONE);
+                    showErrorToast(e.getMessage());
+                });
     }
 
     @Override
