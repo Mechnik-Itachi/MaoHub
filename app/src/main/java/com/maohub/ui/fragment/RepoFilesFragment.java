@@ -142,7 +142,9 @@ public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFile
         if(model.isDir()){
             mPresenter.loadFiles(model.getPath(), false);
         }else{
-            ViewerActivity.show(getActivity(), model, mPresenter.getRepoName());
+            requireActivity().getSupportFragmentManager().setFragmentResultListener(
+                    ImageViewerFragment.FILE_DELETED, this, (key, result) -> mPresenter.loadFiles(true));
+            ViewerActivity.showFromFiles(getActivity(), model, mPresenter.getRepoName(), canWrite);
         }
     }
 
