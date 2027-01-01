@@ -195,6 +195,16 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
     }
     
     private static void open(Context context, Intent intent) {
+        android.os.Bundle image = com.maohub.ui.fragment.ImageViewerFragment.argsFrom(intent.getExtras());
+        if (image != null) {
+            if (context instanceof MainActivity) {
+                ((MainActivity) context).pushScreen(
+                        com.maohub.ui.fragment.ImageViewerFragment.create(image), "sub");
+            } else {
+                context.startActivity(new Intent(context, ImageViewerActivity.class).putExtras(image));
+            }
+            return;
+        }
         if (context instanceof MainActivity) {
             ((MainActivity) context).pushScreen(
                     com.maohub.ui.fragment.ViewerScreenFragment.create(intent.getExtras()), "sub");
