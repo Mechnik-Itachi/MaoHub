@@ -515,13 +515,4 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         for (WorkflowRun run : loadedRuns) max = Math.max(max, run.getId());
         return max;
     }
-    
-    @Override
-    public void onWorkflowDispatched() {
-        showInfoToast(getString(R.string.workflow_dispatched));
-        lastRunIdBeforeDispatch = maxRunId();
-        dispatchRetries = 5;
-        pollHandler.removeCallbacks(pollRunnable);
-        pollHandler.postDelayed(pollRunnable, 3000);
-    }
 }
