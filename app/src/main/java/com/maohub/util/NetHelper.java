@@ -62,10 +62,14 @@ public enum  NetHelper {
 	 * 网络是否可用
 	 * @return
      */
-	@NonNull
+    @NonNull
     public Boolean getNetEnabled(){
-		return mCurNetStatus == TYPE_MOBILE || mCurNetStatus == TYPE_WIFI;
-	}
+        // спрашиваем систему каждый раз: сохранённый статус может устареть
+        ConnectivityManager cm = (ConnectivityManager)
+                mContext.getSystemService(Context.CONNECTIVITY_SERVICE);
+        NetworkInfo info = cm == null ? null : cm.getActiveNetworkInfo();
+        return info != null && info.isConnected();
+    }
 
 	/**
 	 * 是否处于移动网络状态
