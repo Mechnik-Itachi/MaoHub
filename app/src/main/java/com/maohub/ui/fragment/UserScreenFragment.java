@@ -130,15 +130,12 @@ public class UserScreenFragment extends BaseFragment<ProfilePresenter>
             bar.getBackground().mutate().setAlpha(140 + Math.round(115 * collapsed));
             toolbar.setTitle(collapsed > 0.9f ? mPresenter.getLoginId() : "");
         });
-        androidx.core.view.WindowInsetsCompat insets = androidx.core.view.ViewCompat
-                .getRootWindowInsets(requireActivity().getWindow().getDecorView());
-        if (insets != null) {
-            int top = insets.getInsets(androidx.core.view.WindowInsetsCompat.Type.statusBars()).top;
+        final float density = getResources().getDisplayMetrics().density;
+        com.maohub.util.ViewUtils.withStatusBarHeight(root, top -> {
             ((android.view.ViewGroup.MarginLayoutParams) toolbar.getLayoutParams()).topMargin = top;
             ((android.view.ViewGroup.MarginLayoutParams) root.findViewById(R.id.header_text)
-                    .getLayoutParams()).topMargin =
-                    top + Math.round(86 * getResources().getDisplayMetrics().density);
-        }
+                    .getLayoutParams()).topMargin = top + Math.round(86 * density);
+        });
     }
 
     private int windowColor() {
