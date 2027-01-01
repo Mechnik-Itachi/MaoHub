@@ -334,6 +334,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     public void onCommitResult(boolean success, @NonNull String text) {
         if (success) {
             showSuccessToast(getString(R.string.commit_success));
+            notifyFilesChanged();
             refresh();
         } else {
             showErrorToast(getString(R.string.commit_failed_draft_saved));
@@ -374,6 +375,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     @Override
     public void onDeleteSuccess() {
         showSuccessToast(getString(R.string.delete_success));
+        notifyFilesChanged();
         close();
     }
     
@@ -404,6 +406,7 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
     @Override
     public void onRenameSuccess() {
         showSuccessToast(getString(R.string.rename_success));
+        notifyFilesChanged();
         close();
     }
     
@@ -483,5 +486,10 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
             dialog.dismiss();
             if (!b.getName().equals(curRef)) mPresenter.switchRef(b.getName());
         });
+    }
+    
+    private void notifyFilesChanged() {
+        requireActivity().getSupportFragmentManager().setFragmentResult(
+                ImageViewerFragment.FILE_DELETED, new Bundle());
     }
 }
