@@ -2,6 +2,7 @@
 
 package com.maohub.ui.adapter;
 
+import com.maohub.ui.Screens;
 import android.app.Activity;
 import android.content.Context;
 import androidx.annotation.NonNull;
@@ -12,7 +13,6 @@ import android.widget.TextView;
 import com.maohub.R;
 import com.maohub.common.GlideApp;
 import com.maohub.mvp.model.RepoCommit;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.adapter.base.BaseAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.fragment.base.BaseFragment;
@@ -95,7 +95,7 @@ public class CommitAdapter extends BaseAdapter<CommitAdapter.ViewHolder, RepoCom
                         commit.getCommit().getAuthor().getName() : commit.getAuthor().getLogin();
                 String userAvatar = commit.getAuthor() == null ?
                         null : commit.getAuthor().getAvatarUrl();
-                ProfileActivity.show((Activity) context, ViewHolder.this.userAvatar, loginId, userAvatar);
+                Screens.profile((Activity) context, loginId, userAvatar);
             }
         }
 

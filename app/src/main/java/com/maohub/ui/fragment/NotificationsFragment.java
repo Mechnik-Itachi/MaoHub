@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.fragment.app.Fragment;
@@ -17,9 +18,6 @@ import com.maohub.mvp.model.Notification;
 import com.maohub.mvp.model.NotificationSubject;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.presenter.NotificationsPresenter;
-import com.maohub.ui.activity.CommitDetailActivity;
-import com.maohub.ui.activity.IssueDetailActivity;
-import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.adapter.NotificationsAdapter;
 import com.maohub.ui.adapter.base.DoubleTypesModel;
 import com.maohub.ui.fragment.base.ListFragment;
@@ -95,7 +93,7 @@ public class NotificationsFragment extends ListFragment<NotificationsPresenter, 
         Notification notification = adapter.getData().get(position).getM2();
         Repository repository = adapter.getData().get(position).getM1();
         if(adapter.getItemViewType(position) == 0){
-            RepositoryActivity.show(getActivity(), repository.getOwner().getLogin(), repository.getName());
+            Screens.repository(getActivity(), repository.getOwner().getLogin(), repository.getName());
         }else{
             String url = notification.getSubject().getUrl();
             if (notification.getSubject().getType() == null) {
@@ -104,10 +102,10 @@ public class NotificationsFragment extends ListFragment<NotificationsPresenter, 
             }
             switch (notification.getSubject().getType()){
                 case Issue:
-                    IssueDetailActivity.show(getActivity(), url);
+                    Screens.issue(getActivity(), url);
                     break;
                 case Commit:
-                    CommitDetailActivity.show(getActivity(), url);
+                    Screens.commit(getActivity(), url);
                     break;
                 case PullRequest:
                     showInfoToast(getString(R.string.developing));

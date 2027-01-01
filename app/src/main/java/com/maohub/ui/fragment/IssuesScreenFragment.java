@@ -1,5 +1,7 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.mvp.model.filter.SortDirection;
+import com.maohub.mvp.model.Issue;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.Menu;
@@ -17,7 +19,6 @@ import androidx.viewpager.widget.ViewPager;
 import com.google.android.material.tabs.TabLayout;
 import com.maohub.R;
 import com.maohub.mvp.model.filter.IssuesFilter;
-import com.maohub.ui.activity.IssuesActivity;
 import com.maohub.ui.adapter.base.FragmentPagerModel;
 import com.maohub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.maohub.ui.widget.FilterPopupWindow;
@@ -47,7 +48,7 @@ public class IssuesScreenFragment extends Fragment {
     public void onActivityResult(int requestCode, int resultCode, android.content.Intent data) {
         super.onActivityResult(requestCode, resultCode, data);
         if (requestCode != 100 || resultCode != android.app.Activity.RESULT_OK || repoPages == null) return;
-        ((IssuesActivity.IssuesListListener) repoPages.get(0).getFragment())
+        ((IssuesScreenFragment.IssuesListListener) repoPages.get(0).getFragment())
                 .onCreateIssue(data.getParcelableExtra("issue"));
     }
     private static final int[] GROUPS = {R.id.nav_type_chooser, R.id.nav_sort};
@@ -99,7 +100,7 @@ public class IssuesScreenFragment extends Fragment {
         if (restored) {
             for (int i = 0; i < pages.size(); i++) {
                 pages.get(i).getFragment().getArguments().putParcelable("issuesFilter",
-                        IssuesActivity.getIssuesFilter(filters, type, i == 0));
+                        getIssuesFilter(filters, type, i == 0));
             }
         }
 
@@ -131,8 +132,8 @@ public class IssuesScreenFragment extends Fragment {
                     }
                 }
                 for (int i = 0; i < pages.size(); i++) {
-                    ((IssuesActivity.IssuesListListener) pages.get(i).getFragment())
-                            .onIssuesFilterChanged(IssuesActivity.getIssuesFilter(
+                    ((IssuesScreenFragment.IssuesListListener) pages.get(i).getFragment())
+                            .onIssuesFilterChanged(getIssuesFilter(
                                     filters, type, i == 0));
                 }
             }).show(anchor != null ? anchor : toolbar);
@@ -154,5 +155,66 @@ public class IssuesScreenFragment extends Fragment {
             }
         });
         pager.postDelayed(() -> pages.get(pager.getCurrentItem()).getFragment().onFragmentShowed(), 100);
+    }
+
+    public interface IssuesListListener {
+        void onIssuesFilterChanged(@NonNull IssuesFilter issuesFilter);
+
+        void onCreateIssue(@NonNull Issue issue);
+    }
+
+    public static IssuesFilter getIssuesFilter(Menu menu, IssuesFilter.Type issuesType, boolean open) {
+        IssuesFilter issuesFilter = new IssuesFilter(issuesType, open ? Issue.IssueState.open
+                : Issue.IssueState.closed);
+        if (IssuesFilter.Type.User.equals(issuesType)) {
+            MenuItem selectedUserFilterMenu = ViewUtils.getSelectedMenu(
+                    menu.findItem(R.id.nav_type_chooser));
+            if (selectedUserFilterMenu != null) {
+                IssuesFilter.UserIssuesFilterType userFilterType =
+                        getUserIssuesFilterType(selectedUserFilterMenu.getItemId());
+                issuesFilter.setUserIssuesFilterType(userFilterType);
+            }
+        }
+        MenuItem sortMenu = ViewUtils.getSelectedMenu(menu.findItem(R.id.nav_sort));
+        IssuesFilter.SortType sortType = IssuesFilter.SortType.Created;
+        SortDirection sortDirection = SortDirection.Desc;
+        if (sortMenu != null) {
+            if (sortMenu.getItemId() == R.id.nav_recently_created) {
+                sortType = IssuesFilter.SortType.Created;
+                sortDirection = SortDirection.Desc;
+            } else if (sortMenu.getItemId() == R.id.nav_previously_created) {
+                sortType = IssuesFilter.SortType.Created;
+                sortDirection = SortDirection.Asc;
+            } else if (sortMenu.getItemId() == R.id.nav_recently_updated) {
+                sortType = IssuesFilter.SortType.Updated;
+                sortDirection = SortDirection.Desc;
+            } else if (sortMenu.getItemId() == R.id.nav_least_recently_updated) {
+                sortType = IssuesFilter.SortType.Updated;
+                sortDirection = SortDirection.Asc;
+            } else if (sortMenu.getItemId() == R.id.nav_most_comments) {
+                sortType = IssuesFilter.SortType.Comments;
+                sortDirection = SortDirection.Desc;
+            } else if (sortMenu.getItemId() == R.id.nav_fewest_comments) {
+                sortType = IssuesFilter.SortType.Comments;
+                sortDirection = SortDirection.Asc;
+            }
+        }
+        issuesFilter.setSortType(sortType);
+        issuesFilter.setSortDirection(sortDirection);
+        return issuesFilter;
+    }
+
+    private static IssuesFilter.UserIssuesFilterType getUserIssuesFilterType(int itemId) {
+        if (itemId == R.id.nav_all) {
+            return IssuesFilter.UserIssuesFilterType.All;
+        } else if (itemId == R.id.nav_created) {
+            return IssuesFilter.UserIssuesFilterType.Created;
+        } else if (itemId == R.id.nav_assigned) {
+            return IssuesFilter.UserIssuesFilterType.Assigned;
+        } else if (itemId == R.id.nav_mentioned) {
+            return IssuesFilter.UserIssuesFilterType.Mentioned;
+        } else {
+            return IssuesFilter.UserIssuesFilterType.All;
+        }
     }
 }

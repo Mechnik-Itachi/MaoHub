@@ -2,6 +2,7 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import com.maohub.databinding.FragmentRepoInfoBinding;
 
 import android.content.Context;
@@ -27,11 +28,6 @@ import com.maohub.mvp.model.Release;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.RepositoryPermissions;
 import com.maohub.mvp.presenter.RepoInfoPresenter;
-import com.maohub.ui.activity.IssuesActivity;
-import com.maohub.ui.activity.ProfileActivity;
-import com.maohub.ui.activity.RepoListActivity;
-import com.maohub.ui.activity.RepositoryActivity;
-import com.maohub.ui.activity.UserListActivity;
 import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.ui.widget.webview.CodeWebView;
 import com.maohub.util.BundleHelper;
@@ -46,7 +42,7 @@ import com.maohub.util.ViewUtils;
 public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         implements IRepoInfoContract.View,
         CodeWebView.ContentChangedListener,
-        RepositoryActivity.RepositoryListener {
+        RepositoryScreenFragment.RepositoryListener {
 
     public static RepoInfoFragment create(Repository repository) {
         RepoInfoFragment fragment = new RepoInfoFragment();
@@ -141,7 +137,7 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         spannable.setSpan(new ClickableSpan() {
             @Override
             public void onClick(View widget) {
-                ProfileActivity.show(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
+                Screens.profile(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
                         mPresenter.getRepository().getOwner().getAvatarUrl());
             }
 
@@ -182,28 +178,28 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
 
     public void onViewClicked(View view) {
         if (view.getId() == R.id.issues_lay) {
-            IssuesActivity.showForRepo(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
+            Screens.repoIssues(getActivity(), mPresenter.getRepository().getOwner().getLogin(),
                     mPresenter.getRepository().getName());
 //                showInfoToast(getString(R.string.developing));
         } else if (view.getId() == R.id.stargazers_lay) {
             if(mPresenter.getRepository().getStargazersCount() == 0) return;
             if(!canViewStargazers()) return;
-            UserListActivity.show(getActivity(), UserListFragment.UserListType.STARGAZERS,
+            Screens.userList(getActivity(), UserListFragment.UserListType.STARGAZERS,
                     mPresenter.getRepository().getOwner().getLogin(),
                     mPresenter.getRepository().getName());
         } else if (view.getId() == R.id.froks_lay) {
             if(mPresenter.getRepository().getForksCount() == 0) return;
-            RepoListActivity.showForks(getContext(),
+            Screens.forks(getContext(),
                     mPresenter.getRepository().getOwner().getLogin(),
                     mPresenter.getRepository().getName());
         } else if (view.getId() == R.id.watchers_lay) {
             if(mPresenter.getRepository().getSubscribersCount() == 0) return;
             if(!canViewStargazers()) return;
-            UserListActivity.show(getActivity(), UserListFragment.UserListType.WATCHERS,
+            Screens.userList(getActivity(), UserListFragment.UserListType.WATCHERS,
                     mPresenter.getRepository().getOwner().getLogin(),
                     mPresenter.getRepository().getName());
         } else if (view.getId() == R.id.fork_info_text) {
-            RepositoryActivity.show(getActivity(), mPresenter.getRepository().getParent());
+            Screens.repository(getActivity(), mPresenter.getRepository().getParent());
         }
     }
 
@@ -308,7 +304,7 @@ public class RepoInfoFragment extends BaseFragment<RepoInfoPresenter>
         binding.releasesBtn.setOnClickListener(v -> {
             Repository repo = mPresenter.getRepository();
             if (latest != null) {
-                com.maohub.ui.activity.ReleasesActivity.show(getActivity(),
+                Screens.releases(getActivity(),
                         repo.getOwner().getLogin(), repo.getName());
             } else {
                 com.maohub.util.AppOpener.openInBrowser(getActivity(),

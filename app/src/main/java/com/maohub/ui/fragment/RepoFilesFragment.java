@@ -31,7 +31,6 @@ import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.model.RepositoryPermissions;
 import com.maohub.mvp.presenter.RepoFilesPresenter;
 import com.maohub.ui.activity.CodeEditorActivity;
-import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.activity.base.PagerActivity;
 import com.maohub.ui.activity.MarkdownEditorActivity;
@@ -53,7 +52,7 @@ import javax.inject.Inject;
 
 public class RepoFilesFragment extends ListFragment<RepoFilesPresenter, RepoFilesAdapter>
         implements IRepoFilesContract.View, PagerActivity.IFragmentKeyListener,
-        RepositoryActivity.RepositoryListener{
+        RepositoryScreenFragment.RepositoryListener{
 
     public static RepoFilesFragment create(Repository repository) {
         RepoFilesFragment fragment = new RepoFilesFragment();

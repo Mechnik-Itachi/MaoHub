@@ -15,7 +15,6 @@ import com.maohub.mvp.contract.IIssueTimelineContract;
 import com.maohub.mvp.model.Issue;
 import com.maohub.mvp.model.IssueEvent;
 import com.maohub.mvp.presenter.IssueTimelinePresenter;
-import com.maohub.ui.activity.IssueDetailActivity;
 import com.maohub.ui.activity.MarkdownEditorActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.IssueTimelineAdapter;
@@ -56,7 +55,7 @@ public class IssueTimelineFragment extends ListFragment<IssueTimelinePresenter, 
     @Override
     public void showEditCommentPage(String commentId, String body) {
         MarkdownEditorActivity.show(getActivity(), R.string.comment,
-                IssueDetailActivity.EDIT_COMMENT_REQUEST_CODE,
+                IssueScreenFragment.EDIT_COMMENT_REQUEST_CODE,
                 body);
     }
 

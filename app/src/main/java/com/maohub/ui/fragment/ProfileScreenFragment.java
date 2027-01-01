@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import com.maohub.AppData;
 import com.maohub.databinding.ActivityProfileBinding;
 import android.os.Bundle;
@@ -33,8 +34,6 @@ import androidx.viewpager.widget.ViewPager;
 import com.google.android.material.tabs.TabLayout;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
-import com.maohub.ui.activity.RepoListActivity;
-import com.maohub.ui.activity.UserListActivity;
 import com.maohub.ui.activity.ViewerActivity;
 import com.maohub.ui.adapter.base.FragmentViewPagerAdapter;
 import com.maohub.ui.fragment.base.BaseFragment;
@@ -271,20 +270,20 @@ public class ProfileScreenFragment extends BaseFragment<ProfilePresenter>
         if (user == null) return;
         if (view == followersCount) {
             if (user.getFollowers() == 0) return;
-            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWERS, user.getLogin());
+            Screens.userList(getActivity(), UserListFragment.UserListType.FOLLOWERS, user.getLogin());
         } else if (view == followingCount) {
             if (user.getFollowing() == 0) return;
-            UserListActivity.show(getActivity(), UserListFragment.UserListType.FOLLOWING, user.getLogin());
+            Screens.userList(getActivity(), UserListFragment.UserListType.FOLLOWING, user.getLogin());
         } else if (view == reposCount) {
             if (user.getPublicRepos() == 0) return;
             RepositoriesFragment.RepositoriesType type =
                     AppData.INSTANCE.getLoggedUser().getLogin().equals(user.getLogin()) ?
                     RepositoriesFragment.RepositoriesType.OWNED : RepositoriesFragment.RepositoriesType.PUBLIC;
-            RepoListActivity.show(getActivity(), type, user.getLogin());
+            Screens.repoList(getActivity(), type, user.getLogin());
         } else if (view == gistsCount) {
             showInfoToast(getString(R.string.developing));
         } else if (view == membersCount) {
-            UserListActivity.show(getActivity(), UserListFragment.UserListType.ORG_MEMBERS, user.getLogin());
+            Screens.userList(getActivity(), UserListFragment.UserListType.ORG_MEMBERS, user.getLogin());
         }
     }
 

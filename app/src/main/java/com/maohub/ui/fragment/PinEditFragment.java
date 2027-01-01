@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import android.view.HapticFeedbackConstants;
 import android.view.MotionEvent;
@@ -117,7 +118,7 @@ public class PinEditFragment extends BaseFragment<IBaseContract.Presenter> {
                     int side = editing ? 0 : (int) (12 * getResources().getDisplayMetrics().density);
                     holder.itemView.setPaddingRelative(side, 0, side, 0);
                     holder.itemView.setOnClickListener(editing ? null : v ->
-                            com.maohub.ui.activity.RepositoryActivity.show(getActivity(),
+                            Screens.repository(getActivity(),
                                     owner, fullName.substring(slash + 1)));
                     holder.itemView.setClickable(!editing);
         }

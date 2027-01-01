@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import android.text.Spannable;
 import android.text.SpannableStringBuilder;
@@ -18,7 +19,6 @@ import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IReleaseInfoContract;
 import com.maohub.mvp.model.Release;
 import com.maohub.mvp.presenter.ReleaseInfoPresenter;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.fragment.base.BaseFragment;
 import com.maohub.ui.widget.DownloadSourceDialog;
 import com.maohub.util.PrefUtils;
@@ -81,7 +81,7 @@ public class ReleaseInfoScreenFragment extends BaseFragment<ReleaseInfoPresenter
     private void onUserClick() {
         Release release = mPresenter.getRelease();
         if (release == null) return;
-        ProfileActivity.show(requireActivity(), binding.userAvatar,
+        Screens.profile(requireActivity(),
                 release.getAuthor().getLogin(), release.getAuthor().getAvatarUrl());
     }
 

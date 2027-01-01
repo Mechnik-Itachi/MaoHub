@@ -2,6 +2,7 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.content.Intent;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
@@ -18,14 +19,6 @@ import com.maohub.mvp.contract.IActivityContract;
 import com.maohub.mvp.model.ActivityRedirectionModel;
 import com.maohub.mvp.model.Event;
 import com.maohub.mvp.presenter.ActivityPresenter;
-import com.maohub.ui.activity.CommitDetailActivity;
-import com.maohub.ui.activity.CommitsListActivity;
-import com.maohub.ui.activity.IssueDetailActivity;
-import com.maohub.ui.activity.IssuesActivity;
-import com.maohub.ui.activity.ProfileActivity;
-import com.maohub.ui.activity.ReleaseInfoActivity;
-import com.maohub.ui.activity.ReleasesActivity;
-import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.adapter.ActivitiesAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.ui.widget.ContextMenuRecyclerView;
@@ -96,7 +89,7 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         super.onItemClick(position, view);
         Event event = adapter.getData().get(position);
         if (event.getRepo() == null) {
-            ProfileActivity.show(getActivity(), null, event.getActor().getLogin(), event.getActor().getAvatarUrl());
+            Screens.profile(getActivity(), event.getActor().getLogin(), event.getActor().getAvatarUrl());
             return;
         }
         //TODO to be better redirection
@@ -105,32 +98,32 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         switch (event.getType()) {
             case ForkEvent:
                 String actorId = event.getActor().getLogin();
-                RepositoryActivity.show(getContext(), actorId, event.getRepo().getName());
+                Screens.repository(getContext(), actorId, event.getRepo().getName());
                 break;
             case ReleaseEvent:
-                ReleaseInfoActivity.show(getActivity(), owner, repoName,
+                Screens.releaseInfo(getActivity(), owner, repoName,
                         event.getPayload().getRelease().getTagName());
                 break;
             case IssueCommentEvent:
             case IssuesEvent:
-                IssueDetailActivity.show(getActivity(), owner, repoName,
+                Screens.issue(getActivity(), owner, repoName,
                         event.getPayload().getIssue().getNumber());
                 break;
             case PushEvent:
                 if (event.getPayload().getCommits() == null) {
-                    RepositoryActivity.show(getContext(), owner, event.getRepo().getName());
+                    Screens.repository(getContext(), owner, event.getRepo().getName());
                 } else if (event.getPayload().getCommits().size() == 1) {
                     View userAvatar = view.findViewById(R.id.user_avatar);
-                    CommitDetailActivity.show(getActivity(), owner, repoName,
-                            event.getPayload().getCommits().get(0).getSha(), userAvatar,
+                    Screens.commit(getActivity(), owner, repoName,
+                            event.getPayload().getCommits().get(0).getSha(),
                             event.getActor().getAvatarUrl());
                 } else {
-                    CommitsListActivity.showForCompare(getActivity(), owner, repoName,
+                    Screens.compare(getActivity(), owner, repoName,
                             event.getPayload().getBefore(), event.getPayload().getHead());
                 }
                 break;
             default:
-                RepositoryActivity.show(getContext(), owner, event.getRepo().getName());
+                Screens.repository(getContext(), owner, event.getRepo().getName());
                 break;
         }
     }
@@ -163,47 +156,47 @@ public class ActivityFragment extends ListFragment<ActivityPresenter, Activities
         switch (model.getType()) {
             case User:
                 text = getString(R.string.user) + " " + model.getActor();
-                action = () -> ProfileActivity.show(getActivity(), model.getActor());
+                action = () -> Screens.profile(getActivity(), model.getActor());
                 break;
             case Repo:
                 text = getString(R.string.repo) + " " + repo;
-                action = () -> RepositoryActivity.show(getActivity(), owner, repo);
+                action = () -> Screens.repository(getActivity(), owner, repo);
                 break;
             case Fork:
                 text = getString(R.string.forks) + " " + repo;
-                action = () -> RepositoryActivity.show(getActivity(), model.getActor(), repo);
+                action = () -> Screens.repository(getActivity(), model.getActor(), repo);
                 break;
             case Issues:
                 text = getString(R.string.issues_list);
-                action = () -> IssuesActivity.showForRepo(getActivity(), owner, repo);
+                action = () -> Screens.repoIssues(getActivity(), owner, repo);
                 break;
             case Issue:
                 text = getString(R.string.issue) + " " + model.getIssue().getNumber();
-                action = () -> IssueDetailActivity.show(getActivity(), owner, repo,
+                action = () -> Screens.issue(getActivity(), owner, repo,
                         model.getIssue().getNumber());
                 break;
             case Commits:
                 text = getString(R.string.commits_list);
-                action = () -> CommitsListActivity.showForRepo(getActivity(), owner, repo,
+                action = () -> Screens.commits(getActivity(), owner, repo,
                         model.getBranch());
                 break;
             case CommitCompare:
                 text = getString(R.string.compare);
-                action = () -> CommitsListActivity.showForCompare(getActivity(), owner, repo,
+                action = () -> Screens.compare(getActivity(), owner, repo,
                         model.getDiffBefore(), model.getDiffHead());
                 break;
             case Commit:
                 text = getString(R.string.commit) + " " + model.getCommitSha().substring(0, 7);
-                action = () -> CommitDetailActivity.show(getActivity(), owner, repo,
+                action = () -> Screens.commit(getActivity(), owner, repo,
                         model.getCommitSha());
                 break;
             case Releases:
                 text = getString(R.string.releases_list);
-                action = () -> ReleasesActivity.show(getActivity(), owner, repo);
+                action = () -> Screens.releases(getActivity(), owner, repo);
                 break;
             case Release:
                 text = getString(R.string.release) + " " + model.getRelease().getTagName();
-                action = () -> ReleaseInfoActivity.show(getActivity(), owner, repo,
+                action = () -> Screens.releaseInfo(getActivity(), owner, repo,
                         model.getRelease().getTagName());
                 break;
         }

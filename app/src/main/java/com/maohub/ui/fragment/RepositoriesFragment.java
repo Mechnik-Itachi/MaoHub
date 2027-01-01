@@ -2,6 +2,7 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -24,8 +25,6 @@ import com.maohub.mvp.model.TrendingLanguage;
 import com.maohub.mvp.model.filter.RepositoriesFilter;
 import com.maohub.mvp.model.filter.TrendingSince;
 import com.maohub.mvp.presenter.RepositoriesPresenter;
-import com.maohub.ui.activity.RepositoryActivity;
-import com.maohub.ui.activity.TrendingActivity;
 import com.maohub.ui.adapter.RepositoriesAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.ui.fragment.base.OnDrawerSelectedListener;
@@ -41,7 +40,7 @@ import java.util.ArrayList;
 
 public class RepositoriesFragment extends ListFragment<RepositoriesPresenter, RepositoriesAdapter>
             implements IRepositoriesContract.View, OnDrawerSelectedListener,
-        TrendingActivity.LanguageUpdateListener{
+        TrendingScreenFragment.LanguageUpdateListener{
 
     public enum RepositoriesType{
         OWNED, PUBLIC, STARRED, TRENDING, SEARCH, FORKS, TRACE, BOOKMARK, COLLECTION, TOPIC
@@ -169,10 +168,10 @@ public class RepositoriesFragment extends ListFragment<RepositoriesPresenter, Re
                 || RepositoriesType.TRACE.equals(mPresenter.getType())
                 || RepositoriesType.BOOKMARK.equals(mPresenter.getType())
                 || RepositoriesType.COLLECTION.equals(mPresenter.getType())){
-            RepositoryActivity.show(getActivity(), adapter.getData().get(position).getOwner().getLogin(),
+            Screens.repository(getActivity(), adapter.getData().get(position).getOwner().getLogin(),
                     adapter.getData().get(position).getName());
         } else {
-            RepositoryActivity.show(getActivity(), adapter.getData().get(position));
+            Screens.repository(getActivity(), adapter.getData().get(position));
         }
     }
 

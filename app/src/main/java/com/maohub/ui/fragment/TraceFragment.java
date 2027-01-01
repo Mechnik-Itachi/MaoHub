@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import com.google.android.material.snackbar.Snackbar;
@@ -13,8 +14,6 @@ import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.ITraceContract;
 import com.maohub.mvp.model.TraceExt;
 import com.maohub.mvp.presenter.TracePresenter;
-import com.maohub.ui.activity.ProfileActivity;
-import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.adapter.TraceAdapter;
 import com.maohub.ui.adapter.base.ItemTouchHelperCallback;
 import com.maohub.ui.fragment.base.ListFragment;
@@ -108,10 +107,10 @@ public class TraceFragment extends ListFragment<TracePresenter, TraceAdapter>
         TraceExt trace = adapter.getData().get(position);
         if("user".equals(trace.getType())){
             View userAvatar = view.findViewById(R.id.avatar);
-            ProfileActivity.show(getActivity(), userAvatar, trace.getUser().getLogin(),
+            Screens.profile(getActivity(), trace.getUser().getLogin(),
                     trace.getUser().getAvatarUrl());
         } else {
-            RepositoryActivity.show(getActivity(), trace.getRepository().getOwner().getLogin(),
+            Screens.repository(getActivity(), trace.getRepository().getOwner().getLogin(),
                     trace.getRepository().getName());
         }
     }

@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import android.view.View;
@@ -11,7 +12,6 @@ import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IReleasesContract;
 import com.maohub.mvp.model.Release;
 import com.maohub.mvp.presenter.ReleasesPresenter;
-import com.maohub.ui.activity.ReleaseInfoActivity;
 import com.maohub.ui.adapter.ReleasesAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.ui.widget.DownloadSourceDialog;
@@ -78,7 +78,7 @@ public class ReleasesFragment extends ListFragment<ReleasesPresenter, ReleasesAd
     @Override
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
-        ReleaseInfoActivity.show(getActivity(), mPresenter.getOwner(), mPresenter.getRepoName(),
+        Screens.releaseInfo(getActivity(), mPresenter.getOwner(), mPresenter.getRepoName(),
                 adapter.getData().get(position));
     }
 

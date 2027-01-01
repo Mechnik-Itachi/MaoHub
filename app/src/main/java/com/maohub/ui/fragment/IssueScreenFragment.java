@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import com.maohub.databinding.ActivityIssueDetailBinding;
 import android.app.Activity;
 import android.content.Intent;
@@ -33,10 +34,8 @@ import com.maohub.util.PrefUtils;
 import androidx.appcompat.widget.Toolbar;
 import com.maohub.inject.component.DaggerFragmentComponent;
 import com.maohub.inject.module.FragmentModule;
-import com.maohub.ui.activity.IssueDetailActivity;
 import com.maohub.ui.activity.EditIssueActivity;
 import com.maohub.ui.activity.MarkdownEditorActivity;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.fragment.base.BaseFragment;
 
 public class IssueScreenFragment extends BaseFragment<IssueDetailPresenter>
@@ -61,8 +60,8 @@ public class IssueScreenFragment extends BaseFragment<IssueDetailPresenter>
     private IssueTimelineFragment issueTimelineFragment;
 
     private final int ADD_COMMENT_REQUEST_CODE = 100;
-    private static final int EDIT_COMMENT_REQUEST_CODE = IssueDetailActivity.EDIT_COMMENT_REQUEST_CODE;
-    private static final int EDIT_ISSUE_REQUEST_CODE = IssueDetailActivity.EDIT_ISSUE_REQUEST_CODE;
+    public static final int EDIT_COMMENT_REQUEST_CODE = 101;
+    private static final int EDIT_ISSUE_REQUEST_CODE = 102;
 
     @Override
     protected int getLayoutId() {
@@ -226,7 +225,7 @@ public class IssueScreenFragment extends BaseFragment<IssueDetailPresenter>
     public void onUserAvatarClick() {
         if (mPresenter.getIssue() != null) {
             Issue issue = mPresenter.getIssue();
-            ProfileActivity.show(getActivity(), userImageView,
+            Screens.profile(getActivity(),
                     issue.getUser().getLogin(), issue.getUser().getAvatarUrl());
         }
     }

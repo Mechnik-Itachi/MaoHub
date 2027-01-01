@@ -2,6 +2,7 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -16,9 +17,6 @@ import com.maohub.mvp.model.Branch;
 import com.maohub.mvp.model.RepoCommit;
 import com.maohub.mvp.model.Repository;
 import com.maohub.mvp.presenter.CommitsPresenter;
-import com.maohub.ui.activity.CommitDetailActivity;
-import com.maohub.ui.activity.CommitsListActivity;
-import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.adapter.CommitAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.util.BundleHelper;
@@ -30,12 +28,12 @@ import java.util.ArrayList;
  */
 
 public class CommitsFragment extends ListFragment<CommitsPresenter, CommitAdapter>
-        implements ICommitsContract.View, RepositoryActivity.RepositoryListener{
+        implements ICommitsContract.View, RepositoryScreenFragment.RepositoryListener{
 
     public static CommitsFragment createForRepo(@NonNull String user, @NonNull String repo,
                                                 @Nullable String branch){
         CommitsFragment fragment = new CommitsFragment();
-        fragment.setArguments(BundleHelper.builder().put("type", CommitsListActivity.CommitsListType.Repo)
+        fragment.setArguments(BundleHelper.builder().put("type", CommitsFragment.CommitsListType.Repo)
                 .put("user", user).put("repo", repo).put("branch", branch).build());
         return fragment;
     }
@@ -43,7 +41,7 @@ public class CommitsFragment extends ListFragment<CommitsPresenter, CommitAdapte
     public static CommitsFragment createForCompare(@NonNull String user, @NonNull String repo,
                                                    @NonNull String before, @NonNull String head){
         CommitsFragment fragment = new CommitsFragment();
-        fragment.setArguments(BundleHelper.builder().put("type", CommitsListActivity.CommitsListType.Compare)
+        fragment.setArguments(BundleHelper.builder().put("type", CommitsFragment.CommitsListType.Compare)
                 .put("user", user).put("repo", repo).put("before", before).put("head", head).build());
         return fragment;
     }
@@ -51,7 +49,7 @@ public class CommitsFragment extends ListFragment<CommitsPresenter, CommitAdapte
     @Override
     protected void initFragment(Bundle savedInstanceState) {
         super.initFragment(savedInstanceState);
-        setLoadMoreEnable(CommitsListActivity.CommitsListType.Repo.equals(mPresenter.getType()));
+        setLoadMoreEnable(CommitsFragment.CommitsListType.Repo.equals(mPresenter.getType()));
     }
 
     @Override
@@ -100,8 +98,8 @@ public class CommitsFragment extends ListFragment<CommitsPresenter, CommitAdapte
     public void onItemClick(int position, @NonNull View view) {
         super.onItemClick(position, view);
         View userAvatar = view.findViewById(R.id.user_avatar);
-        CommitDetailActivity.show(getActivity(), mPresenter.getUser(), mPresenter.getRepo(),
-                adapter.getData().get(position), userAvatar);
+        Screens.commit(getActivity(), mPresenter.getUser(), mPresenter.getRepo(),
+                adapter.getData().get(position));
     }
 
     @Override
@@ -118,5 +116,9 @@ public class CommitsFragment extends ListFragment<CommitsPresenter, CommitAdapte
             mPresenter.setBranch(branch.getName());
             mPresenter.prepareLoadData();
         }
+    }
+
+    public enum CommitsListType {
+        Compare, Repo
     }
 }

@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import android.os.Bundle;
 import androidx.annotation.NonNull;
 import android.view.View;
@@ -12,8 +13,6 @@ import com.maohub.mvp.contract.IIssuesContract;
 import com.maohub.mvp.model.Issue;
 import com.maohub.mvp.model.filter.IssuesFilter;
 import com.maohub.mvp.presenter.IssuePresenter;
-import com.maohub.ui.activity.IssueDetailActivity;
-import com.maohub.ui.activity.IssuesActivity;
 import com.maohub.ui.adapter.IssuesAdapter;
 import com.maohub.ui.fragment.base.ListFragment;
 import com.maohub.util.BundleHelper;
@@ -25,7 +24,7 @@ import java.util.ArrayList;
  */
 
 public class IssuesFragment extends ListFragment<IssuePresenter, IssuesAdapter>
-        implements IIssuesContract.View, IssuesActivity.IssuesListListener {
+        implements IIssuesContract.View, IssuesScreenFragment.IssuesListListener {
 
     public static IssuesFragment createForRepo(@NonNull Issue.IssueState issueState,
                                                @NonNull String userId, @NonNull String repoName){
@@ -94,7 +93,7 @@ public class IssuesFragment extends ListFragment<IssuePresenter, IssuesAdapter>
         Issue issue = adapter.getData().get(position);
         View avatarView = view.findViewById(R.id.user_avatar);
         View titleView = view.findViewById(R.id.issue_title);
-        IssueDetailActivity.show(getActivity(), avatarView, titleView, issue);
+        Screens.issue(getActivity(), issue);
     }
 
     @Override

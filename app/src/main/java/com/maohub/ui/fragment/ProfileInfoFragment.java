@@ -2,6 +2,7 @@
 
 package com.maohub.ui.fragment;
 
+import com.maohub.ui.Screens;
 import com.maohub.databinding.FragmentProfileInfoBinding;
 
 import android.app.Activity;
@@ -20,7 +21,6 @@ import com.maohub.inject.module.FragmentModule;
 import com.maohub.mvp.contract.IProfileInfoContract;
 import com.maohub.mvp.model.User;
 import com.maohub.mvp.presenter.ProfileInfoPresenter;
-import com.maohub.ui.activity.ProfileActivity;
 import com.maohub.ui.adapter.UsersAdapter;
 import com.maohub.ui.adapter.base.BaseViewHolder;
 import com.maohub.ui.fragment.base.BaseFragment;
@@ -135,7 +135,7 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
                         .onlyRetrieveFromCache(!com.maohub.util.PrefUtils.isLoadImageEnable())
                         .into(avatar);
                 avatar.setContentDescription(org.getLogin());
-                holder.itemView.setOnClickListener(v -> ProfileActivity.show(getActivity(), avatar,
+                holder.itemView.setOnClickListener(v -> Screens.profile(getActivity(),
                         org.getLogin(), org.getAvatarUrl()));
             }
 
@@ -149,7 +149,7 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
     @Override
     public void onItemClick(int position, @NonNull View view) {
         View userAvatar = view.findViewById(R.id.avatar);
-        ProfileActivity.show((Activity) getContext(), userAvatar, orgsAdapter.getData().get(position).getLogin(),
+        Screens.profile((Activity) getContext(), orgsAdapter.getData().get(position).getLogin(),
                 orgsAdapter.getData().get(position).getAvatarUrl());
     }
 
@@ -210,7 +210,7 @@ public class ProfileInfoFragment extends BaseFragment<ProfileInfoPresenter>
             card.setCardBackgroundColor(background);
             card.setRadius(getResources().getDimension(R.dimen.card_view_corner_radius));
             card.addView(column);
-            card.setOnClickListener(v -> com.maohub.ui.activity.RepositoryActivity.show(getContext(), owner, name));
+            card.setOnClickListener(v -> Screens.repository(getContext(), owner, name));
 
             android.widget.LinearLayout.LayoutParams lp = new android.widget.LinearLayout.LayoutParams(
                     Math.round(220 * dp), android.view.ViewGroup.LayoutParams.MATCH_PARENT);

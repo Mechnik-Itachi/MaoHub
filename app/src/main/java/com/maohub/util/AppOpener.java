@@ -1,5 +1,6 @@
 package com.maohub.util;
 
+import com.maohub.ui.Screens;
 import android.app.Activity;
 import android.app.ActivityManager;
 import android.app.PendingIntent;
@@ -21,12 +22,6 @@ import com.maohub.http.Downloader;
 import com.maohub.mvp.model.GitHubName;
 import com.maohub.service.CopyBroadcastReceiver;
 import com.maohub.service.ShareBroadcastReceiver;
-import com.maohub.ui.activity.CommitDetailActivity;
-import com.maohub.ui.activity.IssueDetailActivity;
-import com.maohub.ui.activity.ProfileActivity;
-import com.maohub.ui.activity.ReleaseInfoActivity;
-import com.maohub.ui.activity.ReleasesActivity;
-import com.maohub.ui.activity.RepositoryActivity;
 import com.maohub.ui.activity.ViewerActivity;
 
 import java.util.ArrayList;
@@ -198,17 +193,17 @@ public class AppOpener {
         }
 
         if(GitHubHelper.isUserUrl(url)){
-            ProfileActivity.show((Activity) context, userName);
+            Screens.profile((Activity) context, userName);
         } else if(GitHubHelper.isRepoUrl(url)){
-            RepositoryActivity.show(context, userName, repoName);
+            Screens.repository(context, userName, repoName);
         } else if (GitHubHelper.isIssueUrl(url)) {
-            IssueDetailActivity.show((Activity) context, url);
+            Screens.issue((Activity) context, url);
         } else if (GitHubHelper.isReleasesUrl(url)) {
-            ReleasesActivity.show((Activity) context, userName, repoName);
+            Screens.releases((Activity) context, userName, repoName);
         } else if (GitHubHelper.isReleaseTagUrl(url)) {
-            ReleaseInfoActivity.show((Activity) context, userName, repoName, gitHubName.getReleaseTagName());
+            Screens.releaseInfo((Activity) context, userName, repoName, gitHubName.getReleaseTagName());
         } else if (GitHubHelper.isCommitUrl(url)) {
-            CommitDetailActivity.show((Activity) context, url);
+            Screens.commit((Activity) context, url);
         } else {
             openInCustomTabsOrBrowser(context, url);
         }
