@@ -1,4 +1,3 @@
-English | [中文](/README-cn.md)
 # OpenHub
 
 An **open-source** GitHub Android client app, faster and concise.
