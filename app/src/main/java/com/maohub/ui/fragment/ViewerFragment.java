@@ -164,6 +164,10 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
             menuItemDownload.setVisible(!StringUtils.isBlank(mPresenter.getFileModel().getDownloadUrl()));
             menuItemViewFile.setVisible(false);
             menuItemRefresh.setVisible(true);
+            MenuItem preview = menu.findItem(R.id.action_preview_vector);
+            if (preview != null) {
+                preview.setVisible(com.maohub.util.VectorToSvg.isVector(mPresenter.getDownloadSource()));
+            }
         } else if(ViewerActivity.ViewerType.DiffFile.equals(mPresenter.getViewerType())){
             menuItem.setVisible(true);
             menuItem.setChecked(wrap);
@@ -174,11 +178,6 @@ public class ViewerFragment extends BaseFragment<ViewerPresenter>
             menuItem.setVisible(false);
             menuItemViewFile.setVisible(false);
             menuItemRefresh.setVisible(false);
-            MenuItem preview = menu.findItem(R.id.action_preview_vector);
-            if (preview != null) {
-                preview.setVisible(ViewerActivity.ViewerType.RepoFile.equals(mPresenter.getViewerType())
-                        && com.maohub.util.VectorToSvg.isVector(mPresenter.getDownloadSource()));
-            }
         }
     }
 
