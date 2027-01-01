@@ -73,6 +73,9 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
     private View newRow;
     private View newDivider;
 
+    private long lastRunIdBeforeDispatch;
+    private int dispatchRetries;
+
     private final Handler pollHandler = new Handler(Looper.getMainLooper());
 
     private final Runnable pollRunnable = new Runnable() {
@@ -299,6 +302,12 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         loadedRuns = runs;
         applyRuns();
         pollHandler.removeCallbacks(pollRunnable);
+        if (dispatchRetries > 0 && maxRunId() <= lastRunIdBeforeDispatch) {
+            dispatchRetries--;
+            pollHandler.postDelayed(pollRunnable, 3000);
+            return;
+        }
+        dispatchRetries = 0;
         for (WorkflowRun run : runs) {
             if (!"completed".equals(run.getStatus())) {
                 pollHandler.postDelayed(pollRunnable, 7000);
@@ -499,5 +508,20 @@ public class ActionsFragment extends ListFragment<ActionsPresenter, WorkflowRunA
         super.onItemClick(position, view);
         WorkflowRun run = adapter.getData().get(position);
         Screens.run(getActivity(), mPresenter.getUser(), mPresenter.getRepo(), run, canWrite);
+    }
+    
+    private long maxRunId() {
+        long max = 0;
+        for (WorkflowRun run : loadedRuns) max = Math.max(max, run.getId());
+        return max;
+    }
+    
+    @Override
+    public void onWorkflowDispatched() {
+        showInfoToast(getString(R.string.workflow_dispatched));
+        lastRunIdBeforeDispatch = maxRunId();
+        dispatchRetries = 5;
+        pollHandler.removeCallbacks(pollRunnable);
+        pollHandler.postDelayed(pollRunnable, 3000);
     }
 }
