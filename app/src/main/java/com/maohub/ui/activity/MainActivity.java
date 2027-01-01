@@ -540,7 +540,7 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
         int start = startNavId();
         int count = getSupportFragmentManager().getBackStackEntryCount();
-        if (count > 1 || (count > 0 && (screenNested || java.util.Arrays.asList("repository", "issue", "commit", "sub", "user")
+        if (count > 1 || (count > 0 && (screenNested || java.util.Arrays.asList("repository", "issue", "commit", "sub", "user", "image")
                 .contains(getSupportFragmentManager().getBackStackEntryAt(count - 1).getName())))) {
             super.onBackPressed();
             return;
@@ -660,7 +660,8 @@ public class MainActivity extends BaseDrawerActivity<MainPresenter>
         }
         int n = getSupportFragmentManager().getBackStackEntryCount();
         String top = n > 0 ? getSupportFragmentManager().getBackStackEntryAt(n - 1).getName() : null;
-        setBehindStatusBar("profile".equals(top) || "repository".equals(top) || "user".equals(top));
+        setBehindStatusBar("profile".equals(top) || "repository".equals(top) || "user".equals(top)
+                || "image".equals(top));
     }
     
     public void openSettings() {
