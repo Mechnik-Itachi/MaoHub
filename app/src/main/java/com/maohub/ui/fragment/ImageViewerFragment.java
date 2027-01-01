@@ -1,5 +1,6 @@
 package com.maohub.ui.fragment;
 
+import android.content.Context;
 import android.graphics.BitmapFactory;
 import android.graphics.Picture;
 import android.graphics.RectF;
@@ -13,6 +14,7 @@ import android.view.MenuItem;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
+import android.widget.Toast;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
@@ -26,18 +28,29 @@ import com.bumptech.glide.load.engine.GlideException;
 import com.bumptech.glide.load.resource.bitmap.DownsampleStrategy;
 import com.bumptech.glide.request.RequestListener;
 import com.bumptech.glide.request.target.Target;
+
 import com.caverock.androidsvg.SVG;
+
 import com.github.chrisbanes.photoview.PhotoView;
+
+import com.maohub.AppConfig;
 import com.maohub.AppData;
 import com.maohub.R;
+import com.maohub.http.RepoService;
+import com.maohub.http.core.AppRetrofit;
+import com.maohub.http.model.ContentsRequestModel;
 import com.maohub.mvp.model.FileModel;
 import com.maohub.ui.activity.MainActivity;
 import com.maohub.ui.activity.ViewerActivity;
+import com.maohub.ui.widget.CommitDialog;
 import com.maohub.ui.widget.ProgressRing;
 import com.maohub.util.AppOpener;
 import com.maohub.util.AppUtils;
 import com.maohub.util.GitHubHelper;
 import com.maohub.util.StringUtils;
+
+import io.reactivex.rxjava3.android.schedulers.AndroidSchedulers;
+import io.reactivex.rxjava3.schedulers.Schedulers;
 
 import java.io.File;
 import java.io.FileInputStream;
@@ -57,7 +70,9 @@ import okhttp3.ResponseBody;
 public class ImageViewerFragment extends Fragment {
 
     private static final OkHttpClient CLIENT = new OkHttpClient();
-
+    
+    public static final String FILE_DELETED = "file_deleted";
+    
     private String url, pageUrl, name, downloadName;
     private Call call;
     private File file;
@@ -75,7 +90,8 @@ public class ImageViewerFragment extends Fragment {
         String url, page, name, downloadName;
         if (type == ViewerActivity.ViewerType.Image) {
             url = page = extras.getString("imageUrl");
-            name = downloadName = extras.getString("title");
+            String title = extras.getString("title");
+            name = downloadName = title == null ? null : title.split("[?#]")[0];
         } else if (type == ViewerActivity.ViewerType.RepoFile) {
             FileModel model = extras.getParcelable("fileModel");
             if (model == null || !GitHubHelper.isImage(model.getName())) return null;
@@ -94,6 +110,8 @@ public class ImageViewerFragment extends Fragment {
         args.putString("pageUrl", StringUtils.isBlank(page) ? url : page);
         args.putString("name", name);
         args.putString("downloadName", downloadName);
+        args.putBoolean("canDelete", extras.getBoolean("canDelete"));
+        args.putParcelable("fileModel", extras.getParcelable("fileModel"));
         return args;
     }
 
@@ -129,6 +147,7 @@ public class ImageViewerFragment extends Fragment {
         toolbar.setNavigationIcon(androidx.appcompat.R.drawable.abc_ic_ab_back_material);
         toolbar.setNavigationOnClickListener(v -> close());
         toolbar.inflateMenu(R.menu.menu_image_viewer);
+        toolbar.getMenu().findItem(R.id.action_delete_file).setVisible(args.getBoolean("canDelete"));
         toolbar.setOnMenuItemClickListener(this::onMenuClick);
 
         photo.setMaximumScale(10f);
@@ -327,9 +346,44 @@ public class ImageViewerFragment extends Fragment {
             AppOpener.openInCustomTabsOrBrowser(requireActivity(), pageUrl);
         } else if (id == R.id.action_copy_url) {
             AppUtils.copyToClipboard(requireActivity(), pageUrl);
+        } else if (id == R.id.action_delete_file) {
+            confirmDelete();
         } else {
             return false;
         }
         return true;
+    }
+    
+    private void confirmDelete() {
+        FileModel model = requireArguments().getParcelable("fileModel");
+        new CommitDialog(requireActivity(), R.string.delete_file,
+                getString(R.string.delete_file_confirm) + "\n" + model.getPath(),
+                "Delete " + model.getName(),
+                R.string.delete, message -> delete(model, message)).show();
+    }
+    
+    private void delete(FileModel model, String message) {
+        Uri uri = Uri.parse(model.getUrl());
+        Context context = requireContext().getApplicationContext();
+        AppRetrofit.INSTANCE
+                .getRetrofit(AppConfig.GITHUB_API_BASE_URL, AppData.INSTANCE.getAccessToken())
+                .create(RepoService.class)
+                .deleteFile(uri.getPathSegments().get(1), uri.getPathSegments().get(2),
+                        Uri.encode(model.getPath(), "/"),
+                        ContentsRequestModel.forDelete(message, model.getSha(),
+                                uri.getQueryParameter("ref")))
+                .subscribeOn(Schedulers.io())
+                .observeOn(AndroidSchedulers.mainThread())
+                .subscribe(response -> {
+                    if (!response.isSuccessful()) {
+                        Toast.makeText(context, "HTTP " + response.code(), Toast.LENGTH_LONG).show();
+                        return;
+                    }
+                    Toast.makeText(context, R.string.delete_success, Toast.LENGTH_SHORT).show();
+                    if (!isAdded()) return;
+                    requireActivity().getSupportFragmentManager()
+                            .setFragmentResult(FILE_DELETED, new Bundle());
+                    if (!getParentFragmentManager().isStateSaved()) close();
+                }, e -> Toast.makeText(context, e.getMessage(), Toast.LENGTH_LONG).show());
     }
 }
