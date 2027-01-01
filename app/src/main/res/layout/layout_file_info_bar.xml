@@ -12,15 +12,33 @@
     android:paddingBottom="4dp"
     android:background="?attr/colorPrimary">
 
-    <TextView
-        android:id="@+id/file_name"
+    <LinearLayout
         android:layout_width="0dp"
         android:layout_height="wrap_content"
-        android:layout_weight="1"
-        android:singleLine="true"
-        android:ellipsize="start"
-        android:textSize="13sp"
-        android:textColor="?attr/title_color"/>
+        android:layout_weight="1">
+        <LinearLayout
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:gravity="center_vertical">
+            <TextView
+                android:id="@+id/file_name"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_weight="1"
+                android:singleLine="true"
+                android:ellipsize="start"
+                android:textSize="13sp"
+                android:textColor="?attr/title_color"/>
+            <ImageView
+                android:id="@+id/edit_marker"
+                android:layout_width="18dp"
+                android:layout_height="18dp"
+                android:layout_marginStart="6dp"
+                android:contentDescription="@string/changes"
+                android:src="@drawable/ic_edit_marker"
+                android:visibility="gone"/>
+        </LinearLayout>
+    </LinearLayout>
 
     <LinearLayout
         android:id="@+id/branch_chip"
@@ -54,12 +72,4 @@
         android:layout_marginStart="12dp"
         android:textSize="13sp"/>
 
-    <ImageView
-        android:id="@+id/edit_marker"
-        android:layout_width="18dp"
-        android:layout_height="18dp"
-        android:layout_marginStart="8dp"
-        android:contentDescription="@string/changes"
-        android:src="@drawable/ic_edit_marker"
-        android:visibility="gone"/>
 </LinearLayout>
