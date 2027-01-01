@@ -267,4 +267,16 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
         openPager(context, items, index);
         return true;
     }
+    
+    public static void showVector(Context context, FileModel model, String svg) {
+        android.os.Bundle item = new android.os.Bundle();
+        item.putString("svg", svg);
+        item.putString("url", model.getDownloadUrl());
+        item.putString("pageUrl", model.getHtmlUrl());
+        item.putString("name", model.getName());
+        item.putString("downloadName", model.getName());
+        java.util.ArrayList<android.os.Bundle> items = new java.util.ArrayList<>();
+        items.add(item);
+        openPager(context, items, 0);
+    }
 }
