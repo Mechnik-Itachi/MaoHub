@@ -222,7 +222,7 @@ public class ViewerActivity extends SingleFragmentActivity<IBaseContract.Present
     private static void openPager(Context context,
                                 java.util.ArrayList<android.os.Bundle> items, int index) {
         android.os.Bundle args = new android.os.Bundle();
-        args.putParcelableArrayList("items", items);
+                    com.maohub.ui.fragment.ImagePagerFragment.pendingItems = items;
         args.putInt("index", index);
         if (context instanceof MainActivity) {
             ((MainActivity) context).pushScreen(
