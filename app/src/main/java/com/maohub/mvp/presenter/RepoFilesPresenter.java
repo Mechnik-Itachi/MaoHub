@@ -79,6 +79,7 @@ public class RepoFilesPresenter extends BasePagerPresenter<IRepoFilesContract.Vi
     @Override
     public void loadFiles(@NonNull String path, boolean isReload) {
         curPath = path;
+        if (isReload) cacheMap.clear();
         curBranch = StringUtils.isBlank(curBranch) ? repo.getDefaultBranch() : curBranch;
         updateFilePath();
         ArrayList<FileModel> filesCache = cacheMap.get(getCacheKey());
@@ -111,7 +112,7 @@ public class RepoFilesPresenter extends BasePagerPresenter<IRepoFilesContract.Vi
         generalRxHttpExecute(new IObservableCreator<ArrayList<FileModel>>() {
             @Override
             public Observable<Response<ArrayList<FileModel>>> createObservable(boolean forceNetWork) {
-                return getRepoService().getRepoFiles(repo.getOwner().getLogin(),
+                return getRepoService().getRepoFiles(true, repo.getOwner().getLogin(),
                         repo.getName(), curPath, curBranch);
             }
         }, httpObserver, false);
@@ -308,7 +309,7 @@ public class RepoFilesPresenter extends BasePagerPresenter<IRepoFilesContract.Vi
         generalRxHttpExecute(new IObservableCreator<ArrayList<FileModel>>() {
             @Override
             public Observable<Response<ArrayList<FileModel>>> createObservable(boolean forceNetWork) {
-                return getRepoService().getRepoFiles(repo.getOwner().getLogin(),
+                return getRepoService().getRepoFiles(true, repo.getOwner().getLogin(),
                         repo.getName(), Uri.encode(path, "/"), curBranch);
             }
         }, observer, false);
