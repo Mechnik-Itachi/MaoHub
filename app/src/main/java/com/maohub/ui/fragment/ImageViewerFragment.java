@@ -78,9 +78,10 @@ public class ImageViewerFragment extends Fragment {
     private File file;
 
     private PhotoView photo;
-    String infoText;
+    private TextView status;
     private ProgressRing ring;
     private View loading, error;
+    String infoText;
 
     /** Аргументы из extras ViewerActivity; null, если это не картинка. */
     @Nullable
